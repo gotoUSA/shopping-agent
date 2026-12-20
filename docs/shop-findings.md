@@ -4,5 +4,6 @@
 
 | # | 찾은 날 | 내용 | 근거 | 관측 여부 |
 |---|---|---|---|---|
-| F1 | 2026-12-20 | 같은 주문의 반품 중복 검사가 "처리 중 반품이 있나" 조회뿐이고, 락이나 DB 유니크 제약이 없어 동시에 온 두 신청이 둘 다 통과할 수 있음 | `shopping/services/return_service.py` `validate_order_for_return`, `shopping/models/return_request.py` `Return.Meta`(인덱스만 있음) | 코드 읽기만. 001 구현 순서 1에서 실측 예정 |
+| F1 | 2026-12-20 | 같은 주문의 반품 중복 검사가 "처리 중 반품이 있나" 조회뿐이고, 락이나 DB 유니크 제약이 없어 동시에 온 두 신청이 둘 다 통과할 수 있음 | `shopping/services/return_service.py` `validate_order_for_return`, `shopping/models/return_request.py` `Return.Meta`(인덱스만 있음) | 2026-12-20 실측: 같은 주문 동시 2건을 10번 보내 반품은 매번 1건. 다만 막은 것은 중복 검사가 아니라 F3의 반품 번호 충돌(둘째가 500). 순서대로 두 번이면 둘째가 400 `이미 처리 중인 교환/환불이 있습니다.` (`probes/results/shop_duplicate_return_n2_run1.json`, `_run2.json`) |
 | F2 | 2026-12-20 | 반품 기한 "배송 완료 후 7일"을 배송 완료일이 아니라 주문 생성일(`order.created_at`)로 셈 | `shopping/services/return_service.py` `validate_order_for_return`의 `days_passed` | 코드 읽기만 |
+| F3 | 2026-12-20 | 반품 번호(`RET`+날짜+일련번호)를 "오늘 마지막 반품" 행에 `select_for_update`를 걸고 정하지만, 먼저 끝난 트랜잭션이 넣은 새 행은 기다리던 쪽 조회에 보이지 않아 같은 번호를 만든다. 그래서 서로 다른 주문의 반품도 동시에 오면 한쪽이 유니크 위반 500(IntegrityError, 트랜잭션은 롤백되어 반품은 안 생김) | `shopping/services/return_service.py` `generate_return_number`, `Return.return_number`(unique) | 2026-12-20 실측: 다른 주문 동시 2건 3번 중 3번 한쪽 500(`probes/results/shop_return_number_collision_run1.json`). 같은 주문 동시 2건 10번도 모두 한쪽 500. 개발 서버(runserver, 스레드) 기준, gunicorn으로는 안 돌림. 돈과 보안 문제 아님(롤백) |

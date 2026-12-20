@@ -1,0 +1,117 @@
+{
+  "run_at": "2026-12-20T04:59:28.515798+00:00",
+  "base": "http://127.0.0.1:8000",
+  "n": 2,
+  "sequential": {
+    "order_id": 315,
+    "first": [
+      201,
+      "{\"message\":\"환불 신청이 완료되었습니다.\",\"return\":{\"id\":59,\"return_number\":\"RET20261220007\",\"type\":\"refund\",\"type_display\":\"환불\",\"status\":\"requested\",\"status_display\":\"신청\",\"reason\":\"change_of_mind\",\"reason_display\":\"단순변심\",\"reason_detail\":\"중복 반품 실측\",\"order_info\":{\"id\":315,\"order_number\":\"20261220000315\",\"total_am"
+    ],
+    "second": [
+      400,
+      "{\"non_field_errors\":[\"이미 처리 중인 교환/환불이 있습니다.\"]}"
+    ],
+    "returns_for_order": 1,
+    "list_item_keys": [
+      "approved_at",
+      "can_cancel",
+      "can_update_tracking",
+      "completed_at",
+      "created_at",
+      "exchange_product_info",
+      "exchange_shipping_company",
+      "exchange_tracking_number",
+      "id",
+      "order_info",
+      "reason",
+      "reason_detail",
+      "reason_display",
+      "refund_account_bank",
+      "refund_account_holder",
+      "refund_account_number",
+      "refund_amount",
+      "refund_method",
+      "rejected_reason",
+      "return_items",
+      "return_number",
+      "return_shipping_company",
+      "return_shipping_fee",
+      "return_tracking_number",
+      "status",
+      "status_display",
+      "type",
+      "type_display",
+      "updated_at"
+    ],
+    "list_item_sample": {
+      "id": 59,
+      "return_number": "RET20261220007",
+      "status": "requested",
+      "type": "refund"
+    }
+  },
+  "concurrent": [
+    {
+      "trial": 1,
+      "order_id": 316,
+      "statuses": [
+        201,
+        500
+      ],
+      "returns_for_order": 1,
+      "non_201_bodies": [
+        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\">\n  <meta name=\"robots\" content=\"NONE,NOARCHIVE\">\n  <title>IntegrityError\n          at /api/"
+      ]
+    },
+    {
+      "trial": 2,
+      "order_id": 317,
+      "statuses": [
+        500,
+        201
+      ],
+      "returns_for_order": 1,
+      "non_201_bodies": [
+        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\">\n  <meta name=\"robots\" content=\"NONE,NOARCHIVE\">\n  <title>IntegrityError\n          at /api/"
+      ]
+    },
+    {
+      "trial": 3,
+      "order_id": 318,
+      "statuses": [
+        201,
+        500
+      ],
+      "returns_for_order": 1,
+      "non_201_bodies": [
+        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\">\n  <meta name=\"robots\" content=\"NONE,NOARCHIVE\">\n  <title>IntegrityError\n          at /api/"
+      ]
+    },
+    {
+      "trial": 4,
+      "order_id": 319,
+      "statuses": [
+        500,
+        201
+      ],
+      "returns_for_order": 1,
+      "non_201_bodies": [
+        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\">\n  <meta name=\"robots\" content=\"NONE,NOARCHIVE\">\n  <title>IntegrityError\n          at /api/"
+      ]
+    },
+    {
+      "trial": 5,
+      "order_id": 320,
+      "statuses": [
+        500,
+        201
+      ],
+      "returns_for_order": 1,
+      "non_201_bodies": [
+        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\">\n  <meta name=\"robots\" content=\"NONE,NOARCHIVE\">\n  <title>IntegrityError\n          at /api/"
+      ]
+    }
+  ],
+  "concurrent_duplicates": 0
+}
