@@ -101,7 +101,9 @@ Not behavior: 없음(D6의 저장소 종류는 재시작 기준이, D9의 평가
 
 1. 쇼핑몰 실측(G8): 순서대로와 동시에 같은 주문 반품 신청, `GET /api/returns/`로 대사 가능한지. 결과를 `probes/`와 `docs/shop-findings.md`에 남기고 D2를 다시 확인. 난이도 낮음. (2026-12-20 끝: `probes/shop_duplicate_return.py`, `probes/shop_return_number_collision.py`, 결과 `probes/results/`, D16과 G9)
 2. 뼈대: 설정, 쇼핑몰 클라이언트, 저장소, 스레드 소유(D5). 난이도 낮음.
-3. LangGraph 작은 실험: `interrupt` 재개와 `SqliteSaver` 재시작 동작을 문서와 대조. 난이도 낮음, 4와 5의 전제.
+3. LangGraph 작은 실험: `interrupt` 재개와 `SqliteSaver` 재시작 동작을 문서와 대조. 난이도 낮음, 4와 5의 전제. (2026-12-20 끝, langgraph 1.3.5, langgraph-checkpoint-sqlite 3.2.0, `experiments/`): 체크포인터를 닫았다 다시 열어도 멈춘 interrupt가 남고 재개된다. 재개하면 노드(ToolNode 안 도구 포함)가 처음부터 다시 돈다. 재개 값은 상태에 넣지 않아도 SQLite 파일에 남는다(D1이 계좌번호를 재개 값으로 넘기지 않는 이유가 실측으로 맞음). `config["configurable"]`에 넣은 값도 파일에 남고, `ainvoke(context=...)`의 Runtime context는 남지 않는다. 노드가 예외로 끝나면 사람 메시지까지 저장되고 `ainvoke(None, cfg)`로 그 노드부터 다시 돈다.
+   - D18 (실험 뒤): 고객 토큰은 `config`가 아니라 LangGraph Runtime context로 도구에 넘긴다. [전략, 원칙 P1] `configurable`은 체크포인터 파일에 저장된다.
+   - D19 (실험 뒤): 도구 안에서 interrupt 전에 하는 일(확인 ID 만들기)은 재개 때 다시 돌므로, 확인 ID는 (스레드, 도구 호출 ID)로 한 번만 만든다. [전술]
 4. 읽기 도구 4개, 모델 호출(D4), 그래프, SSE(D7). 난이도 중간(응답 → `AIMessage` 변환).
 5. 반품 신청: 제안과 `interrupt`, 확인 API(D1), 전송 기록과 대사(D2). 난이도 중간, 1과 3에 의존.
 6. LLM 실패 처리(D3, D8). 재시도 한도 숫자는 사용자 확인 뒤. 난이도 중간.
