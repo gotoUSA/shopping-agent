@@ -14,6 +14,7 @@ from typing import Any
 from langchain_core.messages import AIMessage
 from langgraph.graph.state import CompiledStateGraph
 
+from app.agent.llm import LLMUnavailable
 from app.agent.tools import STEP_LABELS, AgentContext
 from app.shop_client import ShopClient
 from app.store import Store
@@ -26,6 +27,11 @@ class Event:
 
 
 Emit = Callable[[Event], Awaitable[None]]
+
+
+class EmptyReply(Exception):
+    """The graph ended without anything for the customer (Gemini answered with
+    no text and no tool call). The caller tells the customer it failed (001 D3)."""
 
 
 async def discard(_: Event) -> None:
@@ -69,7 +75,8 @@ class TurnRunner:
         """Run until the graph ends or stops for a confirmation.
 
         Returns ``answered`` or ``confirm``. Raises what the graph raises,
-        ``LLMUnavailable`` included.
+        ``LLMUnavailable`` included, and ``EmptyReply`` when the run gave the
+        customer nothing to read.
 
         The stream is always read to its end: leaving it at the interrupt
         event would close the run before LangGraph has saved the interrupted
@@ -77,6 +84,8 @@ class TurnRunner:
         resume (found by /test 4, 2026-12-20).
         """
         outcome = "answered"
+        said = False
+        llm_failed = False
         async for update in self.graph.astream(
             graph_input,
             self.config(thread_id),
@@ -92,8 +101,11 @@ class TurnRunner:
                             thread_id, "assistant", "confirm_required", text, payload
                         )
                         await emit(Event("confirm_required", {"text": text, **payload}))
+                        said = True
                     outcome = "confirm"
                     continue
+                if node == "agent" and (value or {}).get("llm_failed"):
+                    llm_failed = True
                 for message in (value or {}).get("messages", []):
                     if not isinstance(message, AIMessage):
                         continue
@@ -107,6 +119,7 @@ class TurnRunner:
                                 thread_id, "assistant", "text", text
                             )
                             await emit(Event("message", {"text": text}))
+                            said = True
                         for call in message.tool_calls:
                             label = STEP_LABELS.get(call["name"], call["name"])
                             await emit(
@@ -118,4 +131,9 @@ class TurnRunner:
                             thread_id, "assistant", "text", text
                         )
                         await emit(Event("message", {"text": text}))
+                        said = True
+        if llm_failed:
+            raise LLMUnavailable(thread_id)
+        if not said:
+            raise EmptyReply(thread_id)
         return outcome

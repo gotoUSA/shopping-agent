@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 
 import httpx
 import pytest
@@ -277,3 +278,26 @@ async def test_submit_other_customers_confirmation_never_shares_their_result(
     # Then customer 2 gets no return number and the shop saw no second POST
     assert outcome.kind == "rejected" and outcome.return_number is None
     assert fake_shop.creates() == 1
+
+
+class RecordingTransport(httpx.AsyncBaseTransport):
+    """Keeps the JSON body of every POST, then passes it on."""
+
+    def __init__(self, inner: httpx.AsyncBaseTransport) -> None:
+        self.inner = inner
+        self.posted: list[dict] = []
+
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        if request.method == "POST":
+            self.posted.append(json.loads(request.content))
+        return await self.inner.handle_async_request(request)
+
+
+async def test_submit_asks_the_shop_for_a_refund_only(store, fake_shop):
+    # 001 D23: the agent proposes refund returns only, never an exchange
+    recording = RecordingTransport(fake_shop.transport())
+    confirmation = await _confirmation(store)
+    await _submitter(store, fake_shop, recording).submit(
+        confirmation, ACCOUNT, make_token(1), 1
+    )
+    assert [body["type"] for body in recording.posted] == ["refund"]

@@ -30,7 +30,7 @@ from app.agent.llm import ChatModel, GeminiChat
 from app.agent.runner import TurnRunner
 from app.auth import bearer_token
 from app.returns.submit import ReturnSubmitter
-from app.service import ChatService, ThreadBusy
+from app.service import ChatService, ProposalOpen, ThreadBusy
 from app.settings import Settings
 from app.shop_client import ShopClient, ShopError
 from app.store import Store
@@ -143,9 +143,18 @@ def create_app(
             await owned_thread(service, thread_id, customer)
             try:
                 await service.check_free(thread_id)
+            except ProposalOpen as exc:
+                raise HTTPException(
+                    409, "확인 화면에서 반품 신청을 확인하거나 취소한 뒤 보내 주세요."
+                ) from exc
             except ThreadBusy as exc:
                 raise HTTPException(409, "이전 요청을 처리하는 중입니다.") from exc
-        queue = service.start_turn(thread_id, customer.id, customer.token, body.message)
+        try:
+            queue = service.start_turn(
+                thread_id, customer.id, customer.token, body.message
+            )
+        except ThreadBusy as exc:
+            raise HTTPException(409, "이전 요청을 처리하는 중입니다.") from exc
 
         async def stream() -> AsyncIterator[str]:
             while (event := await queue.get()) is not None:

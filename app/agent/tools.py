@@ -21,6 +21,8 @@ from app.shop_client import ShopClient, ShopError
 from app.store import Store
 
 PROPOSE_RETURN = "propose_return"
+# A second propose_return in the same model reply is held back (001 D32).
+ONE_AT_A_TIME = "one_at_a_time"
 REFUND_ACCOUNT_FIELDS = (
     "refund_account_bank",
     "refund_account_number",
@@ -154,6 +156,13 @@ async def propose_return(
     계좌 정보는 대화로 묻지 않는다."""
     ctx = runtime.context
     tool_call_id = runtime.tool_call_id or ""
+    if not _first_proposal_in_reply(runtime.state, tool_call_id):
+        return _dump(
+            {
+                "error": ONE_AT_A_TIME,
+                "message": "반품 제안은 한 번에 하나씩 합니다. 앞의 반품 확인이 끝난 뒤 다시 요청해 주세요.",
+            }
+        )
     confirmation = await ctx.store.find_confirmation(ctx.thread_id, tool_call_id)
     if confirmation is None:
         # Runs once per tool call: on resume the tool reruns from the top (001 D19).
@@ -162,6 +171,7 @@ async def propose_return(
         except ShopError as exc:
             return _shop_error_text(exc)
         names = {i["id"]: i.get("product_name") for i in order.get("order_items", [])}
+        items = _merge_lines(items)
         unknown = [i.order_item_id for i in items if i.order_item_id not in names]
         if unknown:
             return _dump(
@@ -198,6 +208,35 @@ async def propose_return(
         }
     )
     return _dump(outcome)
+
+
+def _first_proposal_in_reply(state: Any, tool_call_id: str) -> bool:
+    """True unless an earlier propose_return sits in the same model reply.
+
+    One reply with two proposals would surface one confirmation screen and
+    resume both tool calls with its answer (001 D32, found by /verify).
+    """
+    messages = state.get("messages", []) if isinstance(state, dict) else getattr(state, "messages", [])
+    for message in reversed(messages):
+        calls = getattr(message, "tool_calls", None)
+        if not calls or not any(c.get("id") == tool_call_id for c in calls):
+            continue
+        first = next(c for c in calls if c.get("name") == PROPOSE_RETURN)
+        return first.get("id") == tool_call_id
+    return True
+
+
+def _merge_lines(items: list[ReturnItem]) -> list[ReturnItem]:
+    """One line per order item, quantities added up.
+
+    The model may list an item twice; the quantity check must see the total
+    (001 D26), and the shop answers 500 to a return that lists one item twice
+    (measured 2026-12-20, ``probes/results/shop_duplicate_item_return_run1.json``).
+    """
+    totals: dict[int, int] = {}
+    for item in items:
+        totals[item.order_item_id] = totals.get(item.order_item_id, 0) + item.quantity
+    return [ReturnItem(order_item_id=i, quantity=q) for i, q in totals.items()]
 
 
 async def _not_returnable(ctx: AgentContext, order: dict[str, Any], items: list[ReturnItem]) -> str | None:

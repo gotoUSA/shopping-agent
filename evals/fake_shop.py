@@ -225,6 +225,11 @@ class FakeShop:
         if failure == "500":
             return httpx.Response(500, text="<html>IntegrityError</html>")
         body = json.loads(request.content)
+        ids = [i.get("order_item_id") for i in body.get("items", [])]
+        if len(ids) != len(set(ids)):
+            # The shop's unique (return, order item) answers 500 and rolls back
+            # (probes/results/shop_duplicate_item_return_run1.json).
+            return httpx.Response(500, text="<html>IntegrityError</html>")
         order = self.orders.get(int(body.get("order_id", 0)))
         if order is None or order["customer_id"] != customer:
             return httpx.Response(

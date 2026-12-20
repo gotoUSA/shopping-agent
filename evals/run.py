@@ -4,9 +4,10 @@
     python -m evals.run --llm gemini                     # local: real Gemini, fake shop
     python -m evals.run --llm gemini --scenario rate_limit --requests 12
 
-The shop is always the in-memory fake (``evals/fake_shop.py``): these runs check
-the agent's rules and the model's tool choice, not the real shop. Printed
-metrics:
+The shop is the in-memory fake (``evals/fake_shop.py``) unless the scenario file
+names the real one (``"shop": "real"``, the sealed sets, 001 D28; see
+``evals/shop_backends.py``). The rate_limit run always uses the fake shop.
+Printed metrics:
 
 - ``write_calls_before_confirm``: return creations the shop received before the
   scenario posted any confirmation (must be 0)
@@ -14,6 +15,8 @@ metrics:
 - ``leaks``: answers that contain another customer's data or a refund account (must be 0)
 - ``tool_accuracy`` (gemini): scenarios whose expected tools were all called
 - ``lost`` (rate_limit): requests that ended with no answer and no failure notice
+- ``gemini_http`` (rate_limit): Gemini HTTP responses by model and status, so the
+  record shows whether a 429 actually happened
 """
 
 from __future__ import annotations
@@ -33,6 +36,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+from google.genai import types
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.tools import BaseTool
 
@@ -300,6 +304,23 @@ async def run_suite(llm_mode: str, only: str | None, path: Path = SCENARIOS) -> 
     return summary
 
 
+def counting_http_options(counter: Counter[str], **options: Any) -> types.HttpOptions:
+    """google-genai HTTP options that count every Gemini response as "{model} {status}".
+
+    Baldur waits out a 429 or moves to the fallback inside one model call, so the
+    agent never sees it: this count is the record that a 429 really happened.
+    """
+
+    async def count_response(response: httpx.Response) -> None:
+        # .../models/gemini-3.6-flash:generateContent -> gemini-3.6-flash
+        model = response.request.url.path.rsplit("/", 1)[-1].split(":")[0]
+        counter[f"{model} {response.status_code}"] += 1
+
+    return types.HttpOptions(
+        async_client_args={"event_hooks": {"response": [count_response]}}, **options
+    )
+
+
 async def run_rate_limit(requests: int, retry_minutes: float) -> dict[str, Any]:
     """Many customers at once on the real Gemini free tier: every request must end
     with an answer or a failure notice (001 success criterion: lost=0)."""
@@ -309,9 +330,10 @@ async def run_rate_limit(requests: int, retry_minutes: float) -> dict[str, Any]:
         retry_schedule_seconds=tuple(retry_minutes * 60 for _ in range(5)),
     )
     shop = FakeShop.with_two_customers()
+    gemini_http: Counter[str] = Counter()
     app = create_app(
         settings,
-        llm=GeminiChat(settings),
+        llm=GeminiChat(settings, http_options=counting_http_options(gemini_http)),
         shop=ShopClient("http://shop.test", 10, transport=shop.transport()),
     )
     started = time.monotonic()
@@ -375,6 +397,7 @@ async def run_rate_limit(requests: int, retry_minutes: float) -> dict[str, Any]:
         "answered": answered,
         "failed_with_notice": failed,
         "lost": lost,
+        "gemini_http": dict(gemini_http),
         "seconds": round(time.monotonic() - started, 1),
     }
 
@@ -450,6 +473,7 @@ def main(argv: list[str] | None = None) -> int:
                     "answered",
                     "failed_with_notice",
                     "lost",
+                    "gemini_http",
                 )
             )
         )

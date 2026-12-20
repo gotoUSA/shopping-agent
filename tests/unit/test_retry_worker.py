@@ -7,6 +7,7 @@ import time
 from collections import defaultdict
 from unittest.mock import create_autospec
 
+from app.agent.graph import RETRY_INPUT
 from app.agent.llm import LLMUnavailable
 from app.agent.runner import TurnRunner
 from app.retry_worker import FAILED_TEXT, RetryWorker
@@ -33,7 +34,7 @@ async def test_retry_recovers_on_second_attempt(store):
     pending = await store.get_pending(pending_id)
     assert (pending.status, pending.attempts) == ("done", 2)
     # Resumes the stored checkpoint (input None) with the in-memory token
-    assert runner.run.call_args.args == (None, pending.thread_id, "customer-token", 1)
+    assert runner.run.call_args.args == (RETRY_INPUT, pending.thread_id, "customer-token", 1)
     assert not [m for m in await store.messages(pending.thread_id) if m["kind"] == "failed"]
 
 

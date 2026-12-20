@@ -13,6 +13,7 @@ import logging
 import time
 from collections.abc import Callable
 
+from app.agent.graph import RETRY_INPUT
 from app.agent.llm import LLMUnavailable
 from app.agent.runner import TurnRunner
 from app.store import Store
@@ -38,14 +39,19 @@ class RetryWorker:
 
     async def fail_leftovers(self) -> int:
         """At startup: requests left waiting by the previous process cannot be
-        retried (their tokens are gone), so the customer is told."""
+        retried (their tokens are gone), so the customer is told. So is a
+        customer whose message the previous process never answered (stopped or
+        killed while the turn ran, before any waiting row)."""
         leftovers = await self._store.all_pending()
         for pending in leftovers:
             await self._store.update_pending(pending.id, "failed", pending.attempts)
             await self._store.add_message(
                 pending.thread_id, "assistant", "failed", FAILED_TEXT
             )
-        return len(leftovers)
+        unanswered = await self._store.unanswered_threads()
+        for thread_id in unanswered:
+            await self._store.add_message(thread_id, "assistant", "failed", FAILED_TEXT)
+        return len(leftovers) + len(unanswered)
 
     def schedule(self, pending_id: str, token: str) -> None:
         task = asyncio.create_task(self._run(pending_id, token))
@@ -71,7 +77,7 @@ class RetryWorker:
             async with self._lock(pending.thread_id):
                 try:
                     await self._runner.run(
-                        None, pending.thread_id, token, pending.customer_id
+                        dict(RETRY_INPUT), pending.thread_id, token, pending.customer_id
                     )
                 except LLMUnavailable:
                     await self._store.update_pending(pending_id, "pending", attempts)

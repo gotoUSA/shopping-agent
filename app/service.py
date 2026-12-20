@@ -33,6 +33,10 @@ class ThreadBusy(Exception):
     pass
 
 
+class ProposalOpen(ThreadBusy):
+    """The thread waits on a return confirmation (001 D33)."""
+
+
 class ChatService:
     def __init__(
         self,
@@ -47,20 +51,31 @@ class ChatService:
         self._locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
         self.retry = RetryWorker(store, runner, retry_schedule_seconds, self.lock)
         self._turns: set[asyncio.Task[None]] = set()
+        # Threads whose turn was started but has not taken the lock yet: set
+        # and checked without an await, so a second request cannot slip in.
+        self._starting: set[str] = set()
 
     def lock(self, thread_id: str) -> asyncio.Lock:
         return self._locks[thread_id]
 
     async def check_free(self, thread_id: str) -> None:
-        """409 for a thread with a turn running or a request waiting on Gemini."""
+        """409 for a thread with a turn running, a request waiting on Gemini,
+        or a return proposal waiting on the customer (001 D21, D33)."""
         if self.lock(thread_id).locked() or await self.store.pending_for_thread(
             thread_id
         ):
             raise ThreadBusy(thread_id)
+        state = await self.runner.graph.aget_state(self.runner.config(thread_id))
+        if state.interrupts:
+            raise ProposalOpen(thread_id)
 
     def start_turn(
         self, thread_id: str, customer_id: int, token: str, text: str
     ) -> asyncio.Queue[Event | None]:
+        """Raises ``ThreadBusy`` if the thread has a turn starting or running."""
+        if thread_id in self._starting or self.lock(thread_id).locked():
+            raise ThreadBusy(thread_id)
+        self._starting.add(thread_id)
         queue: asyncio.Queue[Event | None] = asyncio.Queue()
         task = asyncio.create_task(
             self._turn(queue, thread_id, customer_id, token, text)
@@ -87,6 +102,7 @@ class ChatService:
                 await emit(Event("error", {"text": BUSY_TEXT}))
                 return
             async with lock:
+                self._starting.discard(thread_id)
                 await self.store.add_message(thread_id, "customer", "text", text)
                 try:
                     await self.runner.run(
@@ -114,6 +130,7 @@ class ChatService:
                     )
                     await emit(Event("error", {"text": ERROR_TEXT}))
         finally:
+            self._starting.discard(thread_id)
             await emit(Event("done"))
             await queue.put(None)
 

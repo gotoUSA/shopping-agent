@@ -1,0 +1,18 @@
+{
+  "scenario": "rate_limit",
+  "run_at": "2026-12-20T14:41:02.861255+00:00",
+  "model": "gemini-3.6-flash",
+  "fallback_model": "gemini-3.5-flash-lite",
+  "requests": 12,
+  "retry_minutes": 0.5,
+  "delayed": 0,
+  "answered": 12,
+  "failed_with_notice": 0,
+  "lost": 0,
+  "gemini_http": {
+    "gemini-3.6-flash 429": 12,
+    "gemini-3.5-flash-lite 200": 24,
+    "gemini-3.5-flash-lite 429": 8
+  },
+  "seconds": 98.2
+}

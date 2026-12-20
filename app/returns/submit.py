@@ -184,8 +184,15 @@ class ReturnSubmitter:
                 await self._store.finish_submission(cid, "rejected", message=message)
                 return outcome_rejected(message)
             if exc.kind == "unauthorized":
-                # The shop refused the token before doing anything.
-                await self._store.delete_submission(cid)
+                # The shop refused the token before doing anything, so this
+                # send does not count. If an earlier send was uncertain, keep
+                # that: the next try must look up before sending (001 D2).
+                row = await self._store.get_submission_by_id(cid)
+                if row is not None and row.sends > 1:
+                    await self._store.uncount_send(cid)
+                    await self._store.finish_submission(cid, "uncertain")
+                else:
+                    await self._store.delete_submission(cid)
                 return OUTCOME_AUTH
             await self._store.finish_submission(cid, "uncertain")
             return await self._reconcile(cid, order_id, body, token)

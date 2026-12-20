@@ -306,6 +306,13 @@ class Store:
             (time.time(), confirmation_id),
         )
 
+    async def uncount_send(self, confirmation_id: str) -> None:
+        """Take back a send the shop refused before acting on it (401)."""
+        await self._db.execute(
+            "UPDATE submissions SET sends = sends - 1, updated_at = ? WHERE confirmation_id = ?",
+            (time.time(), confirmation_id),
+        )
+
     async def finish_submission(
         self,
         confirmation_id: str,
@@ -359,6 +366,17 @@ class Store:
             "UPDATE pending_requests SET status = ?, attempts = ?, updated_at = ? WHERE id = ?",
             (status, attempts, time.time(), pending_id),
         )
+
+    async def unanswered_threads(self) -> list[str]:
+        """Threads whose latest message is the customer's: at startup, a turn
+        the last process never finished (001 D3)."""
+        async with self._db.execute(
+            "SELECT m.thread_id FROM messages m JOIN ("
+            " SELECT thread_id, MAX(id) AS last FROM messages GROUP BY thread_id"
+            ") t ON m.id = t.last WHERE m.role = 'customer'"
+        ) as cur:
+            rows = await cur.fetchall()
+        return [r["thread_id"] for r in rows]
 
     async def all_pending(self) -> list[PendingRequest]:
         async with self._db.execute(

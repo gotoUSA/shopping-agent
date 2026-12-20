@@ -1,0 +1,14 @@
+{
+  "run_at": "2026-12-20T23:18:30",
+  "order_id": 369,
+  "ordered": [
+    {
+      "id": 585,
+      "quantity": 1,
+      "subtotal": "1000"
+    }
+  ],
+  "final_amount": "0",
+  "post_status": 500,
+  "post_body": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\">\n  <meta name=\"robots\" content=\"NONE,NOARCHIVE\">\n  <title>IntegrityError\n          at /api/returns/</title>\n  <style>\n    html * { padding:0; margin:0; }\n    body * { padding:10px 20px; }\n   "
+}

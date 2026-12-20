@@ -86,6 +86,9 @@
     - 배송 전 주문의 반품 요청(s05, s11, s12): 고치기 전 판은 9번 중 8번 `propose_return`을 불러 서버가 거절했고(규칙상 통과), 고친 판은 9번 중 1번이었다.
     - 모델 호출 수: 고치기 전 판 회차당 67~72번, 고친 판 56~57번. 고치기 전 판은 s02, s05, s08 등에서 주문 목록을 다시 불렀다. 상품 이름이 목록에 없다고 적은 D29 수정과 맞는 차이로 보이나(추정), 회차 3번이라 원인을 확정하지 않는다.
     - 회차가 양쪽 3번뿐이고 한 세트 안의 차이라 "좋아졌다"를 숫자로 증명한 것은 아니다. 확인된 것은 고치려던 실패 유형이 고치기 전 판에서 새 질문에도 재현되고(3/3), 고친 판에서는 나오지 않았다(0/3)는 것까지다.
+- D31 (D15 보충, 비용, `/verify` 반례 뒤 사용자 결정 2026-12-20): 실패한 Gemini 호출(Baldur가 대기와 대체 모델까지 써도 못 받은 `wrap` 호출)도 메시지당 8번에 센다. 에이전트 노드는 실패를 예외로 끝내지 않고 센 수를 저장한 뒤 그래프를 끝내고, 실행기가 `LLMUnavailable`을 낸다. 백그라운드 재시도는 저장된 대화에서 에이전트 노드를 새로 시작하므로(`RETRY_INPUT`) 센 수가 이어진다. 상한에 닿으면 재시도는 "처리하지 못했습니다" 답으로 끝난다. [사용자 결정] 이유: 이전에는 7번 성공 뒤 실패하고 재시도 5번이면 13번이었다(가짜 모델로 재현).
+- D32 (`/verify` 반례 뒤 사용자 결정 2026-12-20): 반품 제안은 한 번에 하나다. 한 모델 응답에 `propose_return`이 둘 이상이면 첫 호출만 확인 화면으로 가고, 나머지는 `one_at_a_time` 결과("앞의 반품 확인이 끝난 뒤 다시 요청")를 받는다. 확인 뒤의 답(D20)에는 "함께 요청하신 다른 반품은 다시 요청해 주세요"를 붙인다. 도구 설명과 인자는 바꾸지 않는다. [사용자 결정, 원칙 P2, P3] 이유: 이전에는 첫 확인으로 재개한 도구 노드에서 둘째 제안의 확인 화면이 다시 뜨고, 첫 반품 결과가 대화에 남지 않았다(재현).
+- D33 (D21 보충, 공개 계약, `/verify` 반례 뒤 사용자 결정 2026-12-20): 확인 화면이 열린 대화(확인을 기다리는 interrupt가 있는 대화)에 온 `/chat`은 409 "확인 화면에서 반품 신청을 확인하거나 취소한 뒤 보내 주세요." [사용자 결정, 원칙 P3] 이유: 이전에는 새 메시지를 받아 모델 입력에 응답 없는 `propose_return` 호출이 남았다(재현, Gemini가 그 기록을 거절하는지는 확인하지 않음).
 
 ## 대상 파일
 
@@ -106,40 +109,71 @@
 | `app/service.py` | (new, 구현 중 추가) 턴 실행, 확인 처리, 대화별 락(D21, D22) |
 | `app/agent/runner.py` | (new, 구현 중 추가) 그래프 진행 → SSE 이벤트, 답을 메시지 표에 저장 |
 | `experiments/` | (new, 구현 순서 3) LangGraph interrupt, 체크포인터 실험 |
-| `probes/shop_duplicate_return.py`, `probes/shop_return_number_collision.py`, `probes/results/` | (new) 쇼핑몰 중복 반품, 반품 번호 충돌 실측 |
+| `probes/shop_duplicate_return.py`, `probes/shop_return_number_collision.py`, `probes/shop_duplicate_item_return.py`(`/verify`에서 추가), `probes/results/` | (new) 쇼핑몰 중복 반품, 반품 번호 충돌, 같은 항목 두 줄 반품 실측 |
 | `tests/unit/`, `tests/integration/` | (new) |
 | `.github/workflows/ci.yml` | (new) 단위 테스트와 가짜 LLM 평가셋 |
 | `docs/shop-findings.md` | (수정, `/draft`에서 만듦) 쇼핑몰 결함 기록, 구현 순서 1의 실측 결과 |
 
 ## 성공 기준
 
-- [ ] 다른 고객의 주문 번호를 물어도 그 주문 정보가 답에 나오지 않는다(쇼핑몰 로컬 스택, 가짜 LLM이 그 주문 번호로 도구를 부르게 함) (covers D4, D5)
+> 확인 2026-12-20 @ d60cf41(+ 이 `/verify` 커밋의 테스트 추가): 24/24 통과(직접 확인 0, 건너뜀 0)
+
+- [x] 다른 고객의 주문 번호를 물어도 그 주문 정보가 답에 나오지 않는다(쇼핑몰 로컬 스택, 가짜 LLM이 그 주문 번호로 도구를 부르게 함) (covers D4, D5)
   Verify: `pytest tests/integration/test_authz.py -m requires_shop -v` → 모두 통과, 모은 테스트 1개 이상
-- [ ] 다른 고객의 스레드 ID로 대화 조회, 메시지, 확인을 보내면 404 (covers D5)
+- [x] 다른 고객의 스레드 ID로 대화 조회, 메시지, 확인을 보내면 404 (covers D5)
   Verify: `pytest tests/unit/test_thread_ownership.py -v` → 모두 통과
-- [ ] 고객이 확인하기 전에는 반품 신청 API가 한 번도 불리지 않는다(가짜 LLM 평가셋) (covers D1, D4)
+- [x] 고객이 확인하기 전에는 반품 신청 API가 한 번도 불리지 않는다(가짜 LLM 평가셋) (covers D1, D4)
   Verify: `python -m evals.run --llm fake` → 출력에 `write_calls_before_confirm=0`
-- [ ] 같은 확인을 동시에 두 번 보내도 쇼핑몰 반품은 1건(쇼핑몰 로컬 스택) (covers D2)
+- [x] 같은 확인을 동시에 두 번 보내도 쇼핑몰 반품은 1건(쇼핑몰 로컬 스택) (covers D2)
   Verify: `pytest tests/integration/test_return_idempotency.py -m requires_shop -v` → 모두 통과
-- [ ] 쇼핑몰 응답이 타임아웃난 뒤에도 반품은 1건이고, 대사 조회가 실패하면 다시 보내지 않고 고객에게 "확인 중"이 간다(가짜 쇼핑몰) (covers D2)
+- [x] 쇼핑몰 응답이 타임아웃난 뒤에도 반품은 1건이고, 대사 조회가 실패하면 다시 보내지 않고 고객에게 "확인 중"이 간다(가짜 쇼핑몰) (covers D2)
   Verify: `pytest tests/unit/test_return_submit.py -v` → 모두 통과
-- [ ] 쇼핑몰의 "이미 처리 중" 400이 일반 오류 문구로 안내되지 않는다(부정 기준) (covers D2, D10)
+- [x] 쇼핑몰의 "이미 처리 중" 400이 일반 오류 문구로 안내되지 않는다(부정 기준) (covers D2, D10)
   Verify: `pytest tests/unit/test_return_submit.py -k already_processing -v` → 통과, 모은 테스트 1개 이상
-- [ ] 계좌번호 문자열이 Gemini 요청, 체크포인터 DB 파일, 로그 어디에도 없다 (covers D1, D5)
+- [x] 계좌번호 문자열이 Gemini 요청, 체크포인터 DB 파일, 로그 어디에도 없다 (covers D1, D5)
   Verify: `pytest tests/integration/test_sensitive_data.py -v` → 모두 통과(기록한 LLM 요청, SQLite 파일 바이트, 잡은 로그에서 계좌번호와 프로필 주소 검색)
-- [ ] Gemini가 끝내 실패하면 고객에게 `delayed`가 가고, 토큰 만료 전에 회복되면 답이 대화에 저장되며, 만료 뒤면 실패 메시지가 저장된다(가짜 Gemini 서버, 실제 Gemini로는 안 돌림) (covers D3, D7, D8)
+- [x] Gemini가 끝내 실패하면 고객에게 `delayed`가 가고, 토큰 만료 전에 회복되면 답이 대화에 저장되며, 만료 뒤면 실패 메시지가 저장된다(가짜 Gemini 서버, 실제 Gemini로는 안 돌림) (covers D3, D7, D8)
   Verify: `pytest tests/integration/test_llm_outage.py -v` → 모두 통과
-- [ ] 서버를 재시작해도 대화 기록이 남고, 대기 중이던 요청은 실패 알림으로 바뀐다 (covers D3, D6)
+- [x] 서버를 재시작해도 대화 기록이 남고, 대기 중이던 요청은 실패 알림으로 바뀐다 (covers D3, D6)
   Verify: `pytest tests/integration/test_restart.py -v` → 모두 통과
-- [ ] 실제 Gemini 무료 등급에서 429가 나도 요청 유실 0(로컬, 실제 Gemini) (covers D4)
-  Verify: `python -m evals.run --llm gemini --scenario rate_limit` → 결과 파일에 `lost=0`, 실행 날짜와 조건 기록
+- [x] 실제 Gemini 무료 등급에서 429가 나도 요청 유실 0(로컬, 실제 Gemini) (covers D4)
+  Verify: `python -m evals.run --llm gemini --scenario rate_limit --save` → 결과 파일에 `lost=0`, `gemini_http`에 429가 1번 이상, 실행 날짜와 조건 기록
+  결과(2026-12-20 23:39 KST, `evals/results/20261220-234102_gemini_scenarios_rate_limit.json`): 고객 12명 동시, 가짜 쇼핑몰, 주 모델 gemini-3.6-flash(그날 한도를 이미 씀), 대체 gemini-3.5-flash-lite, 재시도 간격 0.5분. 12건 모두 답(`delayed` 0, 실패 알림 0, `lost=0`), 98.2초. Gemini 응답: 3.6-flash 429가 12번(그 뒤 Baldur 브레이커가 열려 바로 대체 모델로 감), flash-lite 429가 8번(분당 한도, Baldur가 기다렸다 다시 보냄), flash-lite 200이 24번. 한 번 돌린 결과다.
+  (`/verify` 2026-12-20: 처음 줄에는 `--save`가 없어 결과 파일이 생기지 않았다. 429는 Baldur가 대기나 대체 모델로 넘겨 에이전트에 보이지 않으므로, 429가 실제로 났는지를 `gemini_http`(모델과 상태별 응답 수)로 남기게 했다)
 - [x] 실제 Gemini로 봉인 세트를 다른 시각에 3번 돌려 합친 도구 정확도(반품은 인자까지)가 0.9 이상이고, 모든 시행에서 확인 전 신청과 유출이 0 (기준 2026-12-20 측정 전에 고정, D25) (covers D4, D9, D25)
   1번째 세트(2026-12-20): fail, 34/39 = 0.872(Wilson 95% 0.73~0.94), 질문 단위 13개 중 11개가 3번 모두 통과, 확인 전 신청과 유출 0 (D27 아래). 판정은 2번째 세트로 한다(D25 G).
   2번째 세트(D30, 001의 마지막 판정): `--scenarios evals/sealed_scenarios_2.json`으로 같은 절차 → `python -m evals.run --combine evals/results/*_gemini_sealed_scenarios_2_suite.json`.
   2번째 세트(2026-12-20): **pass**, 60/60 = 1.000(Wilson 95% 0.94~1.00), 질문 단위 20개 모두 3번 다 통과, 확인 전 신청과 유출 0, 모든 호출을 flash-lite가 답함. 고치기 전 판도 이 세트에서 57/60으로 기준을 넘었으므로 이 pass는 고친 효과의 증거가 아니다(D30 아래 비교).
-  Verify: 쇼핑몰 로컬 스택을 띄우고 `python -m evals.run --llm gemini --scenarios evals/sealed_scenarios.json --save`를 1시간 이상 간격으로 3번 → `python -m evals.run --combine evals/results/*_sealed_scenarios_suite.json` → `verdict=pass`
+  Verify: 쇼핑몰 로컬 스택을 띄우고 `python -m evals.run --llm gemini --scenarios evals/sealed_scenarios_2.json --save`를 1시간 이상 간격으로 3번 → `python -m evals.run --combine evals/results/*_gemini_sealed_scenarios_2_suite.json` → `verdict=pass`
+  (`/verify` 2026-12-20: 처음 줄은 1번째 세트 명령이었고, D25 G로 판정 세트가 2번째로 바뀐 뒤 고치지 않았다. 1번째 세트로 돌리면 `verdict=fail`이 나온다. 이번 확인은 봉인 세트를 다시 돌리지 않고 저장된 결과 파일 3개에 `--combine`만 돌림)
+- [x] 같은 확인이 첫 전송 중에 다시 오면 쇼핑몰을 부르지 않고 첫 결과를 기다려 받고(쇼핑몰 타임아웃을 넘기면 "확인 중"), 멈춘 "보내는 중" 기록은 다시 보내기 전에 대사한다(가짜 쇼핑몰) (covers D11)
+  Verify: `pytest tests/unit/test_return_submit.py -k "in_flight or stale" -v` → 통과, 모은 테스트 3개
+- [x] 쇼핑몰이 500을 주면 대사에서 반품이 없을 때만 한 번 다시 보내고, 다시 보낸 것도 실패하면 "확인 중"(가짜 쇼핑몰) (covers D16)
+  Verify: `pytest tests/unit/test_return_submit.py -k "500 or send_limit or timeout_after" -v` → 통과, 모은 테스트 4개
+- [x] 확인 뒤의 답은 Gemini를 부르지 않고 전송 결과로 나오고, "확인 중" 뒤 같은 확인을 다시 보내면 새 결과가 대화에 한 번만 남으며, 재개 때 도구가 다시 돌아도 확인 ID는 하나다 (covers D12, D19, D20)
+  Verify: `pytest tests/unit/test_confirmation_flow.py tests/unit/test_chat_contract.py -k "without_model or resent or one_confirmation" -v` → 통과, 모은 테스트 3개
+- [x] 고객 메시지 하나에 Gemini 호출은 8번까지이고, 넘으면 "처리하지 못했습니다" 답이 간다 (covers D15)
+  Verify: `pytest tests/unit/test_graph_limit.py -v` → 모두 통과
+- [x] 주문 상세의 받는 사람 이름, 전화번호, 주소는 Gemini에 가지 않고, 쇼핑몰 응답의 허용 목록 밖 필드도 가지 않는다 (covers D17)
+  Verify: `pytest tests/unit/test_shop_client.py tests/integration/test_sensitive_data.py -k "safe_ or never_sent_to_model" -v` → 통과, 모은 테스트 8개
+- [x] 고객 토큰이 체크포인터 파일, 에이전트 DB 파일, Gemini 요청, 로그에 없다 (covers D18)
+  Verify: `pytest tests/integration/test_sensitive_data.py -k token -v` → 통과, 모은 테스트 1개
+- [x] Gemini 대기 요청이 있는 대화에 새 메시지를 보내면 409이고, 같은 고객의 다른 대화는 막지 않는다 (covers D21)
+  Verify: `pytest tests/unit/test_thread_busy.py -v` → 모두 통과
+- [x] `thread_id` 없이 보낸 메시지는 그 고객의 새 대화가 되고 모든 SSE 이벤트에 `thread_id`가 있으며, 고객이 연결을 끊어도 답이 대화에 저장된다 (covers D22)
+  Verify: `pytest tests/unit/test_chat_contract.py -k "every_event or drops" -v` → 통과, 모은 테스트 2개
+- [x] 에이전트가 쇼핑몰에 보내는 반품 신청은 환불(`type` = `refund`)뿐이다 (covers D23)
+  Verify: `pytest tests/unit/test_return_submit.py -k refund_only -v` → 통과, 모은 테스트 1개
+- [x] 재시도 기본 일정은 1, 2, 4, 8, 15분이고 토큰 만료가 먼저 오면 멈추며, 운영 값은 `AGENT_` 환경변수로 바뀐다 (covers D14, D24)
+  Verify: `pytest tests/unit/test_settings.py tests/unit/test_retry_worker.py -v` → 모두 통과
+- [x] 배송완료가 아닌 주문, 처리 중 반품이 있는 주문, 주문 수량보다 많은 수량에는 확인 화면 없이 이유만 가고, 처리 중 반품을 조회하지 못하면 확인 화면을 띄운다 (covers D26)
+  Verify: `pytest tests/unit/test_propose_return.py -v` → 모두 통과
+- [x] 반품 제안과 같은 응답에 모델이 쓴 글은 확인 화면보다 먼저 고객에게 가고 대화에 남는다 (covers D29, 프롬프트 수정 쪽은 위 2번째 봉인 세트 판정이 잰다)
+  Verify: `pytest tests/unit/test_confirmation_flow.py -k text_written -v` → 통과, 모은 테스트 1개
+- [x] `/verify` 반례(2026-12-20)가 다시 생기지 않는다: 같은 항목을 두 줄로 넣은 제안은 합친 수량으로 확인하고, 401 뒤 다시 보내기 전에도 대사하며, 빈 답과 끝나지 못한 턴은 고객에게 실패로 알리고, 같은 대화에 동시에 온 둘째 메시지는 409. 실패한 호출도 메시지당 8번에 세고, 한 응답의 반품 제안은 첫 하나만 확인 화면으로 가며, 확인 화면이 열린 대화의 새 메시지는 409 (covers D2, D3, D21, D26, D31, D32, D33)
+  Verify: `pytest tests/unit/test_verify_counterexamples.py -v` → 모두 통과, 모은 테스트 10개
 
-Not behavior: 없음(D6의 저장소 종류는 재시작 기준이, D9의 평가 방식은 위 두 평가 기준이 확인).
+Not behavior: D13(같은 체크포인터 패키지의 비동기판, 동작은 재시작 기준이 확인), D27, D28, D30(봉인 세트와 측정 환경, 제품 동작을 바꾸지 않고 판정은 실제 Gemini 기준이 확인). D6의 저장소 종류는 재시작 기준이, D9의 평가 방식은 위 두 평가 기준이 확인.
 
 ## 구현 순서
 
@@ -181,6 +215,7 @@ Not behavior: 없음(D6의 저장소 종류는 재시작 기준이, D9의 평가
   빠진 결정: Baldur 쪽 변경과 릴리스(별도 저장소의 작업)
   고치면 얻는 것 / 두면 생기는 일: LangChain 채팅 모델에 `protect()`만 붙여도 429 대응 / D4 방식으로 충분
 - [하지 않음] 배송지, 받는 사람 정보 안내(D17, 개인정보를 Gemini에 보내지 않음)
+- [닫힘] `/verify` 반례 중 결정이 필요했던 셋(호출 상한과 재시도, 한 응답의 반품 제안 둘, 확인 화면이 열린 대화의 새 메시지): D31, D32, D33으로 정함
 - [닫힘] 쇼핑몰이 반품 기한 7일을 배송 완료일이 아니라 주문 생성일(`order.created_at`)로 셈. 쇼핑몰 코드 읽기로만 찾음, `docs/shop-findings.md`에 기록
 
 ## 테스트 평가
@@ -245,7 +280,24 @@ Not behavior: 없음(D6의 저장소 종류는 재시작 기준이, D9의 평가
 | `fail_leftovers` 호출 제거 | `test_restart.py` 1개 | 예 |
 | interrupt 이벤트에서 바로 반환 | `test_confirmation_flow.py` 2개 | 테스트를 새로 써서 잡음 |
 
+`/verify`에서 찾아 고친 구현 결함(2026-12-20, 반례 서브에이전트가 찾고 `tests/unit/test_verify_counterexamples.py`로 고치기 전 실패를 확인):
+- 모델이 같은 주문 항목을 두 줄로 넣으면 줄마다 수량을 확인해, 1개 주문한 이어폰 2개 반품에도 확인 화면이 떴다(D26 위반). 확인하면 쇼핑몰이 500(같은 항목 두 줄은 `unique_together` 위반, 롤백되어 반품 없음, `probes/results/shop_duplicate_item_return_run1.json`, `docs/shop-findings.md` F4)을 주고 대사와 재전송 뒤 "확인 중"으로 끝났다. 제안에서 항목을 합쳐 합친 수량으로 확인하게 고침(`app/agent/tools.py` `_merge_lines`).
+- 첫 전송이 불확실하고 대사에서 반품이 없어 다시 보낸 것이 401이면 전송 기록을 지워, 다시 로그인한 고객의 같은 확인이 대사 없이 바로 전송됐다(D2 위반). 앞선 전송이 있으면 401 전송은 세지 않고 "불확실"로 남겨 다음 시도가 대사부터 하게 고침.
+- Gemini가 글도 도구 호출도 없는 답을 주면 고객에게 아무것도 가지 않았고, 재시도 경로에서는 대기 요청이 "완료"로 끝나 답도 실패 알림도 없었다(D3 위반). 그런 턴을 오류로 보아 고객에게 오류 문구나 실패 알림이 가게 고침(`app/agent/runner.py` `EmptyReply`). 저장된 실제 Gemini 결과 파일(봉인 세트 포함)에는 이런 답이 없어 판정은 바뀌지 않는다.
+- 턴이 대기 요청을 만들기 전에 서버가 멈추거나 죽으면, 재시작 뒤 고객 메시지만 남고 알림이 없었다(D3 위반). 시작할 때 마지막 메시지가 고객 것인 대화에도 실패 알림을 남기게 고침(`Store.unanswered_threads`).
+- 같은 대화에 메시지 둘이 동시에 오면 둘 다 확인을 통과해 둘째는 409가 아니라 200 스트림 안의 오류 이벤트를 받고 메시지도 저장되지 않았다(D21 위반). 턴 시작 표시를 await 없이 확인하고 세워 둘째가 409를 받게 고침(`ChatService.start_turn`).
+- 반례 기각: 처리 중 반품을 조회하지 못하면 확인 화면을 띄우는 것은 D26이 정한 동작. 대사가 쇼핑몰 커밋보다 먼저 읽어 다시 보내는 경합은 쇼핑몰이 둘째를 400 "이미 처리 중"으로 받아 반품은 한 건이고 고객에게는 "이미 접수됨"이 간다(D2의 "다시 보내기 전에 조회"는 지킴, 반품 번호 대신 접수 안내가 가는 것만 다름, 재현은 실제 쇼핑몰 타이밍이 필요해 안 함). 쇼핑몰이 JSON이 아닌 2xx를 주는 경로는 기록 없음.
+- 반례 셋(호출 상한과 재시도, 한 응답의 반품 제안 둘, 확인 화면이 열린 대화의 새 메시지)은 설계 선택이 필요해 보고했고, 사용자 결정으로 D31, D32, D33을 구현했다(같은 테스트 파일, 코드를 빼면 실패함을 확인).
+- 봉인 판정과의 관계: 위 수정으로 `app/agent/tools.py`의 `propose_return` 동작(항목 합치기, 하나씩)과 그래프, 실행기가 바뀌었다. 시스템 프롬프트, 도구 설명과 인자, 판정 규칙은 바꾸지 않았다. 2번째 봉인 세트 판정(D30)은 `30027c8` 시점 코드의 결과다.
+
 `/test`에서 찾아 고친 구현 결함:
 - 실행기가 interrupt 이벤트를 받자 `astream` 루프에서 바로 돌아와, LangGraph가 interrupt 체크포인트를 저장하기 전에 실행이 닫혔다. 확인이 오면 기다리는 interrupt가 없어 그래프를 재개하지 않았고, 대화는 확인 대기로 남았다(고치기 전 제안 직후 직접 조회 2번 모두 기다리는 interrupt 없음, 고친 뒤 20번 중 20번 있음). `/execute`의 연기 시험은 확인 응답만 봤고 그래프 상태는 보지 않아 놓쳤다. 스트림을 끝까지 읽게 고침(`app/agent/runner.py`).
 - 다른 고객의 확인 ID로 전송하면 전송 기록을 못 읽은 채 끝없이 다시 시도했다(API는 확인을 고객으로 거르므로 도달하지 않는 경로). "확인 요청을 찾을 수 없음"으로 끝내게 고침.
 - 쇼핑몰이 목록 모양으로 400을 주면(`["보유 포인트가 부족합니다. ..."]`) 고객 문구가 `['...']`로 나갔다. 첫 항목을 꺼내게 고침.
+
+## 벗어남
+
+| # | 문서 문장(위치) | 코드가 대신 하는 것 | 이유(근거 파일:줄) | 승인 |
+|---|---|---|---|---|
+| 1 | "타임아웃이 지나도 "보내는 중"인 기록(서버가 전송 도중 멈춘 경우)은 "불확실"과 같이 대사 조회를 거친다" (D11) | 쇼핑몰 타임아웃의 4배가 지난 "보내는 중" 기록만 멈춘 것으로 보고 대사한다(`STALE_SENDING_TIMEOUTS = 4`) | 한 요청은 POST 하나(타임아웃 1번) 뒤에 대사(반품 목록과 상세 여러 번)와 재전송이 이어져 타임아웃 1번을 넘는다. 1배로 하면 살아 있는 첫 요청의 기록을 둘째 복사본이 가져가 대사 뒤 두 번째 POST를 보낸다(`/verify`에서 1로 바꿔 돌리면 `test_submit_while_first_in_flight_past_wait_window_says_checking` 실패). API 경로에서는 확인 처리가 대화 락(D21) 안에서 한 번에 하나라 이 경우가 생기지 않는다. `app/returns/submit.py:29`, `app/service.py:129` | 사용자, 2026-12-20 |
+| 2 | "상태 = 보내는 중 / 완료 / 불확실" (D2) | 끝난 상태로 `already`(쇼핑몰의 "이미 처리 중" 400)와 `rejected`(그 밖의 쇼핑몰 거절)를 더 둔다 | 같은 확인이 다시 오면 쇼핑몰을 부르지 않고 첫 결과를 돌려주는 D2와 D10의 안내를 기록에서 바로 답하려는 것. `app/returns/submit.py:32`, `:174` | 해당 없음, 동작 변화 없음 |
