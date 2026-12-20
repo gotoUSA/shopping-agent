@@ -1,6 +1,6 @@
 # 쇼핑몰에서 찾은 결함
 
-쇼핑몰 저장소(`Desktop/python/CRUD/myproject`)는 고치지 않고 여기에 기록만 합니다(`process.md` 8절). 쇼핑몰 README나 면접 문서에 옮길지는 사용자가 정합니다.
+쇼핑몰 저장소(`Desktop/python/CRUD/myproject`)는 고치지 않고 여기에 기록만 합니다(`process.md` 8절). 쇼핑몰 README나 다른 문서에 옮길지는 사용자가 정합니다.
 
 | # | 찾은 날 | 내용 | 근거 | 관측 여부 |
 |---|---|---|---|---|

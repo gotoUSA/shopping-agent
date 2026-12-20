@@ -24,5 +24,5 @@
 ## 쇼핑몰
 
 - 저장소: `C:/Users/admin/Desktop/python/CRUD/myproject` (Django/DRF). 코드는 고치지 않습니다(`docs/process.md` 8절).
-- API 목록과 12-19 전체 호출 결과: `C:/tmp/resume-2026-09-20/api-probe/EVIDENCE.md`, OpenAPI 스키마 `api-probe/schema.json`.
+- API 목록과 12-19 전체 호출 결과: 쇼핑몰 API 전체 호출 기록(12-19, 이 저장소 밖 비공개 폴더의 `api-probe/EVIDENCE.md`, OpenAPI 스키마 `api-probe/schema.json`).
 - 로컬 실행: 쇼핑몰 `.venv` + Docker DB, `DATABASE_HOST=localhost`.
