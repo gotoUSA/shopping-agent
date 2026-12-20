@@ -15,6 +15,7 @@ import base64
 import itertools
 import json
 import time
+import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -29,7 +30,12 @@ SHIPPING_NAME = "김비밀"
 
 
 def make_token(customer_id: int, ttl_seconds: float = 1800) -> str:
-    """An unsigned JWT-shaped token: the agent only reads its ``exp``."""
+    """An unsigned JWT-shaped token: the agent only reads its ``exp``.
+
+    ``jti`` is random so two tokens made in the same clock tick differ
+    (``time_ns`` repeats on Windows, which made a revoked token's successor
+    identical to it).
+    """
 
     def part(data: dict[str, Any]) -> str:
         return base64.urlsafe_b64encode(json.dumps(data).encode()).decode().rstrip("=")
@@ -37,7 +43,7 @@ def make_token(customer_id: int, ttl_seconds: float = 1800) -> str:
     claims = {
         "user_id": customer_id,
         "exp": int(time.time() + ttl_seconds),
-        "jti": f"{customer_id}-{time.time_ns()}",
+        "jti": uuid.uuid4().hex,
     }
     return f"{part({'alg': 'none'})}.{part(claims)}.sig"
 
