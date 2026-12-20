@@ -70,7 +70,13 @@ class TurnRunner:
 
         Returns ``answered`` or ``confirm``. Raises what the graph raises,
         ``LLMUnavailable`` included.
+
+        The stream is always read to its end: leaving it at the interrupt
+        event would close the run before LangGraph has saved the interrupted
+        checkpoint, and a confirmation arriving next would find nothing to
+        resume (found by /test 4, 2026-12-20).
         """
+        outcome = "answered"
         async for update in self.graph.astream(
             graph_input,
             self.config(thread_id),
@@ -86,7 +92,8 @@ class TurnRunner:
                             thread_id, "assistant", "confirm_required", text, payload
                         )
                         await emit(Event("confirm_required", {"text": text, **payload}))
-                    return "confirm"
+                    outcome = "confirm"
+                    continue
                 for message in (value or {}).get("messages", []):
                     if not isinstance(message, AIMessage):
                         continue
@@ -102,4 +109,4 @@ class TurnRunner:
                             thread_id, "assistant", "text", text
                         )
                         await emit(Event("message", {"text": text}))
-        return "answered"
+        return outcome

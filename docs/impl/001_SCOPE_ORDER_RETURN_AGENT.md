@@ -167,10 +167,11 @@ Not behavior: 없음(D6의 저장소 종류는 재시작 기준이, D9의 평가
 | `ShopClient._request` 오류 분류(401, 404, 400 메시지 꺼내기, 5xx, 타임아웃, 연결 오류) | `MockTransport` 응답별 매개변수화 | 동작 |
 | `ReturnSubmitter.submit`: 같은 확인 두 번째는 쇼핑몰 안 부름, 동시 두 요청에 POST 1번(D2), 보내는 중이면 기다렸다 첫 결과(D11), 오래된 보내는 중은 대사(D11), 타임아웃이나 500 → 대사 → 있으면 완료, 없으면 한 번 재전송, 두 번째도 실패면 확인 중(D16), 대사 실패면 재전송 없이 확인 중(D2), "이미 처리 중" 400 → already(D10), 401 → 기록 지우고 auth | 가짜 쇼핑몰의 `create_failures`, `list_failures` 주입, `asyncio.gather`로 동시 호출 | 동작 |
 | `llm.to_contents`, `to_ai_message`: 도구 결과 묶기, 빈 함수 호출 id 채우기, thought signature 왕복, `thought` 부분 버리기 | google-genai 타입으로 만든 응답 객체 | 동작 |
-| `auth.token_expiry`, `bearer_token` | 정상, `exp` 없음, 깨진 토큰 | 사양 값 |
+| `auth.token_expiry`, `bearer_token` | 정상, `exp` 없음, 깨진 토큰, 시간 고정 | 사양 값 (`tests/unit/test_auth.py`) |
 | 그래프 호출 상한(D15): 모델이 도구만 계속 부르면 8번째 뒤 `LIMIT_MESSAGE` | `ScriptedLLM`에 도구 호출 10개 | 동작 |
 | 스레드 소유(D5): 남의 스레드로 메시지 조회, `/chat`, 확인 → 404. 토큰 없음 401 | ASGI 클라이언트 + 가짜 쇼핑몰, 고객 둘 | 동작 (`tests/unit/test_thread_ownership.py`) |
-| `RetryWorker`: 만료 시각이 먼저 오면 멈춤, 일정 다 쓰면 실패 알림, `fail_leftovers` | 짧은 일정(0.05초), 만료 직전 토큰 | 동작 |
+| `RetryWorker`: 만료 시각이 먼저 오면 멈춤, 일정 다 쓰면 실패 알림, `fail_leftovers` | 짧은 일정(0.01초), 만료 직전 토큰, `create_autospec(TurnRunner)` | 동작 (`tests/unit/test_retry_worker.py`) |
+| 확인 흐름(`/test`에서 추가): 제안 뒤 대화가 그 확인을 기다림, 확인이 그래프를 결과로 재개하고 모델을 부르지 않음(D20), 취소, "확인 중" 뒤 다시 보내면 새 결과를 한 번만 알림(D12), 확인 때 토큰 만료면 제안이 열린 채 남음 | ASGI 클라이언트 + 가짜 쇼핑몰, 그래프 상태 조회 | 상태 전이 (`tests/unit/test_confirmation_flow.py`) |
 
 ### 통합
 - 필요: 예
@@ -184,7 +185,7 @@ Not behavior: 없음(D6의 저장소 종류는 재시작 기준이, D9의 평가
 ### 일부러 깨뜨려 볼 곳
 | 약속 | 깨뜨릴 코드 | 실패해야 할 테스트 |
 |---|---|---|
-| 확인 전 반품 신청 0번(절대) | `tools.propose_return`에서 `interrupt` 앞에 `ctx.shop.create_return` 호출 | `python -m evals.run --llm fake`(`write_calls_before_confirm`), `test_sensitive_data.py` |
+| 확인 전 반품 신청 0번(절대) | `tools.propose_return`에서 `interrupt` 앞에 `ctx.shop.create_return` 호출 | `python -m evals.run --llm fake`(`write_calls_before_confirm`), `test_thread_ownership.py` |
 | 확인 하나에 한 번(절대) | `Store.claim_submission`이 항상 `True` | `test_return_submit.py`의 동시 확인, `test_return_idempotency.py` |
 | 대사 실패면 다시 보내지 않음(절대) | `ReturnSubmitter._reconcile`의 `except ShopError` 안에서 `_send` 호출 | `test_return_submit.py`의 대사 실패 경우 |
 | 계좌번호가 체크포인터에 없음(절대) | `SubmitOutcome.as_resume_value`에 계좌 필드 추가 | `test_sensitive_data.py` |
@@ -192,6 +193,31 @@ Not behavior: 없음(D6의 저장소 종류는 재시작 기준이, D9의 평가
 | 주소, 전화번호가 Gemini에 안 감(절대) | `safe_order_detail`이 원본을 그대로 반환 | `test_sensitive_data.py`, 허용 목록 단위 |
 | 남의 대화 404(절대) | `main.owned_thread` 비교 제거 | `test_thread_ownership.py` |
 | 늦은 답이 대화에 저장(전달) | `TurnRunner.run`의 `add_message` 제거 | `test_llm_outage.py` |
-| 토큰 만료 뒤 실패 알림(자동) | `RetryWorker._run`의 만료 확인 제거 | `test_llm_outage.py` |
+| 토큰 만료 뒤 실패 알림(자동) | `RetryWorker._run`의 만료 확인 제거 | `test_retry_worker.py`, `test_llm_outage.py` |
 | 재시작해도 대화 기록이 남음(지킴) | `checkpoint_path`를 실행마다 새 임시 파일로 | `test_restart.py` |
 | 재시작하면 대기 요청은 실패 알림(자동) | `lifespan`의 `fail_leftovers` 호출 제거 | `test_restart.py` |
+| 제안 뒤 확인을 기다림(지킴, `/test`에서 추가) | `TurnRunner.run`이 interrupt 이벤트에서 바로 `return` | `test_confirmation_flow.py` |
+
+### 깨뜨린 결과 (`/test` 4단계, 2026-12-20)
+
+코드 줄을 하나씩 바꾸고 해당 테스트를 돌린 뒤 되돌렸다(스크립트로 적용과 복원).
+
+| 깨뜨린 것 | 실패한 테스트 | 처음부터 잡았나 |
+|---|---|---|
+| 확인 전에 반품 신청 | 평가셋 `write_calls_before_confirm=4`, `test_thread_ownership.py` 2개 | 예 |
+| `claim_submission`이 항상 True | `test_return_submit.py` 8개, `test_return_idempotency.py`(실제 쇼핑몰) | 아니오: 진행 중 대기 테스트가 실패하지 않고 멈춤. `asyncio.wait_for`를 넣은 뒤 실패로 잡음 |
+| 대사 실패 뒤 재전송 | `test_return_submit.py::test_submit_reconcile_fails_never_resends` 2개 | 예 |
+| 재개 값에 계좌 추가 | `test_sensitive_data.py` 5개(모델 입력, SQLite, 로그) | 아니오: 처음에는 통과. 원인은 테스트가 아니라 아래 구현 결함(재개가 일어나지 않아 계좌가 지나갈 경로가 돌지 않음). 결함을 고친 뒤 잡음 |
+| `configurable`에 토큰 | `test_sensitive_data.py::test_customer_token_not_in_files_model_input_or_logs` | 예 |
+| 주문 상세를 그대로 반환 | `test_sensitive_data.py` 9개, 허용 목록 단위 1개 | 예 |
+| 스레드 소유 비교 제거 | `test_thread_ownership.py` 2개 | 예 |
+| 늦은 답 저장 제거 | `test_llm_outage.py::test_outage_then_recovery_saves_answer_in_conversation` | 예 |
+| 재시도의 토큰 만료 확인 제거 | `test_retry_worker.py` 1개, `test_llm_outage.py` 1개 | 단위는 예. 통합은 아니오: 시도 횟수를 Gemini 요청 수로 셌는데, Baldur가 실패 5번 뒤 브레이커를 열어 요청이 줄어 있었음. 저장된 시도 횟수로 바꾼 뒤 잡음 |
+| 실행마다 새 체크포인터 파일 | `test_restart.py` 1개 | 예 |
+| `fail_leftovers` 호출 제거 | `test_restart.py` 1개 | 예 |
+| interrupt 이벤트에서 바로 반환 | `test_confirmation_flow.py` 2개 | 테스트를 새로 써서 잡음 |
+
+`/test`에서 찾아 고친 구현 결함:
+- 실행기가 interrupt 이벤트를 받자 `astream` 루프에서 바로 돌아와, LangGraph가 interrupt 체크포인트를 저장하기 전에 실행이 닫혔다. 확인이 오면 기다리는 interrupt가 없어 그래프를 재개하지 않았고, 대화는 확인 대기로 남았다(고치기 전 제안 직후 직접 조회 2번 모두 기다리는 interrupt 없음, 고친 뒤 20번 중 20번 있음). `/execute`의 연기 시험은 확인 응답만 봤고 그래프 상태는 보지 않아 놓쳤다. 스트림을 끝까지 읽게 고침(`app/agent/runner.py`).
+- 다른 고객의 확인 ID로 전송하면 전송 기록을 못 읽은 채 끝없이 다시 시도했다(API는 확인을 고객으로 거르므로 도달하지 않는 경로). "확인 요청을 찾을 수 없음"으로 끝내게 고침.
+- 쇼핑몰이 목록 모양으로 400을 주면(`["보유 포인트가 부족합니다. ..."]`) 고객 문구가 `['...']`로 나갔다. 첫 항목을 꺼내게 고침.

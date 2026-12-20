@@ -1,0 +1,100 @@
+"""A local HTTP server that answers google-genai's generateContent like Gemini.
+
+The real google-genai client and Baldur's ``wrap`` talk to it through
+``HttpOptions(base_url=...)``, so the outage path runs through the same SDK
+error classes and Baldur classification as production. It replays the response
+shapes only: tests on it are fake runs, not runs against the real Gemini
+(``process.md`` 4).
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any
+
+DAILY_QUOTA = (
+    429,
+    {
+        "error": {
+            "code": 429,
+            "message": "You exceeded your current quota.",
+            "status": "RESOURCE_EXHAUSTED",
+            "details": [
+                {
+                    "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+                    "violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}],
+                }
+            ],
+        }
+    },
+)
+
+
+def text_reply(text: str) -> tuple[int, dict[str, Any]]:
+    return 200, {
+        "candidates": [{"content": {"role": "model", "parts": [{"text": text}]}, "finishReason": "STOP"}]
+    }
+
+
+def call_reply(name: str, args: dict[str, Any] | None = None) -> tuple[int, dict[str, Any]]:
+    return 200, {
+        "candidates": [
+            {
+                "content": {"role": "model", "parts": [{"functionCall": {"name": name, "args": args or {}}}]},
+                "finishReason": "STOP",
+            }
+        ]
+    }
+
+
+class FakeGemini:
+    def __init__(self) -> None:
+        # Responses by model name; a model with an empty queue answers with its default.
+        self.queues: dict[str, list[tuple[int, dict[str, Any]]]] = {}
+        self.defaults: dict[str, tuple[int, dict[str, Any]]] = {}
+        self.requests: list[tuple[str, dict[str, Any]]] = []
+        self.lock = threading.Lock()
+        self.url = ""
+
+    def next_response(self, model: str) -> tuple[int, dict[str, Any]]:
+        with self.lock:
+            queue = self.queues.get(model) or []
+            if queue:
+                return queue.pop(0)
+            return self.defaults.get(model, DAILY_QUOTA)
+
+    @contextmanager
+    def serve(self) -> Iterator["FakeGemini"]:
+        fake = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self) -> None:  # noqa: N802 - http.server API
+                length = int(self.headers.get("Content-Length", 0))
+                body = json.loads(self.rfile.read(length) or b"{}")
+                model = self.path.split("/models/")[-1].split(":")[0]
+                with fake.lock:
+                    fake.requests.append((model, body))
+                status, payload = fake.next_response(model)
+                data = json.dumps(payload).encode()
+                self.send_response(status)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def log_message(self, *args: Any) -> None:
+                return None
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.url = f"http://127.0.0.1:{server.server_address[1]}"
+        try:
+            yield self
+        finally:
+            server.shutdown()
+            server.server_close()

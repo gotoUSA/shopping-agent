@@ -249,6 +249,9 @@ def _error_text(response: httpx.Response) -> str:
         data = response.json()
     except ValueError:
         return response.text[:200]
+    # The shop also answers a bare list, e.g. ["보유 포인트가 부족합니다. ..."] (measured 2026-12-20).
+    if isinstance(data, list) and data:
+        return str(data[0])
     if isinstance(data, dict):
         for key in ("non_field_errors", "detail", "message", "error"):
             value = data.get(key)

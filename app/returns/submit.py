@@ -69,6 +69,9 @@ OUTCOME_AUTH = SubmitOutcome(
     "auth", "로그인이 만료되었습니다. 다시 로그인한 뒤 같은 확인을 다시 보내 주세요."
 )
 OUTCOME_CANCELLED = SubmitOutcome("cancelled", "반품 신청을 취소했습니다.")
+OUTCOME_NOT_FOUND = SubmitOutcome(
+    "rejected", "반품을 신청하지 못했습니다: 확인 요청을 찾을 수 없습니다."
+)
 
 
 def outcome_rejected(shop_message: str) -> SubmitOutcome:
@@ -115,6 +118,10 @@ class ReturnSubmitter:
                     cid, customer_id, confirmation.order_id
                 ):
                     return await self._send(cid, confirmation.order_id, body, token)
+                if await self._store.get_submission(cid, customer_id) is None:
+                    # The row exists but belongs to another customer: never
+                    # answer with, or wait on, someone else's submission.
+                    return OUTCOME_NOT_FOUND
                 continue
             if row.status in FINAL_STATUSES:
                 return outcome_from_row(row)
@@ -143,7 +150,8 @@ class ReturnSubmitter:
             "type": "refund",
             "reason": proposal["reason"],
             # The shop rejects a blank reason_detail (measured 2026-12-20).
-            "reason_detail": proposal.get("reason_detail") or proposal["reason_display"],
+            "reason_detail": proposal.get("reason_detail")
+            or proposal["reason_display"],
             "items": [
                 {
                     "order_item_id": int(i["order_item_id"]),
