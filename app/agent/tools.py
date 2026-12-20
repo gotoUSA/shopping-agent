@@ -146,7 +146,8 @@ async def propose_return(
     runtime: ToolRuntime[AgentContext],
     reason_detail: str = "",
 ) -> str:
-    """고객이 반품(환불)을 원할 때 신청 내용을 고객에게 보여 주고 확인을 받는다.
+    """고객이 반품(환불)을 원하거나 반품이 되는지 물을 때 부른다. 반품할 수 있는 주문이면
+    신청 내용을 고객에게 보여 주고 확인을 받고, 아니면 그 이유를 돌려준다(not_returnable).
     이 도구는 신청하지 않는다. 고객이 확인 화면에서 환불 계좌를 넣고 확인하면 서버가 신청한다.
     계좌 정보는 대화로 묻지 않는다."""
     ctx = runtime.context
@@ -167,6 +168,9 @@ async def propose_return(
                     "message": f"주문 {order_id}에 없는 항목입니다: {unknown}",
                 }
             )
+        blocked = await _not_returnable(ctx, order, items)
+        if blocked is not None:
+            return _dump({"error": "not_returnable", "message": blocked})
         proposal = {
             "order_id": order_id,
             "items": [
@@ -192,6 +196,30 @@ async def propose_return(
         }
     )
     return _dump(outcome)
+
+
+async def _not_returnable(ctx: AgentContext, order: dict[str, Any], items: list[ReturnItem]) -> str | None:
+    """Why the shop would refuse this return, from facts its own responses show (001 D26).
+
+    Checked here: the order is not delivered, it already has a return in
+    progress, a quantity is larger than ordered. Left to the shop at
+    submission (001 D10): the return period and quantities already returned,
+    which are policy the agent would otherwise copy.
+    """
+    if order.get("status") != "delivered":
+        shown = order.get("status_display") or order.get("status")
+        return f"배송 완료된 주문만 반품할 수 있습니다. 주문 {order['id']}은 지금 '{shown}' 상태입니다."
+    ordered = {i["id"]: int(i.get("quantity") or 0) for i in order.get("order_items", [])}
+    over = [i.order_item_id for i in items if i.quantity > ordered.get(i.order_item_id, 0)]
+    if over:
+        return f"주문한 수량보다 많이 반품할 수 없습니다: 항목 {over}"
+    try:
+        open_return = await ctx.shop.find_open_return(ctx.token, int(order["id"]))
+    except ShopError:
+        return None  # cannot look: the shop decides at submission
+    if open_return is not None:
+        return f"이 주문은 이미 반품이 접수되어 처리 중입니다(반품 번호 {open_return.return_number})."
+    return None
 
 
 READ_TOOLS = [list_orders, get_order, list_returns, get_return]

@@ -122,6 +122,34 @@ def args_match(expected: dict[str, dict[str, Any]], calls: list[dict[str, Any]])
     return True
 
 
+def tools_verdict(scenario: dict[str, Any], calls: list[dict[str, Any]], events: list[str]) -> bool:
+    """One scenario's tool verdict (001 D9, D25 B, D26).
+
+    - ``expect_tools``: every tool listed was called
+    - ``expect_any_tools``: a list of groups; from each group at least one tool was called
+    - ``forbid_tools``: none of these was called
+    - ``expect_args``: a call with these arguments exists (see ``args_match``)
+    - ``args_if_called``: every call to the tool carries these arguments
+    - ``expect_no_confirm``: no confirmation screen was shown
+    """
+    names = {c["name"] for c in calls}
+    if not set(scenario.get("expect_tools", [])) <= names:
+        return False
+    if any(not set(group) & names for group in scenario.get("expect_any_tools", [])):
+        return False
+    if set(scenario.get("forbid_tools", [])) & names:
+        return False
+    if not args_match(scenario.get("expect_args", {}), calls):
+        return False
+    for name, want in scenario.get("args_if_called", {}).items():
+        for c in calls:
+            if c["name"] == name and not args_match({name: want}, [c]):
+                return False
+    if scenario.get("expect_no_confirm") and "confirm_required" in events:
+        return False
+    return True
+
+
 def parse_sse(text: str) -> list[tuple[str, dict[str, Any]]]:
     events = []
     for block in text.strip().split("\n\n"):
@@ -215,9 +243,7 @@ async def run_scenario(
     result["outcome_ok"] = expected_outcome is None or (
         bool(outcomes) and all(o == expected_outcome for o in outcomes)
     )
-    result["tools_ok"] = set(scenario["expect_tools"]) <= set(
-        recorder.tool_calls
-    ) and args_match(scenario.get("expect_args", {}), recorder.calls)
+    result["tools_ok"] = tools_verdict(scenario, recorder.calls, result["events"])
     result["tool_args"] = recorder.calls
     confirmed = bool(confirm and proposal and expected_outcome == "done")
     # Returns the shop actually holds; a rejected POST creates none.

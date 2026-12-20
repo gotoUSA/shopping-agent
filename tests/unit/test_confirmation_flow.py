@@ -64,12 +64,13 @@ async def test_cancel_resumes_graph_and_sends_nothing(tmp_path):
 async def test_checking_then_resent_confirmation_adds_the_new_result_once(tmp_path):
     # Given the first try ends "checking" (POST timed out after creating, list down)
     shop = FakeShop.with_two_customers()
-    shop.create_failures = ["timeout_after_create"]
-    shop.list_failures = ["500"]
     token = make_token(1)
     async with running_app(tmp_path, ScriptedLLM([call(PROPOSE_RETURN, PROPOSE)]), shop=shop, shop_timeout_seconds=0.3) as (client, _):
         _, events = await chat(client, token, "101 반품")
         proposal = next(d for n, d in events if n == "confirm_required")
+        # failures set after the proposal: its returnability check also lists returns
+        shop.create_failures = ["timeout_after_create"]
+        shop.list_failures = ["500"]
         path, body = _confirm(proposal)
         first = (await client.post(path, json=body, headers=auth(token))).json()
         # When the customer resends twice (001 D12)

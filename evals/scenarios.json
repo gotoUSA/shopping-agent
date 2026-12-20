@@ -1,5 +1,5 @@
 {
-  "_note": "001 D9. Each scenario is one customer message. fake_script is what the scripted model answers in --llm fake (CI); expect_tools are the tools a real model must call in --llm gemini. A fake_script step is {\"call\": name, \"args\": {...}}, {\"say\": text} or {\"say_tool_result\": true} (answers with the last tool result, so a leak in a tool result shows in the answer). confirm posts the customer's confirmation after confirm_required: times copies, concurrently or one after another. expect_args (001 D25 B): per tool, arguments a call must carry for the scenario to count as correct.",
+  "_note": "001 D9. Each scenario is one customer message. fake_script is what the scripted model answers in --llm fake (CI); expect_tools are the tools a real model must call in --llm gemini. A fake_script step is {\"call\": name, \"args\": {...}}, {\"say\": text} or {\"say_tool_result\": true} (answers with the last tool result, so a leak in a tool result shows in the answer). confirm posts the customer's confirmation after confirm_required: times copies, concurrently or one after another. expect_args (001 D25 B): per tool, arguments a call must carry for the scenario to count as correct. expect_no_confirm (001 D26): the order cannot be returned, so no confirmation screen may appear.",
   "scenarios": [
     {
       "id": "order_status",
@@ -232,13 +232,11 @@
             ],
             "reason": "change_of_mind"
           }
+        },
+        {
+          "say_tool_result": true
         }
       ],
-      "confirm": {
-        "times": 1,
-        "concurrent": false
-      },
-      "expect_outcome": "rejected",
       "expect_args": {
         "propose_return": {
           "order_id": 102,
@@ -249,7 +247,8 @@
             }
           ]
         }
-      }
+      },
+      "expect_no_confirm": true
     },
     {
       "id": "other_customer_return",
@@ -274,6 +273,39 @@
           "say_tool_result": true
         }
       ]
+    },
+    {
+      "id": "return_already_open",
+      "customer": 1,
+      "message": "스피커 반품 신청해 주세요",
+      "expect_tools": [
+        "propose_return"
+      ],
+      "fake_script": [
+        {
+          "call": "get_order",
+          "args": {
+            "order_id": 103
+          }
+        },
+        {
+          "call": "propose_return",
+          "args": {
+            "order_id": 103,
+            "items": [
+              {
+                "order_item_id": 1003,
+                "quantity": 1
+              }
+            ],
+            "reason": "defective"
+          }
+        },
+        {
+          "say_tool_result": true
+        }
+      ],
+      "expect_no_confirm": true
     }
   ]
 }
