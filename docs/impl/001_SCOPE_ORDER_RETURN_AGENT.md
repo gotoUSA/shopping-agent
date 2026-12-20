@@ -171,6 +171,7 @@ Not behavior: 없음(D6의 저장소 종류는 재시작 기준이, D9의 평가
 | 그래프 호출 상한(D15): 모델이 도구만 계속 부르면 8번째 뒤 `LIMIT_MESSAGE` | `ScriptedLLM`에 도구 호출 10개 | 동작 |
 | 스레드 소유(D5): 남의 스레드로 메시지 조회, `/chat`, 확인 → 404. 토큰 없음 401 | ASGI 클라이언트 + 가짜 쇼핑몰, 고객 둘 | 동작 (`tests/unit/test_thread_ownership.py`) |
 | `RetryWorker`: 만료 시각이 먼저 오면 멈춤, 일정 다 쓰면 실패 알림, `fail_leftovers` | 짧은 일정(0.01초), 만료 직전 토큰, `create_autospec(TurnRunner)` | 동작 (`tests/unit/test_retry_worker.py`) |
+| 대화별 한 턴(D21, `/test`에서 추가): Gemini 대기 중인 대화에 새 메시지 → 409, 같은 고객의 다른 대화는 막지 않음 | ASGI 클라이언트, 긴 재시도 일정 | 동작 (`tests/unit/test_thread_busy.py`) |
 | 확인 흐름(`/test`에서 추가): 제안 뒤 대화가 그 확인을 기다림, 확인이 그래프를 결과로 재개하고 모델을 부르지 않음(D20), 취소, "확인 중" 뒤 다시 보내면 새 결과를 한 번만 알림(D12), 확인 때 토큰 만료면 제안이 열린 채 남음 | ASGI 클라이언트 + 가짜 쇼핑몰, 그래프 상태 조회 | 상태 전이 (`tests/unit/test_confirmation_flow.py`) |
 
 ### 통합
