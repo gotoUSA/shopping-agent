@@ -67,9 +67,37 @@ class FakeShop:
             102, customer_id=1, status="shipped", items=[(1002, "충전 케이블", 2)]
         )
         shop.add_order(
+            103, customer_id=1, status="delivered", items=[(1003, "블루투스 스피커", 1)]
+        )
+        shop.add_order(
+            104,
+            customer_id=1,
+            status="paid",
+            items=[(1004, "스마트워치 밴드", 1), (1005, "보호 필름", 2)],
+        )
+        shop.add_order(
             201, customer_id=2, status="delivered", items=[(2001, "노트북 거치대", 1)]
         )
+        # Customer 1 already has an open return on order 103.
+        shop.add_return(customer_id=1, order_id=103, order_item_id=1003, reason="defective")
         return shop
+
+    def add_return(
+        self, customer_id: int, order_id: int, order_item_id: int, reason: str
+    ) -> int:
+        return_id = next(self._ids)
+        self.returns[return_id] = {
+            "id": return_id,
+            "customer_id": customer_id,
+            "order_id": order_id,
+            "return_number": f"RET20261219{return_id:03d}",
+            "type": "refund",
+            "status": "requested",
+            "reason": reason,
+            "items": [{"order_item_id": order_item_id, "quantity": 1}],
+            "account_last4": "0000",
+        }
+        return return_id
 
     def add_order(
         self,
@@ -82,7 +110,7 @@ class FakeShop:
             "id": order_id,
             "customer_id": customer_id,
             "status": status,
-            "status_display": {"delivered": "배송완료", "shipped": "배송중"}.get(
+            "status_display": {"delivered": "배송완료", "shipped": "배송중", "paid": "결제완료"}.get(
                 status, status
             ),
             "created_at": "2026-12-18T10:00:00+09:00",

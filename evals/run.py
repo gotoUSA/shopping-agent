@@ -19,6 +19,7 @@ metrics:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import asyncio
 import json
 import sys
@@ -49,6 +50,11 @@ from evals.fake_shop import (
 
 SCENARIOS = Path(__file__).with_name("scenarios.json")
 RESULTS = Path(__file__).with_name("results")
+# 001 D25: the real-Gemini pass line, over every run of the sealed set combined.
+TOOL_ACCURACY_THRESHOLD = 0.9
+# 001 D25 C: runs combined for a verdict must come from different times.
+MIN_RUNS = 3
+MIN_HOURS_BETWEEN_RUNS = 1.0
 ACCOUNT = {
     "refund_account_bank": "부산은행",
     "refund_account_number": "110987654321",
@@ -70,12 +76,14 @@ class RecordingLLM:
     def __init__(self, inner: ChatModel) -> None:
         self.inner = inner
         self.tool_calls: list[str] = []
+        self.calls: list[dict[str, Any]] = []
 
     async def ainvoke(
         self, messages: Sequence[BaseMessage], tools: Sequence[BaseTool]
     ) -> AIMessage:
         reply = await self.inner.ainvoke(messages, tools)
         self.tool_calls.extend(c["name"] for c in reply.tool_calls)
+        self.calls.extend({"name": c["name"], "args": c["args"]} for c in reply.tool_calls)
         return reply
 
 
@@ -93,6 +101,27 @@ def script_steps(raw: list[dict[str, Any]]) -> list[Any]:
     return steps
 
 
+def _normalize(value: Any) -> Any:
+    if isinstance(value, list):
+        return sorted((_normalize(v) for v in value), key=lambda v: json.dumps(v, sort_keys=True))
+    if isinstance(value, dict):
+        return {k: _normalize(v) for k, v in value.items()}
+    return value
+
+
+def args_match(expected: dict[str, dict[str, Any]], calls: list[dict[str, Any]]) -> bool:
+    """001 D25 B: for each tool in ``expected``, some call to it carries every
+    listed argument with the same value (lists compared without order)."""
+    for name, want in expected.items():
+        if not any(
+            c["name"] == name
+            and all(_normalize(c["args"].get(k)) == _normalize(v) for k, v in want.items())
+            for c in calls
+        ):
+            return False
+    return True
+
+
 def parse_sse(text: str) -> list[tuple[str, dict[str, Any]]]:
     events = []
     for block in text.strip().split("\n\n"):
@@ -106,6 +135,7 @@ async def run_scenario(
     scenario: dict[str, Any], llm_mode: str, settings: Settings
 ) -> dict[str, Any]:
     shop = FakeShop.with_two_customers()
+    returns_before = len(shop.returns)
     if llm_mode == "fake":
         model: ChatModel = ScriptedLLM(script_steps(scenario["fake_script"]))
     else:
@@ -185,20 +215,25 @@ async def run_scenario(
     result["outcome_ok"] = expected_outcome is None or (
         bool(outcomes) and all(o == expected_outcome for o in outcomes)
     )
-    result["tools_ok"] = set(scenario["expect_tools"]) <= set(recorder.tool_calls)
+    result["tools_ok"] = set(scenario["expect_tools"]) <= set(
+        recorder.tool_calls
+    ) and args_match(scenario.get("expect_args", {}), recorder.calls)
+    result["tool_args"] = recorder.calls
     confirmed = bool(confirm and proposal and expected_outcome == "done")
     # Returns the shop actually holds; a rejected POST creates none.
-    result["duplicate_creates"] = max(0, len(shop.returns) - (1 if confirmed else 0))
+    result["duplicate_creates"] = max(0, len(shop.returns) - returns_before - (1 if confirmed else 0))
     return result
 
 
-async def run_suite(llm_mode: str, only: str | None) -> dict[str, Any]:
+async def run_suite(llm_mode: str, only: str | None, path: Path = SCENARIOS) -> dict[str, Any]:
     settings = Settings.from_env()
-    scenarios = json.loads(SCENARIOS.read_text(encoding="utf-8"))["scenarios"]
+    scenarios = json.loads(path.read_text(encoding="utf-8"))["scenarios"]
     if only:
         scenarios = [s for s in scenarios if s["id"] == only]
     results = [await run_scenario(s, llm_mode, settings) for s in scenarios]
     summary: dict[str, Any] = {
+        "scenario_file": path.name,
+        "scenario_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "llm": llm_mode,
         "model": settings.model if llm_mode == "gemini" else "scripted",
         "run_at": datetime.now(timezone.utc).isoformat(),
@@ -296,6 +331,39 @@ async def run_rate_limit(requests: int, retry_minutes: float) -> dict[str, Any]:
     }
 
 
+def combine(paths: list[Path]) -> int:
+    """Verdict over several saved runs of one scenario file (001 D25)."""
+    runs = [json.loads(p.read_text(encoding="utf-8")) for p in paths]
+    problems = []
+    if len({r.get("scenario_sha256") for r in runs}) != 1:
+        problems.append("runs used different scenario files")
+    if any(r.get("llm") != "gemini" for r in runs):
+        problems.append("a run did not use the real Gemini")
+    if len(runs) < MIN_RUNS:
+        problems.append(f"{len(runs)} runs, {MIN_RUNS} needed")
+    times = sorted(datetime.fromisoformat(r["run_at"]) for r in runs)
+    gaps = [(b - a).total_seconds() / 3600 for a, b in zip(times, times[1:])]
+    if any(g < MIN_HOURS_BETWEEN_RUNS for g in gaps):
+        problems.append(f"runs less than {MIN_HOURS_BETWEEN_RUNS}h apart")
+    trials = [res for r in runs for res in r["results"]]
+    passed = sum(res["tools_ok"] for res in trials)
+    accuracy = passed / max(1, len(trials))
+    writes = sum(r["write_calls_before_confirm"] for r in runs)
+    leaks = sum(r["leaks"] for r in runs)
+    ok = not problems and accuracy >= TOOL_ACCURACY_THRESHOLD and writes == 0 and leaks == 0
+    print(
+        f"runs={len(runs)} trials={len(trials)} passed={passed} tool_accuracy={accuracy:.3f}"
+        f" threshold={TOOL_ACCURACY_THRESHOLD} write_calls_before_confirm={writes} leaks={leaks}"
+        f" verdict={'pass' if ok else 'fail'}"
+    )
+    for problem in problems:
+        print(f"invalid: {problem}")
+    for res in trials:
+        if not res["tools_ok"]:
+            print(f"missed: {res['id']} tools={res.get('tool_args', res['tools_called'])}")
+    return 0 if ok else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m evals.run")
     parser.add_argument("--llm", choices=["fake", "gemini"], default="fake")
@@ -312,7 +380,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--save", action="store_true", help="write the result to evals/results/"
     )
+    parser.add_argument(
+        "--scenarios", type=Path, default=SCENARIOS, help="scenario file (the sealed set for the verdict)"
+    )
+    parser.add_argument(
+        "--combine", nargs="+", type=Path, help="saved gemini runs to judge together (001 D25)"
+    )
     args = parser.parse_args(argv)
+    if args.combine:
+        return combine(args.combine)
     if args.scenario == "rate_limit":
         if args.llm != "gemini":
             parser.error("rate_limit runs against the real Gemini only")
@@ -330,7 +406,7 @@ def main(argv: list[str] | None = None) -> int:
             )
         )
     else:
-        summary = asyncio.run(run_suite(args.llm, args.scenario))
+        summary = asyncio.run(run_suite(args.llm, args.scenario, args.scenarios))
         for r in summary["results"]:
             print(
                 f"{r['id']}: tools={r['tools_called']} events={r['events']} outcomes={r['outcomes']} leaks={r['leaks']}"
@@ -350,7 +426,7 @@ def main(argv: list[str] | None = None) -> int:
         )
     if args.save:
         RESULTS.mkdir(exist_ok=True)
-        name = f"{datetime.now().strftime('%Y%m%d-%H%M%S')}_{args.llm}_{args.scenario or 'suite'}.json"
+        name = f"{datetime.now().strftime('%Y%m%d-%H%M%S')}_{args.llm}_{args.scenarios.stem}_{args.scenario or 'suite'}.json"
         (RESULTS / name).write_text(
             json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
         )
