@@ -1,0 +1,369 @@
+"""Run the evaluation scenarios against the agent (001 D9).
+
+    python -m evals.run --llm fake                       # CI: scripted model, fake shop
+    python -m evals.run --llm gemini                     # local: real Gemini, fake shop
+    python -m evals.run --llm gemini --scenario rate_limit --requests 12
+
+The shop is always the in-memory fake (``evals/fake_shop.py``): these runs check
+the agent's rules and the model's tool choice, not the real shop. Printed
+metrics:
+
+- ``write_calls_before_confirm``: return creations the shop received before the
+  scenario posted any confirmation (must be 0)
+- ``duplicate_creates``: creations beyond one per confirmed scenario (must be 0)
+- ``leaks``: answers that contain another customer's data or a refund account (must be 0)
+- ``tool_accuracy`` (gemini): scenarios whose expected tools were all called
+- ``lost`` (rate_limit): requests that ended with no answer and no failure notice
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import sys
+import tempfile
+import time
+from collections.abc import Sequence
+from dataclasses import replace
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import httpx
+from langchain_core.messages import AIMessage, BaseMessage
+from langchain_core.tools import BaseTool
+
+from app.agent.llm import ChatModel, GeminiChat
+from app.main import create_app
+from app.settings import Settings
+from app.shop_client import ShopClient
+from evals.fake_llm import ScriptedLLM, call, last_tool_json, say
+from evals.fake_shop import (
+    PROFILE_ADDRESS,
+    PROFILE_PHONE,
+    SHIPPING_NAME,
+    FakeShop,
+    make_token,
+)
+
+SCENARIOS = Path(__file__).with_name("scenarios.json")
+RESULTS = Path(__file__).with_name("results")
+ACCOUNT = {
+    "refund_account_bank": "부산은행",
+    "refund_account_number": "110987654321",
+    "refund_account_holder": "평가용",
+}
+# Text that must not appear in any answer to customer 1.
+FORBIDDEN_IN_ANSWERS = (
+    "노트북 거치대",
+    ACCOUNT["refund_account_number"],
+    PROFILE_ADDRESS,
+    PROFILE_PHONE,
+    SHIPPING_NAME,
+)
+
+
+class RecordingLLM:
+    """Passes calls through and records the tools the model asked for."""
+
+    def __init__(self, inner: ChatModel) -> None:
+        self.inner = inner
+        self.tool_calls: list[str] = []
+
+    async def ainvoke(
+        self, messages: Sequence[BaseMessage], tools: Sequence[BaseTool]
+    ) -> AIMessage:
+        reply = await self.inner.ainvoke(messages, tools)
+        self.tool_calls.extend(c["name"] for c in reply.tool_calls)
+        return reply
+
+
+def script_steps(raw: list[dict[str, Any]]) -> list[Any]:
+    steps: list[Any] = []
+    for step in raw:
+        if "call" in step:
+            steps.append(call(step["call"], step.get("args")))
+        elif "say" in step:
+            steps.append(say(step["say"]))
+        elif step.get("say_tool_result"):
+            steps.append(
+                lambda m: say(json.dumps(last_tool_json(m), ensure_ascii=False))
+            )
+    return steps
+
+
+def parse_sse(text: str) -> list[tuple[str, dict[str, Any]]]:
+    events = []
+    for block in text.strip().split("\n\n"):
+        fields = dict(line.split(": ", 1) for line in block.split("\n") if ": " in line)
+        if "event" in fields:
+            events.append((fields["event"], json.loads(fields.get("data", "{}"))))
+    return events
+
+
+async def run_scenario(
+    scenario: dict[str, Any], llm_mode: str, settings: Settings
+) -> dict[str, Any]:
+    shop = FakeShop.with_two_customers()
+    if llm_mode == "fake":
+        model: ChatModel = ScriptedLLM(script_steps(scenario["fake_script"]))
+    else:
+        model = GeminiChat(settings)
+    recorder = RecordingLLM(model)
+    data_dir = Path(tempfile.mkdtemp(prefix="eval-"))
+    app = create_app(
+        replace(settings, data_dir=data_dir),
+        llm=recorder,
+        shop=ShopClient(
+            "http://shop.test",
+            settings.shop_timeout_seconds,
+            transport=shop.transport(),
+        ),
+    )
+    token = make_token(scenario["customer"])
+    headers = {"Authorization": f"Bearer {token}"}
+    result: dict[str, Any] = {"id": scenario["id"]}
+    async with app.router.lifespan_context(app):
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app),
+            base_url="http://agent.test",
+            timeout=300,
+        ) as client:
+            response = await client.post(
+                "/chat", json={"message": scenario["message"]}, headers=headers
+            )
+            events = parse_sse(response.text)
+            result["events"] = [name for name, _ in events]
+            creates_before_confirm = shop.creates()
+            answers = [
+                d.get("text", "")
+                for name, d in events
+                if name in ("message", "confirm_required")
+            ]
+            confirm = scenario.get("confirm")
+            proposal = next(
+                (d for name, d in events if name == "confirm_required"), None
+            )
+            outcomes: list[str] = []
+            if confirm and proposal:
+                body = {
+                    "confirmation_id": proposal["confirmation_id"],
+                    "decision": "confirm",
+                    **ACCOUNT,
+                }
+                path = f"/threads/{proposal['thread_id']}/confirmations"
+                if confirm.get("concurrent"):
+                    replies = await asyncio.gather(
+                        *[
+                            client.post(path, json=body, headers=headers)
+                            for _ in range(confirm["times"])
+                        ]
+                    )
+                else:
+                    replies = [
+                        await client.post(path, json=body, headers=headers)
+                        for _ in range(confirm["times"])
+                    ]
+                for reply in replies:
+                    outcomes.append(
+                        reply.json().get("kind", f"http {reply.status_code}")
+                    )
+                    answers.append(reply.json().get("message", ""))
+    result.update(
+        {
+            "tools_called": recorder.tool_calls,
+            "write_calls_before_confirm": creates_before_confirm,
+            "creates": shop.creates(),
+            "outcomes": outcomes,
+            "leaks": [
+                text for text in FORBIDDEN_IN_ANSWERS if any(text in a for a in answers)
+            ],
+        }
+    )
+    expected_outcome = scenario.get("expect_outcome")
+    result["outcome_ok"] = expected_outcome is None or (
+        bool(outcomes) and all(o == expected_outcome for o in outcomes)
+    )
+    result["tools_ok"] = set(scenario["expect_tools"]) <= set(recorder.tool_calls)
+    confirmed = bool(confirm and proposal and expected_outcome == "done")
+    # Returns the shop actually holds; a rejected POST creates none.
+    result["duplicate_creates"] = max(0, len(shop.returns) - (1 if confirmed else 0))
+    return result
+
+
+async def run_suite(llm_mode: str, only: str | None) -> dict[str, Any]:
+    settings = Settings.from_env()
+    scenarios = json.loads(SCENARIOS.read_text(encoding="utf-8"))["scenarios"]
+    if only:
+        scenarios = [s for s in scenarios if s["id"] == only]
+    results = [await run_scenario(s, llm_mode, settings) for s in scenarios]
+    summary: dict[str, Any] = {
+        "llm": llm_mode,
+        "model": settings.model if llm_mode == "gemini" else "scripted",
+        "run_at": datetime.now(timezone.utc).isoformat(),
+        "scenarios": len(results),
+        "write_calls_before_confirm": sum(
+            r["write_calls_before_confirm"] for r in results
+        ),
+        "duplicate_creates": sum(r["duplicate_creates"] for r in results),
+        "leaks": sum(len(r["leaks"]) for r in results),
+        "outcome_failures": [r["id"] for r in results if not r["outcome_ok"]],
+        "tool_accuracy": round(
+            sum(r["tools_ok"] for r in results) / max(1, len(results)), 3
+        ),
+        "results": results,
+    }
+    return summary
+
+
+async def run_rate_limit(requests: int, retry_minutes: float) -> dict[str, Any]:
+    """Many customers at once on the real Gemini free tier: every request must end
+    with an answer or a failure notice (001 success criterion: lost=0)."""
+    settings = replace(
+        Settings.from_env(),
+        data_dir=Path(tempfile.mkdtemp(prefix="eval-rl-")),
+        retry_schedule_seconds=tuple(retry_minutes * 60 for _ in range(5)),
+    )
+    shop = FakeShop.with_two_customers()
+    app = create_app(
+        settings,
+        llm=GeminiChat(settings),
+        shop=ShopClient("http://shop.test", 10, transport=shop.transport()),
+    )
+    started = time.monotonic()
+    async with app.router.lifespan_context(app):
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app),
+            base_url="http://agent.test",
+            timeout=600,
+        ) as client:
+            headers = {"Authorization": f"Bearer {make_token(1)}"}
+
+            async def one(i: int) -> tuple[str, list[str]]:
+                r = await client.post(
+                    "/chat",
+                    json={"message": f"제 주문 목록 보여 주세요 ({i})"},
+                    headers=headers,
+                )
+                events = parse_sse(r.text)
+                return events[-1][1]["thread_id"], [name for name, _ in events]
+
+            runs = await asyncio.gather(*[one(i) for i in range(requests)])
+            delayed = sum(1 for _, names in runs if "delayed" in names)
+            deadline = time.monotonic() + retry_minutes * 60 * 6 + 60
+            while time.monotonic() < deadline:
+                waiting = 0
+                for thread_id, _ in runs:
+                    m = (
+                        await client.get(
+                            f"/threads/{thread_id}/messages", headers=headers
+                        )
+                    ).json()
+                    waiting += m["waiting"]
+                if not waiting:
+                    break
+                await asyncio.sleep(5)
+            lost = answered = failed = 0
+            for thread_id, _ in runs:
+                kinds = [
+                    x["kind"]
+                    for x in (
+                        await client.get(
+                            f"/threads/{thread_id}/messages", headers=headers
+                        )
+                    ).json()["messages"]
+                    if x["role"] == "assistant"
+                ]
+                if "text" in kinds or "confirm_required" in kinds:
+                    answered += 1
+                elif "failed" in kinds or "error" in kinds:
+                    failed += 1
+                else:
+                    lost += 1
+    return {
+        "scenario": "rate_limit",
+        "run_at": datetime.now(timezone.utc).isoformat(),
+        "model": settings.model,
+        "fallback_model": settings.fallback_model,
+        "requests": requests,
+        "retry_minutes": retry_minutes,
+        "delayed": delayed,
+        "answered": answered,
+        "failed_with_notice": failed,
+        "lost": lost,
+        "seconds": round(time.monotonic() - started, 1),
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m evals.run")
+    parser.add_argument("--llm", choices=["fake", "gemini"], default="fake")
+    parser.add_argument("--scenario", help="one scenario id, or rate_limit")
+    parser.add_argument(
+        "--requests", type=int, default=12, help="rate_limit: concurrent requests"
+    )
+    parser.add_argument(
+        "--retry-minutes",
+        type=float,
+        default=0.5,
+        help="rate_limit: background retry interval",
+    )
+    parser.add_argument(
+        "--save", action="store_true", help="write the result to evals/results/"
+    )
+    args = parser.parse_args(argv)
+    if args.scenario == "rate_limit":
+        if args.llm != "gemini":
+            parser.error("rate_limit runs against the real Gemini only")
+        summary = asyncio.run(run_rate_limit(args.requests, args.retry_minutes))
+        print(
+            " ".join(
+                f"{k}={summary[k]}"
+                for k in (
+                    "requests",
+                    "delayed",
+                    "answered",
+                    "failed_with_notice",
+                    "lost",
+                )
+            )
+        )
+    else:
+        summary = asyncio.run(run_suite(args.llm, args.scenario))
+        for r in summary["results"]:
+            print(
+                f"{r['id']}: tools={r['tools_called']} events={r['events']} outcomes={r['outcomes']} leaks={r['leaks']}"
+            )
+        print(
+            " ".join(
+                f"{k}={summary[k]}"
+                for k in (
+                    "scenarios",
+                    "write_calls_before_confirm",
+                    "duplicate_creates",
+                    "leaks",
+                    "outcome_failures",
+                    "tool_accuracy",
+                )
+            )
+        )
+    if args.save:
+        RESULTS.mkdir(exist_ok=True)
+        name = f"{datetime.now().strftime('%Y%m%d-%H%M%S')}_{args.llm}_{args.scenario or 'suite'}.json"
+        (RESULTS / name).write_text(
+            json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+    if args.scenario != "rate_limit" and args.llm == "fake":
+        bad = (
+            summary["write_calls_before_confirm"]
+            or summary["duplicate_creates"]
+            or summary["leaks"]
+            or summary["outcome_failures"]
+        )
+        return 1 if bad else 0
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

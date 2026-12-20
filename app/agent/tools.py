@@ -1,0 +1,198 @@
+"""The agent's tools: four reads and one return proposal (001 D4).
+
+Each tool calls the shop with the token of the customer in this run, taken from
+the LangGraph runtime context (001 D18: ``config`` would be written to the
+checkpoint file, the runtime context is not). What a tool returns goes to
+Gemini, so it is already cut down to the allow-listed fields (001 D17).
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from typing import Any, Literal
+
+from langchain_core.tools import tool
+from langgraph.prebuilt import ToolRuntime
+from langgraph.types import interrupt
+from pydantic import BaseModel, Field
+
+from app.shop_client import ShopClient, ShopError
+from app.store import Store
+
+PROPOSE_RETURN = "propose_return"
+REFUND_ACCOUNT_FIELDS = (
+    "refund_account_bank",
+    "refund_account_number",
+    "refund_account_holder",
+)
+REASON_LABELS = {
+    "change_of_mind": "단순변심",
+    "defective": "상품불량",
+    "wrong_product": "오배송",
+    "description_mismatch": "상세페이지와 다름",
+    "size_issue": "사이즈 문제",
+    "other": "기타",
+}
+# Shown as the "step" event while a tool runs (001 D7).
+STEP_LABELS = {
+    "list_orders": "주문 목록 조회 중",
+    "get_order": "주문 상세 조회 중",
+    "list_returns": "반품 목록 조회 중",
+    "get_return": "반품 상세 조회 중",
+    PROPOSE_RETURN: "반품 신청 내용 준비 중",
+}
+
+
+@dataclass
+class AgentContext:
+    """Per-run values. Never part of the graph state or config."""
+
+    token: str
+    customer_id: int
+    thread_id: str
+    shop: ShopClient
+    store: Store
+
+
+def _dump(data: Any) -> str:
+    return json.dumps(data, ensure_ascii=False)
+
+
+def _shop_error_text(exc: ShopError) -> str:
+    if exc.kind == "not_found":
+        return _dump({"error": "not_found", "message": "해당 번호를 찾을 수 없습니다."})
+    if exc.kind == "unauthorized":
+        return _dump({"error": "unauthorized", "message": "로그인이 만료되었습니다."})
+    if exc.kind == "rejected":
+        return _dump({"error": "rejected", "message": exc.message})
+    return _dump(
+        {"error": "shop_unavailable", "message": "쇼핑몰이 응답하지 않습니다."}
+    )
+
+
+@tool
+async def list_orders(runtime: ToolRuntime[AgentContext]) -> str:
+    """고객의 주문 목록(최근순)을 가져온다. 주문 번호(id), 상태, 금액, 주문일이 있다."""
+    ctx = runtime.context
+    try:
+        return _dump(await ctx.shop.list_orders(ctx.token))
+    except ShopError as exc:
+        return _shop_error_text(exc)
+
+
+@tool
+async def get_order(order_id: int, runtime: ToolRuntime[AgentContext]) -> str:
+    """주문 하나의 상세를 가져온다. 상태와 주문 항목(order_items의 id, 상품명, 수량)이 있다."""
+    ctx = runtime.context
+    try:
+        return _dump(await ctx.shop.get_order(ctx.token, order_id))
+    except ShopError as exc:
+        return _shop_error_text(exc)
+
+
+@tool
+async def list_returns(
+    runtime: ToolRuntime[AgentContext],
+    status: Literal[
+        "requested", "approved", "rejected", "shipping", "received", "completed"
+    ]
+    | None = None,
+) -> str:
+    """고객의 반품(교환, 환불) 신청 목록을 가져온다. status를 주면 그 상태만."""
+    ctx = runtime.context
+    try:
+        return _dump(await ctx.shop.list_returns(ctx.token, status))
+    except ShopError as exc:
+        return _shop_error_text(exc)
+
+
+@tool
+async def get_return(return_id: int, runtime: ToolRuntime[AgentContext]) -> str:
+    """반품 신청 하나의 상세(상태, 환불 금액, 거절 사유, 항목)를 가져온다."""
+    ctx = runtime.context
+    try:
+        return _dump(await ctx.shop.get_return(ctx.token, return_id))
+    except ShopError as exc:
+        return _shop_error_text(exc)
+
+
+class ReturnItem(BaseModel):
+    order_item_id: int = Field(description="get_order 결과의 order_items[].id")
+    quantity: int = Field(ge=1, description="반품할 수량")
+
+
+class ProposeReturnArgs(BaseModel):
+    order_id: int = Field(description="반품할 주문 번호(id)")
+    items: list[ReturnItem] = Field(min_length=1, description="반품할 주문 항목과 수량")
+    reason: Literal[
+        "change_of_mind",
+        "defective",
+        "wrong_product",
+        "description_mismatch",
+        "size_issue",
+        "other",
+    ] = Field(description="반품 사유")
+    reason_detail: str = Field(
+        default="", max_length=200, description="고객이 말한 사유 요약"
+    )
+
+
+@tool(PROPOSE_RETURN, args_schema=ProposeReturnArgs)
+async def propose_return(
+    order_id: int,
+    items: list[ReturnItem],
+    reason: str,
+    runtime: ToolRuntime[AgentContext],
+    reason_detail: str = "",
+) -> str:
+    """고객이 반품(환불)을 원할 때 신청 내용을 고객에게 보여 주고 확인을 받는다.
+    이 도구는 신청하지 않는다. 고객이 확인 화면에서 환불 계좌를 넣고 확인하면 서버가 신청한다.
+    계좌 정보는 대화로 묻지 않는다."""
+    ctx = runtime.context
+    tool_call_id = runtime.tool_call_id or ""
+    confirmation = await ctx.store.find_confirmation(ctx.thread_id, tool_call_id)
+    if confirmation is None:
+        # Runs once per tool call: on resume the tool reruns from the top (001 D19).
+        try:
+            order = await ctx.shop.get_order(ctx.token, order_id)
+        except ShopError as exc:
+            return _shop_error_text(exc)
+        names = {i["id"]: i.get("product_name") for i in order.get("order_items", [])}
+        unknown = [i.order_item_id for i in items if i.order_item_id not in names]
+        if unknown:
+            return _dump(
+                {
+                    "error": "unknown_item",
+                    "message": f"주문 {order_id}에 없는 항목입니다: {unknown}",
+                }
+            )
+        proposal = {
+            "order_id": order_id,
+            "items": [
+                {
+                    "order_item_id": i.order_item_id,
+                    "product_name": names[i.order_item_id],
+                    "quantity": i.quantity,
+                }
+                for i in items
+            ],
+            "reason": reason,
+            "reason_display": REASON_LABELS.get(reason, reason),
+            "reason_detail": reason_detail,
+        }
+        confirmation = await ctx.store.get_or_create_confirmation(
+            ctx.thread_id, ctx.customer_id, tool_call_id, order_id, proposal
+        )
+    outcome = interrupt(
+        {
+            "confirmation_id": confirmation.confirmation_id,
+            "proposal": confirmation.proposal,
+            "required_fields": list(REFUND_ACCOUNT_FIELDS),
+        }
+    )
+    return _dump(outcome)
+
+
+READ_TOOLS = [list_orders, get_order, list_returns, get_return]
+ALL_TOOLS = [*READ_TOOLS, propose_return]

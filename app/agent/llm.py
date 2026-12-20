@@ -1,0 +1,181 @@
+"""Gemini through google-genai, under Baldur's ``wrap``, answering as LangChain messages (001 D4).
+
+LangChain's own Gemini chat model is not used: it re-raises google-genai errors
+as its own classes, and Baldur recognizes a provider error by its class's module
+(001 G4). Here the SDK call is the wrapped one, so a 429 or a 503 is waited out
+and moved to the fallback model by Baldur, and only the message format is
+converted to and from LangChain.
+"""
+
+from __future__ import annotations
+
+import base64
+import uuid
+from collections.abc import Sequence
+from typing import Any, Protocol
+
+import baldur
+from google import genai
+from google.genai import types
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
+from langchain_core.tools import BaseTool
+from langchain_core.utils.function_calling import convert_to_openai_tool
+
+from app.settings import Settings
+
+SIGNATURES_KEY = "gemini_thought_signatures"
+
+SYSTEM_PROMPT = """너는 쇼핑몰 고객 상담원이다. 로그인한 고객의 주문과 반품 질문에 한국어 존댓말로 답한다.
+규칙:
+- 주문, 반품 정보는 반드시 도구로 조회한 결과로만 답한다. 조회하지 않은 내용을 지어내지 않는다.
+- 도구가 not_found를 돌려주면 그 번호의 주문이나 반품을 찾을 수 없다고만 답한다.
+- 고객이 반품(환불)을 원하면 get_order로 항목을 확인한 뒤 propose_return을 부른다. 반품 가능 여부는 직접 판단하지 않는다. 쇼핑몰이 판단한다.
+- 환불 계좌번호, 은행, 예금주는 대화로 묻지 않는다. 확인 화면에서 따로 받는다.
+- 교환, 주문 취소, 배송지 안내는 할 수 없다고 답한다.
+- 답은 짧게, 필요한 정보만."""
+
+
+class LLMUnavailable(Exception):
+    """Every Gemini endpoint failed after Baldur's waits and retries (001 D3)."""
+
+
+class ChatModel(Protocol):
+    async def ainvoke(
+        self, messages: Sequence[BaseMessage], tools: Sequence[BaseTool]
+    ) -> AIMessage: ...
+
+
+def function_declarations(tools: Sequence[BaseTool]) -> list[types.FunctionDeclaration]:
+    out = []
+    for t in tools:
+        spec = convert_to_openai_tool(t)["function"]
+        out.append(
+            types.FunctionDeclaration(
+                name=spec["name"],
+                description=spec.get("description", ""),
+                parameters_json_schema=spec.get("parameters")
+                or {"type": "object", "properties": {}},
+            )
+        )
+    return out
+
+
+def to_contents(messages: Sequence[BaseMessage]) -> list[types.Content]:
+    """LangChain messages → Gemini contents. Tool results that follow one model
+    turn go back together in one user turn, as Gemini expects."""
+    contents: list[types.Content] = []
+    pending_responses: list[types.Part] = []
+
+    def flush() -> None:
+        if pending_responses:
+            contents.append(types.Content(role="user", parts=list(pending_responses)))
+            pending_responses.clear()
+
+    for message in messages:
+        if isinstance(message, ToolMessage):
+            pending_responses.append(
+                types.Part(
+                    function_response=types.FunctionResponse(
+                        id=message.tool_call_id,
+                        name=message.name or "",
+                        response={"result": message.content},
+                    )
+                )
+            )
+            continue
+        flush()
+        if isinstance(message, HumanMessage):
+            contents.append(
+                types.Content(
+                    role="user", parts=[types.Part(text=str(message.content))]
+                )
+            )
+        elif isinstance(message, AIMessage):
+            signatures = message.additional_kwargs.get(SIGNATURES_KEY, {})
+            parts: list[types.Part] = []
+            if message.content:
+                parts.append(types.Part(text=str(message.content)))
+            for call in message.tool_calls:
+                signature = signatures.get(call["id"])
+                parts.append(
+                    types.Part(
+                        function_call=types.FunctionCall(
+                            id=call["id"], name=call["name"], args=call["args"]
+                        ),
+                        thought_signature=base64.b64decode(signature)
+                        if signature
+                        else None,
+                    )
+                )
+            if parts:
+                contents.append(types.Content(role="model", parts=parts))
+    flush()
+    return contents
+
+
+def to_ai_message(response: types.GenerateContentResponse) -> AIMessage:
+    """Gemini response → AIMessage with ``tool_calls``.
+
+    Gemini may leave a function call's id empty; one is made up so the
+    ToolMessage can point back at it. Thought signatures are kept (base64, so
+    the checkpointer can store them) and sent back on the next call, which
+    Gemini 3 models require for function calling.
+    """
+    candidates = response.candidates or []
+    parts = (
+        candidates[0].content.parts if candidates and candidates[0].content else None
+    ) or []
+    texts: list[str] = []
+    tool_calls: list[dict[str, Any]] = []
+    signatures: dict[str, str] = {}
+    for part in parts:
+        if part.function_call is not None:
+            call_id = part.function_call.id or f"call_{uuid.uuid4().hex[:12]}"
+            tool_calls.append(
+                {
+                    "name": part.function_call.name or "",
+                    "args": dict(part.function_call.args or {}),
+                    "id": call_id,
+                    "type": "tool_call",
+                }
+            )
+            if part.thought_signature:
+                signatures[call_id] = base64.b64encode(part.thought_signature).decode()
+        elif part.text and not part.thought:
+            texts.append(part.text)
+    return AIMessage(
+        content="".join(texts),
+        tool_calls=tool_calls,
+        additional_kwargs={SIGNATURES_KEY: signatures} if signatures else {},
+    )
+
+
+class GeminiChat:
+    def __init__(
+        self, settings: Settings, http_options: types.HttpOptions | None = None
+    ) -> None:
+        options = http_options or types.HttpOptions()
+        if options.timeout is None:
+            options.timeout = int(settings.gemini_timeout_seconds * 1000)
+        self._raw = genai.Client(http_options=options)
+        aio = self._raw.aio
+        self._client = baldur.llm.wrap(
+            aio,
+            fallbacks=[baldur.llm.Endpoint(aio, model=settings.fallback_model)],
+        )
+        self._model = settings.model
+
+    async def ainvoke(
+        self, messages: Sequence[BaseMessage], tools: Sequence[BaseTool]
+    ) -> AIMessage:
+        config = types.GenerateContentConfig(
+            system_instruction=SYSTEM_PROMPT,
+            tools=[types.Tool(function_declarations=function_declarations(tools))],
+        )
+        try:
+            response = await self._client.models.generate_content(
+                model=self._model, contents=to_contents(messages), config=config
+            )
+        except baldur.LLMUnavailableError as exc:
+            raise LLMUnavailable(str(exc)) from exc
+        return to_ai_message(response)

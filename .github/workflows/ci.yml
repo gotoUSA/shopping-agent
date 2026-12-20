@@ -1,0 +1,22 @@
+name: ci
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      # The shop's local stack and the real Gemini are not available here:
+      # tests marked requires_shop or gemini are skipped, and -ra lists them.
+      - run: pytest -m "not requires_shop and not gemini"
+      # 001 D9: scripted model and fake shop. Exits 1 on a write before
+      # confirmation, a duplicate return, a leak or a wrong outcome.
+      - run: python -m evals.run --llm fake

@@ -1,0 +1,105 @@
+"""Running one turn of the graph and turning its progress into events (001 D7).
+
+Every answer the customer should see is also written to the messages table,
+so a client that lost the stream, or a request answered later by the retry
+worker, reads it from ``GET /threads/{id}/messages``.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
+from typing import Any
+
+from langchain_core.messages import AIMessage
+from langgraph.graph.state import CompiledStateGraph
+
+from app.agent.tools import STEP_LABELS, AgentContext
+from app.shop_client import ShopClient
+from app.store import Store
+
+
+@dataclass
+class Event:
+    name: str
+    data: dict[str, Any] = field(default_factory=dict)
+
+
+Emit = Callable[[Event], Awaitable[None]]
+
+
+async def discard(_: Event) -> None:
+    return None
+
+
+def confirm_text(payload: dict[str, Any]) -> str:
+    proposal = payload["proposal"]
+    items = ", ".join(
+        f"{i['product_name']} {i['quantity']}개" for i in proposal["items"]
+    )
+    return (
+        f"주문 {proposal['order_id']}의 {items}을(를) 반품(환불) 신청할까요? "
+        f"사유: {proposal['reason_display']}. 환불 계좌를 입력하고 확인해 주세요."
+    )
+
+
+class TurnRunner:
+    def __init__(
+        self, graph: CompiledStateGraph, store: Store, shop: ShopClient
+    ) -> None:
+        self.graph = graph
+        self._store = store
+        self._shop = shop
+
+    def config(self, thread_id: str) -> dict[str, Any]:
+        # Only the thread id goes into config: config is written to the checkpoint file (001 D18).
+        return {"configurable": {"thread_id": thread_id}}
+
+    def context(self, token: str, customer_id: int, thread_id: str) -> AgentContext:
+        return AgentContext(token, customer_id, thread_id, self._shop, self._store)
+
+    async def run(
+        self,
+        graph_input: Any,
+        thread_id: str,
+        token: str,
+        customer_id: int,
+        emit: Emit = discard,
+    ) -> str:
+        """Run until the graph ends or stops for a confirmation.
+
+        Returns ``answered`` or ``confirm``. Raises what the graph raises,
+        ``LLMUnavailable`` included.
+        """
+        async for update in self.graph.astream(
+            graph_input,
+            self.config(thread_id),
+            context=self.context(token, customer_id, thread_id),
+            stream_mode="updates",
+        ):
+            for node, value in update.items():
+                if node == "__interrupt__":
+                    for interrupt in value:
+                        payload = dict(interrupt.value)
+                        text = confirm_text(payload)
+                        await self._store.add_message(
+                            thread_id, "assistant", "confirm_required", text, payload
+                        )
+                        await emit(Event("confirm_required", {"text": text, **payload}))
+                    return "confirm"
+                for message in (value or {}).get("messages", []):
+                    if not isinstance(message, AIMessage):
+                        continue
+                    if message.tool_calls:
+                        for call in message.tool_calls:
+                            label = STEP_LABELS.get(call["name"], call["name"])
+                            await emit(
+                                Event("step", {"tool": call["name"], "label": label})
+                            )
+                    elif message.content:
+                        text = str(message.content)
+                        await self._store.add_message(
+                            thread_id, "assistant", "text", text
+                        )
+                        await emit(Event("message", {"text": text}))
+        return "answered"
