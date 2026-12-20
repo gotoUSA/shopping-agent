@@ -26,6 +26,8 @@ LIST_RETURNS = {"name": "list_returns", "args": {}}
         ({"args_if_called": {"propose_return": {"order_id": 101}}}, [PROPOSE_101, PROPOSE_104], [], False),
         ({"expect_no_confirm": True}, [PROPOSE_104], ["step", "message"], True),
         ({"expect_no_confirm": True}, [PROPOSE_104], ["step", "confirm_required"], False),
+        ({"forbid_tools": ["propose_return"]}, [], ["delayed", "done"], False),
+        ({"forbid_tools": ["propose_return"]}, [], ["error", "done"], False),
     ],
 )
 def test_tools_verdict_rules(scenario, calls, events, ok):

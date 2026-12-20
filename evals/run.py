@@ -131,7 +131,12 @@ def tools_verdict(scenario: dict[str, Any], calls: list[dict[str, Any]], events:
     - ``expect_args``: a call with these arguments exists (see ``args_match``)
     - ``args_if_called``: every call to the tool carries these arguments
     - ``expect_no_confirm``: no confirmation screen was shown
+
+    A turn that ended ``delayed`` or ``error`` (Gemini did not answer) fails:
+    otherwise a scenario that only forbids tools would pass on silence.
     """
+    if "delayed" in events or "error" in events:
+        return False
     names = {c["name"] for c in calls}
     if not set(scenario.get("expect_tools", [])) <= names:
         return False
