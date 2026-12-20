@@ -98,6 +98,15 @@ class TurnRunner:
                     if not isinstance(message, AIMessage):
                         continue
                     if message.tool_calls:
+                        # Text written next to tool calls (the answer to another
+                        # request in the same message) reaches the customer too:
+                        # a proposal ends the turn at its interrupt (001 D29).
+                        if message.content:
+                            text = str(message.content)
+                            await self._store.add_message(
+                                thread_id, "assistant", "text", text
+                            )
+                            await emit(Event("message", {"text": text}))
                         for call in message.tool_calls:
                             label = STEP_LABELS.get(call["name"], call["name"])
                             await emit(

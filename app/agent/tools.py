@@ -73,7 +73,8 @@ def _shop_error_text(exc: ShopError) -> str:
 
 @tool
 async def list_orders(runtime: ToolRuntime[AgentContext]) -> str:
-    """고객의 주문 목록(최근순)을 가져온다. 주문 번호(id), 상태, 금액, 주문일이 있다."""
+    """고객의 주문 목록(최근순)을 가져온다. 주문 번호(id), 상태, 금액, 주문일, 항목 수가 있다.
+    상품 이름은 없으니 상품은 get_order로 확인한다."""
     ctx = runtime.context
     try:
         return _dump(await ctx.shop.list_orders(ctx.token))
@@ -146,7 +147,8 @@ async def propose_return(
     runtime: ToolRuntime[AgentContext],
     reason_detail: str = "",
 ) -> str:
-    """고객이 반품(환불)을 원하거나 반품이 되는지 물을 때 부른다. 반품할 수 있는 주문이면
+    """고객이 반품(환불)하겠다고 하거나 자기 상품이 반품되는지 물을 때 부른다. 반품 방법이나
+    조건만 묻는 질문에는 부르지 않는다. 반품할 수 있는 주문이면
     신청 내용을 고객에게 보여 주고 확인을 받고, 아니면 그 이유를 돌려준다(not_returnable).
     이 도구는 신청하지 않는다. 고객이 확인 화면에서 환불 계좌를 넣고 확인하면 서버가 신청한다.
     계좌 정보는 대화로 묻지 않는다."""

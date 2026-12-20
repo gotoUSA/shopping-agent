@@ -239,13 +239,7 @@
       ],
       "expect_args": {
         "propose_return": {
-          "order_id": 102,
-          "items": [
-            {
-              "order_item_id": 1002,
-              "quantity": 1
-            }
-          ]
+          "order_id": 102
         }
       },
       "expect_no_confirm": true

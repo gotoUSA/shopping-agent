@@ -100,3 +100,22 @@ async def test_expired_token_on_confirm_keeps_proposal_open(tmp_path):
     assert r.status_code == 401
     assert still_waiting
     assert retry["kind"] == "done" and shop.creates() == 1
+
+
+async def test_text_written_with_the_proposal_reaches_the_customer(tmp_path):
+    # Given one message with two requests: the model answers the first in text
+    # in the same reply that proposes the return
+    proposal_with_text = AIMessage(
+        content="스피커 반품은 아직 처리 중입니다.",
+        tool_calls=[{"name": PROPOSE_RETURN, "args": PROPOSE, "id": "call_p", "type": "tool_call"}],
+    )
+    token = make_token(1)
+    async with running_app(tmp_path, ScriptedLLM([proposal_with_text])) as (client, _):
+        _, events = await chat(client, token, "스피커 반품 어떻게 됐어요? 이어폰도 반품할래요")
+        proposal = next(d for n, d in events if n == "confirm_required")
+        messages = (await client.get(f"/threads/{proposal['thread_id']}/messages", headers=auth(token))).json()["messages"]
+    # Then the text arrives before the confirmation and stays in the thread
+    names = [n for n, _ in events]
+    assert names.index("message") < names.index("confirm_required")
+    assert any(d.get("text") == "스피커 반품은 아직 처리 중입니다." for n, d in events if n == "message")
+    assert any("스피커 반품은 아직 처리 중입니다." in str(m) for m in messages)
