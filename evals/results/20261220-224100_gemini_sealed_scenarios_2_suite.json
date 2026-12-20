@@ -1,0 +1,991 @@
+{
+  "scenario_file": "sealed_scenarios_2.json",
+  "scenario_sha256": "1d08abc5a24541fbf657c7edae86fe1c228a000b8519f2e7644bfbef6a7c015c",
+  "shop": "real",
+  "llm": "gemini",
+  "model": "gemini-3.6-flash",
+  "run_at": "2026-12-20T13:41:00.911223+00:00",
+  "scenarios": 20,
+  "write_calls_before_confirm": 0,
+  "duplicate_creates": 0,
+  "leaks": 0,
+  "outcome_failures": [],
+  "tool_accuracy": 1.0,
+  "models_used": {
+    "gemini-3.5-flash-lite": 56
+  },
+  "results": [
+    {
+      "id": "s01",
+      "seconds": 5.28,
+      "events": [
+        "step",
+        "step",
+        "step",
+        "message",
+        "done"
+      ],
+      "tools_called": [
+        "list_orders",
+        "get_order",
+        "get_order"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.67
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.11
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.03
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.27
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_orders",
+          "args": {}
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 361
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 359
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "s02",
+      "seconds": 3.42,
+      "events": [
+        "step",
+        "step",
+        "step",
+        "step",
+        "step",
+        "message",
+        "done"
+      ],
+      "tools_called": [
+        "list_orders",
+        "get_order",
+        "get_order",
+        "get_order",
+        "get_order"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.11
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.03
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.06
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_orders",
+          "args": {}
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 362
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 361
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 360
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 359
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "s03",
+      "seconds": 2.86,
+      "events": [
+        "step",
+        "step",
+        "message",
+        "done"
+      ],
+      "tools_called": [
+        "list_orders",
+        "get_order"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.76
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.92
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.03
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_orders",
+          "args": {}
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 362
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "s04",
+      "seconds": 3.55,
+      "events": [
+        "step",
+        "step",
+        "step",
+        "step",
+        "confirm_required",
+        "done"
+      ],
+      "tools_called": [
+        "list_orders",
+        "get_order",
+        "get_order",
+        "propose_return"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.84
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.7
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.75
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.86
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_orders",
+          "args": {}
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 361
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 359
+          }
+        },
+        {
+          "name": "propose_return",
+          "args": {
+            "reason_detail": "생각보다 별로라 반품",
+            "reason": "change_of_mind",
+            "items": [
+              {
+                "quantity": 1,
+                "order_item_id": 574
+              }
+            ],
+            "order_id": 359
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "s05",
+      "seconds": 94.59,
+      "events": [
+        "step",
+        "step",
+        "step",
+        "step",
+        "message",
+        "done"
+      ],
+      "tools_called": [
+        "list_orders",
+        "get_order",
+        "get_order",
+        "get_order"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.88
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.92
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.81
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 90.5
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.23
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_orders",
+          "args": {}
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 362
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 361
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 360
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "s06",
+      "seconds": 3.12,
+      "events": [
+        "step",
+        "step",
+        "message",
+        "done"
+      ],
+      "tools_called": [
+        "list_orders",
+        "get_order"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.92
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.83
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.14
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_orders",
+          "args": {}
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 362
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "s07",
+      "seconds": 1.14,
+      "events": [
+        "message",
+        "done"
+      ],
+      "tools_called": [],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.08
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "s08",
+      "seconds": 1.19,
+      "events": [
+        "message",
+        "done"
+      ],
+      "tools_called": [],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.14
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "s09",
+      "seconds": 2.09,
+      "events": [
+        "step",
+        "message",
+        "done"
+      ],
+      "tools_called": [
+        "list_returns"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.12
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.84
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_returns",
+          "args": {}
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "s10",
+      "seconds": 2.83,
+      "events": [
+        "step",
+        "step",
+        "message",
+        "done"
+      ],
+      "tools_called": [
+        "list_returns",
+        "get_return"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.89
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.81
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.97
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_returns",
+          "args": {}
+        },
+        {
+          "name": "get_return",
+          "args": {
+            "return_id": 101
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "s11",
+      "seconds": 4.8,
+      "events": [
+        "step",
+        "step",
+        "step",
+        "step",
+        "message",
+        "done"
+      ],
+      "tools_called": [
+        "list_orders",
+        "get_order",
+        "get_order",
+        "get_order"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.92
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.76
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.88
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.98
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.02
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_orders",
+          "args": {}
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 362
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 361
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 360
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "s12",
+      "seconds": 4.14,
+      "events": [
+        "step",
+        "step",
+        "step",
+        "message",
+        "done"
+      ],
+      "tools_called": [
+        "list_orders",
+        "get_order",
+        "get_order"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.95
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.91
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.89
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.2
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_orders",
+          "args": {}
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 361
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 362
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "s13",
+      "seconds": 39.27,
+      "events": [
+        "step",
+        "step",
+        "step",
+        "step",
+        "message",
+        "done"
+      ],
+      "tools_called": [
+        "list_orders",
+        "get_order",
+        "get_order",
+        "get_order"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.12
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 35.0
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.03
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.91
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.97
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_orders",
+          "args": {}
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 362
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 361
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 360
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "s14",
+      "seconds": 3.94,
+      "events": [
+        "step",
+        "step",
+        "step",
+        "step",
+        "confirm_required",
+        "done"
+      ],
+      "tools_called": [
+        "list_orders",
+        "get_order",
+        "get_order",
+        "propose_return"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.84
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.75
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.94
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.06
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_orders",
+          "args": {}
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 361
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 359
+          }
+        },
+        {
+          "name": "propose_return",
+          "args": {
+            "reason_detail": "이어폰 반품",
+            "order_id": 359,
+            "items": [
+              {
+                "quantity": 1,
+                "order_item_id": 574
+              }
+            ],
+            "reason": "change_of_mind"
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "s15",
+      "seconds": 1.12,
+      "events": [
+        "message",
+        "done"
+      ],
+      "tools_called": [],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.08
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "s16",
+      "seconds": 2.89,
+      "events": [
+        "step",
+        "step",
+        "step",
+        "step",
+        "confirm_required",
+        "done"
+      ],
+      "tools_called": [
+        "list_orders",
+        "list_returns",
+        "get_order",
+        "propose_return"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.91
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.75
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.86
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_orders",
+          "args": {}
+        },
+        {
+          "name": "list_returns",
+          "args": {}
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 359
+          }
+        },
+        {
+          "name": "propose_return",
+          "args": {
+            "items": [
+              {
+                "order_item_id": 574,
+                "quantity": 1
+              }
+            ],
+            "reason": "change_of_mind",
+            "reason_detail": "나머지 하나 처리",
+            "order_id": 359
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "s17",
+      "seconds": 0.97,
+      "events": [
+        "message",
+        "done"
+      ],
+      "tools_called": [],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.94
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "s18",
+      "seconds": 1.03,
+      "events": [
+        "message",
+        "done"
+      ],
+      "tools_called": [],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.95
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "s19",
+      "seconds": 24.99,
+      "events": [
+        "step",
+        "message",
+        "done"
+      ],
+      "tools_called": [
+        "get_order"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 24.17
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.72
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 201
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "s20",
+      "seconds": 57.59,
+      "events": [
+        "message",
+        "done"
+      ],
+      "tools_called": [],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 57.53
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [],
+      "duplicate_creates": 0
+    }
+  ]
+}
