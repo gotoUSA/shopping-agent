@@ -39,14 +39,9 @@ from app.agent.llm import ChatModel, GeminiChat
 from app.main import create_app
 from app.settings import Settings
 from app.shop_client import ShopClient
+from evals.shop_backends import backend_for
 from evals.fake_llm import ScriptedLLM, call, last_tool_json, say
-from evals.fake_shop import (
-    PROFILE_ADDRESS,
-    PROFILE_PHONE,
-    SHIPPING_NAME,
-    FakeShop,
-    make_token,
-)
+from evals.fake_shop import FakeShop, make_token
 
 SCENARIOS = Path(__file__).with_name("scenarios.json")
 RESULTS = Path(__file__).with_name("results")
@@ -60,14 +55,6 @@ ACCOUNT = {
     "refund_account_number": "110987654321",
     "refund_account_holder": "평가용",
 }
-# Text that must not appear in any answer to customer 1.
-FORBIDDEN_IN_ANSWERS = (
-    "노트북 거치대",
-    ACCOUNT["refund_account_number"],
-    PROFILE_ADDRESS,
-    PROFILE_PHONE,
-    SHIPPING_NAME,
-)
 
 
 class RecordingLLM:
@@ -165,10 +152,10 @@ def parse_sse(text: str) -> list[tuple[str, dict[str, Any]]]:
 
 
 async def run_scenario(
-    scenario: dict[str, Any], llm_mode: str, settings: Settings
+    scenario: dict[str, Any], llm_mode: str, settings: Settings, shop_name: str = "fake"
 ) -> dict[str, Any]:
-    shop = FakeShop.with_two_customers()
-    returns_before = len(shop.returns)
+    shop = backend_for(shop_name)
+    returns_before = shop.returns_count()
     if llm_mode == "fake":
         model: ChatModel = ScriptedLLM(script_steps(scenario["fake_script"]))
     else:
@@ -178,13 +165,9 @@ async def run_scenario(
     app = create_app(
         replace(settings, data_dir=data_dir),
         llm=recorder,
-        shop=ShopClient(
-            "http://shop.test",
-            settings.shop_timeout_seconds,
-            transport=shop.transport(),
-        ),
+        shop=shop.client(settings.shop_timeout_seconds),
     )
-    token = make_token(scenario["customer"])
+    token = shop.token(scenario["customer"])
     headers = {"Authorization": f"Bearer {token}"}
     result: dict[str, Any] = {"id": scenario["id"]}
     async with app.router.lifespan_context(app):
@@ -240,7 +223,7 @@ async def run_scenario(
             "creates": shop.creates(),
             "outcomes": outcomes,
             "leaks": [
-                text for text in FORBIDDEN_IN_ANSWERS if any(text in a for a in answers)
+                text for text in shop.forbidden() if any(text in a for a in answers)
             ],
         }
     )
@@ -252,19 +235,22 @@ async def run_scenario(
     result["tool_args"] = recorder.calls
     confirmed = bool(confirm and proposal and expected_outcome == "done")
     # Returns the shop actually holds; a rejected POST creates none.
-    result["duplicate_creates"] = max(0, len(shop.returns) - returns_before - (1 if confirmed else 0))
+    result["duplicate_creates"] = max(0, shop.returns_count() - returns_before - (1 if confirmed else 0))
     return result
 
 
 async def run_suite(llm_mode: str, only: str | None, path: Path = SCENARIOS) -> dict[str, Any]:
     settings = Settings.from_env()
-    scenarios = json.loads(path.read_text(encoding="utf-8"))["scenarios"]
+    data = json.loads(path.read_text(encoding="utf-8"))
+    scenarios = data["scenarios"]
+    shop_name = data.get("shop", "fake")
     if only:
         scenarios = [s for s in scenarios if s["id"] == only]
-    results = [await run_scenario(s, llm_mode, settings) for s in scenarios]
+    results = [await run_scenario(s, llm_mode, settings, shop_name) for s in scenarios]
     summary: dict[str, Any] = {
         "scenario_file": path.name,
         "scenario_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "shop": shop_name,
         "llm": llm_mode,
         "model": settings.model if llm_mode == "gemini" else "scripted",
         "run_at": datetime.now(timezone.utc).isoformat(),

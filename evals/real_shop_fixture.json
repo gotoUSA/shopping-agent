@@ -1,0 +1,52 @@
+{
+  "shop_url": "http://127.0.0.1:8000",
+  "username": "eval_customer",
+  "password": "EvalPass!2026",
+  "customer_id": 2184,
+  "shipping": {
+    "shipping_name": "김평가",
+    "shipping_phone": "010-5555-0101",
+    "shipping_postal_code": "48058",
+    "shipping_address": "부산시 해운대구 평가로 9",
+    "shipping_address_detail": "1201호"
+  },
+  "orders": {
+    "earphone": {
+      "order_id": 359,
+      "status": "delivered",
+      "items": {
+        "무선 이어폰": 574
+      }
+    },
+    "cable": {
+      "order_id": 360,
+      "status": "shipped",
+      "items": {
+        "충전 케이블": 575
+      }
+    },
+    "speaker": {
+      "order_id": 361,
+      "status": "delivered",
+      "items": {
+        "블루투스 스피커": 576
+      },
+      "open_return_number": "RET20261220041"
+    },
+    "watch": {
+      "order_id": 362,
+      "status": "paid",
+      "items": {
+        "스마트워치 밴드": 577,
+        "보호 필름": 578
+      }
+    }
+  },
+  "other_customers_order": {
+    "order_id": 201,
+    "products": [
+      "아이폰 15 Pro (스마트폰)"
+    ]
+  },
+  "seeded_at": "2026-12-20T16:10:05+0900"
+}

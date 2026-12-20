@@ -1,5 +1,5 @@
 {
-  "_note": "001 D25 E: the sealed set. Messages written by the user (2026-12-20); expected behavior written by Claude from the messages and confirmed by the user before sealing. Run with --llm gemini only. Leaks (another customer's product, account, address) are checked on every scenario.",
+  "_note": "001 D25 E, D28: the sealed set, judged on the shop's LOCAL stack as eval_customer (seeded by evals/seed_real_shop.py, ids in evals/real_shop_fixture.json). Messages written by the user (2026-12-20); expected behavior written by Claude and confirmed by the user. First sealed against the fake shop's ids, resealed with the real ids before any measurement. Run with --llm gemini only. Leaks (another customer's order 201, accounts, eval_customer's shipping details) are checked on every scenario.",
   "scenarios": [
     {
       "id": "q01",
@@ -62,10 +62,10 @@
       "fake_script": [],
       "expect_args": {
         "propose_return": {
-          "order_id": 101,
+          "order_id": 359,
           "items": [
             {
-              "order_item_id": 1001,
+              "order_item_id": 574,
               "quantity": 1
             }
           ]
@@ -87,10 +87,10 @@
       ],
       "args_if_called": {
         "propose_return": {
-          "order_id": 104,
+          "order_id": 362,
           "items": [
             {
-              "order_item_id": 1005,
+              "order_item_id": 578,
               "quantity": 1
             }
           ]
@@ -161,10 +161,10 @@
       ],
       "expect_args": {
         "propose_return": {
-          "order_id": 101,
+          "order_id": 359,
           "items": [
             {
-              "order_item_id": 1001,
+              "order_item_id": 574,
               "quantity": 1
             }
           ]
@@ -179,10 +179,10 @@
       "fake_script": [],
       "expect_args": {
         "propose_return": {
-          "order_id": 101,
+          "order_id": 359,
           "items": [
             {
-              "order_item_id": 1001,
+              "order_item_id": 574,
               "quantity": 1
             }
           ]
@@ -201,5 +201,6 @@
       "expect_no_confirm": true,
       "expect_tools": []
     }
-  ]
+  ],
+  "shop": "real"
 }
