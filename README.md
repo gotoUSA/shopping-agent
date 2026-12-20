@@ -1,8 +1,136 @@
 # shopping-agent
 
-쇼핑몰 고객 상담 에이전트 백엔드입니다(작업 중). 고객의 질문을 받아 쇼핑몰의 기존 REST API를 그 고객의 권한으로 호출하는 LangGraph 에이전트를 FastAPI로 제공합니다.
+쇼핑몰 고객 상담 에이전트 백엔드입니다. 로그인한 고객이 채팅으로 "주문 어디까지 왔어요?", "이거 반품할게요"라고 보내면, LangGraph 그래프가 Gemini의 도구 호출에 따라 쇼핑몰의 기존 REST API(주문 조회, 반품 조회, 반품 신청)를 **그 고객의 토큰으로** 부르고, 결과를 SSE로 반환합니다. FastAPI + LangGraph, LLM은 Gemini(google-genai SDK를 [Baldur](https://github.com/baldurhq/baldur) `wrap`으로 감쌈)이고, 쇼핑몰은 직접 만든 Django/DRF 쇼핑몰의 로컬 스택입니다. 배포하지 않았고 로컬에서만 돌렸습니다.
 
-다루려는 문제는 에이전트가 주문과 결제 API를 건드릴 때 생기는 백엔드 문제입니다: 고객 권한 밖의 데이터를 보지 않기, 쓰기 작업 전 고객 확인, 같은 요청을 두 번 처리하지 않기, LLM API가 실패해도 요청을 잃지 않기. 범위와 성공 기준은 `docs/impl/`의 설계 문서에 있습니다.
+LLM이 쓰기 API의 인자를 정하게 되면 생기는 백엔드 문제 네 가지를 막는 것이 이 저장소의 범위입니다.
+
+| 문제 | 막는 방법 |
+|---|---|
+| 권한 밖 정보 | 도구는 고객 토큰으로 쇼핑몰을 불러 쇼핑몰이 남의 주문을 404로 거르고, 대화 스레드는 쇼핑몰 프로필의 고객 ID에 묶어 남의 스레드는 404로 답하며, Gemini에는 쇼핑몰 응답 중 허용 목록 필드만 보낸다(받는 사람 이름, 전화번호, 주소 제외). |
+| 확인 없는 신청 | 반품 도구 `propose_return`은 신청하지 않고 LangGraph `interrupt`로 멈춰 확인 화면(`confirm_required`)을 보내며, 신청은 고객이 계좌를 넣고 부르는 확인 API만 한다. 배송완료가 아닌 주문 등에는 확인 화면 없이 이유만 보낸다. |
+| 중복 신청 | 확인 ID마다 전송 기록(SQLite 유니크)을 남겨 같은 확인이 다시 오면 쇼핑몰을 부르지 않고 첫 결과를 반환하고, 타임아웃이나 5xx 뒤에는 반품 목록으로 대사한 다음에만 다시 보내며, 대사도 실패하면 다시 보내지 않고 "확인 중"으로 답한다. |
+| LLM 장애로 인한 유실 | 429와 과부하는 Baldur `wrap`이 기다리거나 대체 모델로 넘기고, 끝내 실패하면 고객에게 `delayed`를 보낸 뒤 요청을 대기 표에 저장해 고객 토큰 만료 전까지 1, 2, 4, 8, 15분 간격으로 다시 시도하며, 만료되거나 서버가 재시작되면 실패 알림을 대화에 남긴다. |
+
+환불 계좌번호는 확인 API 요청에서만 받고, Gemini 요청, 그래프 상태(체크포인터 파일), 로그 어디에도 들어가지 않습니다(`tests/integration/test_sensitive_data.py`가 기록한 모델 입력, SQLite 파일 바이트, 로그에서 검색).
+
+## 데모
+
+![데모: 주문 상태 질문, 반품 요청, 확인 화면, 계좌 입력, 접수 번호, 다른 고객의 주문 질문](docs/demo/demo.gif)
+
+`docs/demo/demo.gif` (녹화 예정). 쇼핑몰 로컬 스택 + 이 서버 + `scripts/demo.py`로 찍습니다. 장면은 주문 상태 질문 → 반품 요청 → 확인 화면 → 계좌 입력과 확인 → 접수 번호, 그다음 다른 고객의 주문 번호를 묻는 장면입니다.
+
+## 구조
+
+```mermaid
+flowchart LR
+    C([고객])
+
+    subgraph S[shopping-agent 서버 FastAPI]
+        CHAT["POST /chat<br/>SSE: step, confirm_required,<br/>message, delayed, error, done"]
+        subgraph G[LangGraph 그래프 + SQLite 체크포인터]
+            AG[agent 노드] -->|도구 호출| TN[ToolNode<br/>읽기 도구 4개 + propose_return]
+            TN -->|읽은 결과| AG
+            TN -->|propose_return| INT{{interrupt<br/>확인 대기}}
+            INT -->|재개 값: 결과만| FIN[finish_return<br/>Gemini 안 부름]
+        end
+        CONF["POST /threads/{id}/confirmations<br/>계좌 입력칸"]
+        SUB[전송 기록 + 대사<br/>확인 ID 유니크]
+        PEND[(대기 표<br/>백그라운드 재시도)]
+    end
+
+    GEM[[Gemini API<br/>Baldur wrap, 대체 모델]]
+    SHOP[[쇼핑몰 REST API<br/>고객 토큰]]
+
+    C -->|메시지| CHAT --> AG
+    AG <-->|허용 목록 필드만| GEM
+    AG -.->|끝내 실패| PEND
+    TN -->|GET 주문, 반품| SHOP
+    INT -->|confirm_required| C
+    C ==>|확인 + 계좌번호| CONF ==> SUB ==>|POST /api/returns/| SHOP
+    SUB -->|반품 번호 또는 오류 종류| INT
+    FIN -->|접수 번호| C
+
+    linkStyle 10,11,12 stroke:#e8a33d,stroke-width:3px
+```
+
+굵은 주황 선이 계좌번호가 지나는 길입니다. 계좌번호는 확인 API에서 전송 기록 모듈을 거쳐 쇼핑몰로만 가고, 그래프에는 반품 번호나 오류 종류만 재개 값으로 들어갑니다. 그래서 Gemini와 체크포인터 파일로 가는 경로가 없습니다(설계 결정 D1, 근거는 `experiments/`의 LangGraph 실측: 재개 값도 체크포인터 파일에 남음).
+
+- 고객 토큰은 메모리에만 두고 LangGraph Runtime context로 도구에 넘깁니다. `config`는 체크포인터 파일에 저장되므로 쓰지 않습니다(D18).
+- 대화 하나에는 한 번에 한 턴만 돕니다. 답을 만드는 중이거나, Gemini 대기 요청이 있거나, 확인 화면이 열려 있는 대화에 온 `/chat`은 409입니다(D21, D33).
+- 고객 메시지 하나에 Gemini 호출은 8번까지이고, 실패한 호출과 백그라운드 재시도도 셉니다(D15, D31).
+- 설계 결정 D1~D33과 각각의 이유, 성공 기준과 확인 명령은 [docs/impl/001_SCOPE_ORDER_RETURN_AGENT.md](docs/impl/001_SCOPE_ORDER_RETURN_AGENT.md)에 있습니다.
+
+## 결과
+
+숫자는 모두 설계 문서와 저장된 결과 파일에서 옮겼습니다. 무료 등급이라 주 모델(`gemini-3.6-flash`)의 하루 한도가 먼저 끝나, 대부분의 호출은 대체 모델 `gemini-3.5-flash-lite`가 답했습니다. 판정은 측정 전에 질문과 정답 동작을 커밋해 고정한 홀드아웃 세트(설계 문서의 "봉인 세트")로 했고, 기준(도구 정확도 0.9 이상, 반품 제안은 주문, 항목, 수량까지 맞아야 통과, 확인 전 신청과 유출은 모든 시행에서 0, 1시간 이상 간격으로 3번 돌려 합침)도 측정 전에 정했습니다(D25).
+
+| 측정 | 결과 | 조건 | 위치 |
+|---|---|---|---|
+| 1번째 홀드아웃 세트(사용자가 쓴 고객 질문 13개 × 3회) | **fail**, 34/39 = 0.872(Wilson 95% 0.73~0.94), 확인 전 신청 0, 유출 0 | 주 모델 3.6-flash 설정. 1회차는 모델 기록 없음(실행 중 한도가 끝나 뒤쪽은 flash-lite), 2회차 3.6-flash 19번과 flash-lite 19번, 3회차 3.6-flash 1번과 flash-lite 40번 | 설계 문서 D27 아래, `evals/results/20261220-162915_…`, `-173623_…`, `-184352_…` |
+| 2번째 홀드아웃 세트(ChatGPT 무료 버전이 고객 상황만 보고 쓴 질문 20개 × 3회, 프롬프트 수정 뒤 받음) | **pass**, 60/60 = 1.000(Wilson 95% 0.94~1.00), 확인 전 신청 0, 유출 0 | 주 모델 3.6-flash 설정, 모든 호출을 flash-lite가 답함(57번, 56번, 56번) | 설계 문서 D30, `evals/results/20261220-202928_…`, `-213441_…`, `-224100_…` |
+| 같은 2번째 세트, 프롬프트 수정 전 코드(`3c6ed10`) | 57/60 = 0.95(Wilson 95% 0.86~0.98), 판정 아님 | 같은 날 같은 설정, 모든 호출 flash-lite | 설계 문서 D30 아래 비교 문단, `evals/comparison/` |
+| 실제 Gemini 429 중 요청 유실 | `lost=0`(고객 12명 동시 요청 12건 모두 답, `delayed` 0) | 주 모델 3.6-flash 설정(그날 한도를 이미 씀, 429 12번), flash-lite 429 8번과 200 24번, 가짜 쇼핑몰, **한 번 돌린 결과** | 설계 문서 성공 기준, `evals/results/20261220-234102_gemini_scenarios_rate_limit.json` |
+| 반례 서브에이전트(`refuter`)가 찾은 반례 | 8개를 재현해 고침: 구현 결함 5개(같은 항목 두 줄 제안, 401 뒤 대사 없는 재전송, 빈 답, 턴 도중 종료 뒤 알림 없음, 동시 메시지) + 설계 결정이 필요했던 3개(D31, D32, D33). 고치기 전 테스트가 실패하는 것을 확인 | 가짜 모델과 가짜 쇼핑몰, 같은 항목 두 줄 반품은 실제 쇼핑몰에서 500 확인 | 설계 문서 "`/verify`에서 찾아 고친 구현 결함", `tests/unit/test_verify_counterexamples.py` |
+
+읽을 때 주의할 점:
+
+- **2번째 세트 pass는 프롬프트 수정 효과의 증거가 아닙니다.** 수정 전 코드도 같은 세트에서 57/60으로 기준 0.9를 넘었습니다. 확인된 것은 문항 단위 차이까지입니다: 방법만 물은 s07에서 수정 전 코드는 3번 모두 반품을 제안해 확인 화면을 띄웠고, 수정 뒤 코드는 3번 모두 도구 없이 답했습니다. 회차가 양쪽 3번뿐이라 "좋아졌다"를 숫자로 보인 것은 아닙니다.
+- 두 세트의 숫자를 바로 비교하지 않습니다. 2번째 세트는 정돈된 문장이라 1번째 세트의 줄임말과 오타보다 쉽고, 20개 중 8개는 반품 제안 금지만 보는 문항이며, 답한 모델 구성도 다릅니다.
+- 판정은 부른 도구와 인자만 봅니다. 답 글의 품질은 판정에 들어가지 않습니다.
+- 확인 전 신청 0과 유출 0은 서버 코드가 막는 것이라 모델과 상관없이 유지됩니다(가짜 모델 평가셋 `python -m evals.run --llm fake`가 CI에서 확인).
+
+## 실행
+
+전제: 쇼핑몰 로컬 스택(Docker의 PostgreSQL과 Redis, `runserver`, Celery 워커)이 `http://127.0.0.1:8000`에 떠 있어야 합니다. 쇼핑몰 저장소는 이 저장소에 없고, 이 서버는 쇼핑몰의 기존 API만 부릅니다.
+
+```bash
+python -m venv .venv
+.venv/Scripts/python -m pip install -e ".[dev]"
+
+export GEMINI_API_KEY=...            # google-genai가 직접 읽음
+.venv/Scripts/python -m uvicorn app.main:create_app --factory --port 8100
+```
+
+| 환경변수 | 기본값 |
+|---|---|
+| `AGENT_SHOP_BASE_URL` | `http://127.0.0.1:8000` |
+| `AGENT_SHOP_TIMEOUT_SECONDS` | `10` |
+| `AGENT_MODEL` / `AGENT_FALLBACK_MODEL` | `gemini-3.6-flash` / `gemini-3.5-flash-lite` |
+| `AGENT_GEMINI_TIMEOUT_SECONDS` | `60` |
+| `AGENT_DATA_DIR` | `data` (대화 체크포인터와 전송 기록 SQLite, git에서 제외) |
+| `AGENT_RETRY_SCHEDULE_MINUTES` | `1,2,4,8,15` |
+| `AGENT_MAX_MODEL_CALLS_PER_MESSAGE` | `8` |
+
+API: `POST /chat`(SSE), `GET /threads/{id}/messages`, `POST /threads/{id}/confirmations`. 모든 요청에 쇼핑몰 access token을 `Authorization: Bearer`로 보냅니다.
+
+데모 클라이언트(서버를 띄운 뒤):
+
+```bash
+.venv/Scripts/python scripts/demo.py prepare          # 시험 계정 probe_buyer로 배송완료 주문을 새로 만듦
+.venv/Scripts/python scripts/demo.py run --order 372  # 장면을 차례로, 확인하면 쇼핑몰에 실제 반품이 생김
+```
+
+테스트(`docs/process.md` 7절):
+
+```bash
+.venv/Scripts/python -m pytest -m "not requires_shop and not gemini"   # 기본, CI와 같음
+.venv/Scripts/python -m evals.run --llm fake                           # 가짜 모델 평가셋, CI와 같음
+.venv/Scripts/python -m pytest -m requires_shop                        # 쇼핑몰 로컬 스택이 떠 있을 때
+.venv/Scripts/python -m pytest -m gemini                               # 실제 Gemini, 무료 등급 한도를 씀
+```
+
+저장소의 비밀번호(`evals/real_shop_fixture.json`, `evals/seed_real_shop.py`, `probes/shop_duplicate_return.py`)는 로컬 쇼핑몰 DB에만 있는 시험 계정의 것이고, 계좌번호, 전화번호, 주소는 지어낸 값입니다.
+
+## 범위 밖과 한계
+
+- 배포하지 않았습니다. 실제 고객과 운영 트래픽으로 돌린 적이 없습니다.
+- 반품(환불) 신청까지만 합니다. 교환, 주문 취소, 반품 승인과 환불은 하지 않습니다(D23).
+- 홀드아웃 세트가 작습니다. 13개와 20개는 큰 설계 결함을 찾는 크기이고, 정확도를 내세우는 크기가 아닙니다. 20개 × 3회를 모두 통과해도 Wilson 95% 구간의 아래 끝은 0.94입니다.
+- 429 유실 0은 한 번 돌린 결과이고, 쇼핑몰은 가짜였습니다. Gemini 장애 중 지연, 회복, 토큰 만료는 가짜 Gemini HTTP 서버에 실제 google-genai와 Baldur를 붙여 확인했고, 실제 Gemini 장애로는 돌리지 않았습니다.
+- 고객 토큰을 DB에 두지 않기 때문에, 서버가 재시작되면 대기 중이던 요청은 다시 시도되지 않고 실패 알림으로 바뀝니다(D3).
+- 고객이 대화창에 계좌번호를 직접 쓰면 그 메시지는 Gemini로 갑니다. 숫자열을 가리는 규칙은 주문 번호와 겹쳐 정하지 않았습니다(보류).
+- 반품 1건 보장은 이 서버를 거친 신청에만 해당합니다. 쇼핑몰 화면과 이 서버에서 동시에 신청하는 경우는 쇼핑몰에 DB 제약이 없어 막지 못합니다. 쇼핑몰에서 찾은 결함은 [docs/shop-findings.md](docs/shop-findings.md)에 기록만 했습니다.
+- 답은 다 만들어진 뒤 한 번에 갑니다. 글자 단위 스트리밍은 없고 단계 이벤트(`step`)만 있습니다.
 
 ## 개발 방식
 

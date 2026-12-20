@@ -11,3 +11,7 @@ htmlcov/
 data/
 logs/
 *.egg-info/
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite
+.env.*
