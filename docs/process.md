@@ -83,7 +83,10 @@ Gemini API와 쇼핑몰 API는 외부 의존입니다.
 
 ## 7. 테스트 실행
 
-- 커밋 전에 바뀐 모듈과 관련된 테스트를 돌립니다. 명령은 구현을 시작하면 여기에 적습니다.
+- 커밋 전에 바뀐 모듈과 관련된 테스트를 돌립니다. 명령(저장소 루트, `.venv` 기준):
+  - 기본: `.venv/Scripts/python -m pytest -m "not requires_shop and not gemini"` 와 `.venv/Scripts/python -m evals.run --llm fake`
+  - 쇼핑몰 로컬 스택이 떠 있을 때: `.venv/Scripts/python -m pytest -m requires_shop`
+  - 실제 Gemini(무료 등급 쿼터를 씀): `-m gemini`, `python -m evals.run --llm gemini`
 - pytest 선택자(`-k`, 경로)가 테스트를 하나도 모으지 못하면 통과가 아니라 실패로 봅니다.
 
 ## 8. 쇼핑몰 경계

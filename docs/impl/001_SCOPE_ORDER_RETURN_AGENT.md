@@ -49,6 +49,12 @@
 - D15 (비용, 사용자 결정 2026-12-20): 고객 메시지 하나당 Gemini 호출은 최대 8번. 넘으면 도구 루프를 멈추고 "처리하지 못했습니다"로 답한다. 대체 모델 호출과 Baldur 안의 재시도도 한 번으로 센다(`wrap` 호출 단위).
 - D16 (G9, 구현 순서 1 실측 뒤): 쇼핑몰의 5xx와 연결 오류도 타임아웃과 같이 "불확실"로 두고 D2의 대사를 거친다. 대사에서 그 주문의 처리 중 반품이 없으면 한 번 다시 보낸다. 대사는 반품 목록에서 처리 중 상태(신청, 승인, 수거 중 등 끝나지 않은 것)를 고르고, 그 상세의 `order_info.id`로 주문을 맞춘다. [전술, 원칙 P2, P3] 실측에서 동시 신청 500은 롤백되어 반품이 없었으므로 다시 보내면 고객이 성공을 받는다. 500이 롤백인지는 응답만으로 알 수 없어 대사를 먼저 한다(D2와 같은 이유). 실측 결과: 순서대로 두 번이면 둘째 400 `이미 처리 중인 교환/환불이 있습니다.`, 같은 주문 동시 2건은 10번 모두 반품 1건(둘째 500). D2는 그대로 유지.
 - D17 (G10): 도구 결과에서 받는 사람 이름, 전화번호, 주소, 우편번호, 주문 메모, 계좌 관련 필드를 빼고 Gemini에 준다. 필드 이름은 빼는 목록이 아니라 주는 목록(허용 목록)으로 정한다. [전략, 원칙 P1] 빼는 목록은 쇼핑몰이 필드를 더하면 새 필드가 그대로 나간다. 그래서 "배송지가 어디로 되어 있나" 같은 질문에는 답하지 않는다(범위 밖에 적음).
+- D20 (구현 중 2026-12-20): 확인 뒤의 답은 그래프의 `finish_return` 노드가 전송 결과로 바로 쓰고 Gemini를 부르지 않는다. [전술, 원칙 P2] Gemini가 멈춰 있어도 고객이 반품 결과를 받고, D15의 호출 수를 쓰지 않는다.
+- D21 (구현 중): 한 대화에서 답을 만드는 중이거나 Gemini 대기 요청이 있으면 `/chat`은 409. 대화 하나에는 한 번에 한 턴만 돈다(프로세스 안 락). [전략, 공개 계약, 원칙 P3] 대기 요청과 새 메시지가 같은 체크포인트를 동시에 이어 쓰면 대화 순서가 꼬인다. 쓰는 클라이언트가 없어 되돌리는 비용이 낮다.
+- D22 (구현 중): 새 대화는 `/chat`에 `thread_id`를 빼고 보내면 만들어지고, SSE 이벤트마다 data에 `thread_id`가 들어간다. 턴은 요청과 따로 도는 작업이라 고객이 스트림을 끊어도 답이 메시지 목록에 저장된다. [전략, 공개 계약, 원칙 P2] 이벤트 이름(D7)은 그대로.
+- D23 (구현 중): 반품 제안은 환불만 한다. 교환은 교환 상품을 고르는 단계가 따로 있어 이 문서 범위 밖(범위 밖에 적음). [범위, 원칙 P2] 보장 문장의 "반품"은 환불 반품.
+- D24 (구현 중): 환경변수는 `AGENT_` 접두어(`AGENT_SHOP_BASE_URL`, `AGENT_SHOP_TIMEOUT_SECONDS`, `AGENT_MODEL`, `AGENT_FALLBACK_MODEL`, `AGENT_GEMINI_TIMEOUT_SECONDS`, `AGENT_DATA_DIR`, `AGENT_RETRY_SCHEDULE_MINUTES`, `AGENT_MAX_MODEL_CALLS_PER_MESSAGE`), Gemini 키는 google-genai가 읽는 `GEMINI_API_KEY`. 기본 모델은 Baldur 문서 RAG의 답변 모델 `gemini-3.6-flash`, 대체는 `gemini-3.5-flash-lite`. [전략, 공개 계약, 원칙 P3]
+- 실제 Gemini 확인 1회(2026-12-20 14:13 KST, 측정 아님): 변환 모듈로 2번 호출. 기본 모델이 503(과부하)을 내자 Baldur가 대체 모델로 넘겼고, 도구 호출, 도구 결과 되돌리기, thought signature 왕복이 됐다. 첫 호출은 약 80초 걸림. `process.md` 4절의 두 번 기준에 못 미치므로 설계 근거로 쓰지 않는다.
 
 ## 대상 파일
 
@@ -64,8 +70,12 @@
 | `app/agent/graph.py` | (new) LangGraph 그래프, `interrupt`, 체크포인터 |
 | `app/returns/submit.py` | (new) 확인 ID 단위 전송, 타임아웃 대사 |
 | `app/retry_worker.py` | (new) 대기 요청 재시도, 토큰 만료 처리 |
-| `evals/` | (new) 시나리오, 가짜 LLM, 실행기 |
-| `probes/shop_duplicate_return.py` | (new) 쇼핑몰 중복 반품 실측 |
+| `evals/` | (new) 시나리오(`scenarios.json`), 가짜 LLM(`fake_llm.py`), 가짜 쇼핑몰(`fake_shop.py`, 2026-12-20 실측한 응답 모양), 실행기(`run.py`) |
+| `app/auth.py` | (new, 구현 중 추가) Bearer 토큰 꺼내기, JWT `exp` 읽기(D3) |
+| `app/service.py` | (new, 구현 중 추가) 턴 실행, 확인 처리, 대화별 락(D21, D22) |
+| `app/agent/runner.py` | (new, 구현 중 추가) 그래프 진행 → SSE 이벤트, 답을 메시지 표에 저장 |
+| `experiments/` | (new, 구현 순서 3) LangGraph interrupt, 체크포인터 실험 |
+| `probes/shop_duplicate_return.py`, `probes/shop_return_number_collision.py`, `probes/results/` | (new) 쇼핑몰 중복 반품, 반품 번호 충돌 실측 |
 | `tests/unit/`, `tests/integration/` | (new) |
 | `.github/workflows/ci.yml` | (new) 단위 테스트와 가짜 LLM 평가셋 |
 | `docs/shop-findings.md` | (수정, `/draft`에서 만듦) 쇼핑몰 결함 기록, 구현 순서 1의 실측 결과 |
@@ -100,15 +110,15 @@ Not behavior: 없음(D6의 저장소 종류는 재시작 기준이, D9의 평가
 ## 구현 순서
 
 1. 쇼핑몰 실측(G8): 순서대로와 동시에 같은 주문 반품 신청, `GET /api/returns/`로 대사 가능한지. 결과를 `probes/`와 `docs/shop-findings.md`에 남기고 D2를 다시 확인. 난이도 낮음. (2026-12-20 끝: `probes/shop_duplicate_return.py`, `probes/shop_return_number_collision.py`, 결과 `probes/results/`, D16과 G9)
-2. 뼈대: 설정, 쇼핑몰 클라이언트, 저장소, 스레드 소유(D5). 난이도 낮음.
+2. 뼈대: 설정, 쇼핑몰 클라이언트, 저장소, 스레드 소유(D5). 난이도 낮음. (2026-12-20 끝)
 3. LangGraph 작은 실험: `interrupt` 재개와 `SqliteSaver` 재시작 동작을 문서와 대조. 난이도 낮음, 4와 5의 전제. (2026-12-20 끝, langgraph 1.3.5, langgraph-checkpoint-sqlite 3.2.0, `experiments/`): 체크포인터를 닫았다 다시 열어도 멈춘 interrupt가 남고 재개된다. 재개하면 노드(ToolNode 안 도구 포함)가 처음부터 다시 돈다. 재개 값은 상태에 넣지 않아도 SQLite 파일에 남는다(D1이 계좌번호를 재개 값으로 넘기지 않는 이유가 실측으로 맞음). `config["configurable"]`에 넣은 값도 파일에 남고, `ainvoke(context=...)`의 Runtime context는 남지 않는다. 노드가 예외로 끝나면 사람 메시지까지 저장되고 `ainvoke(None, cfg)`로 그 노드부터 다시 돈다.
    - D18 (실험 뒤): 고객 토큰은 `config`가 아니라 LangGraph Runtime context로 도구에 넘긴다. [전략, 원칙 P1] `configurable`은 체크포인터 파일에 저장된다.
    - D19 (실험 뒤): 도구 안에서 interrupt 전에 하는 일(확인 ID 만들기)은 재개 때 다시 돌므로, 확인 ID는 (스레드, 도구 호출 ID)로 한 번만 만든다. [전술]
-4. 읽기 도구 4개, 모델 호출(D4), 그래프, SSE(D7). 난이도 중간(응답 → `AIMessage` 변환).
-5. 반품 신청: 제안과 `interrupt`, 확인 API(D1), 전송 기록과 대사(D2). 난이도 중간, 1과 3에 의존.
-6. LLM 실패 처리(D3, D8). 재시도 한도 숫자는 사용자 확인 뒤. 난이도 중간.
-7. 평가셋(D9)과 CI. 난이도 중간.
-8. 실제 Gemini 측정(기준을 먼저 적고). 난이도 낮음, 무료 등급 쿼터 때문에 나눠서.
+4. 읽기 도구 4개, 모델 호출(D4), 그래프, SSE(D7). 난이도 중간(응답 → `AIMessage` 변환). (2026-12-20 끝, 실제 Gemini 확인 1회는 D24 아래)
+5. 반품 신청: 제안과 `interrupt`, 확인 API(D1), 전송 기록과 대사(D2). 난이도 중간, 1과 3에 의존. (2026-12-20 끝, 쇼핑몰 로컬 스택 + 가짜 모델로 신청부터 접수까지 한 번 돌림, 테스트는 `/test`)
+6. LLM 실패 처리(D3, D8). 재시도 한도 숫자는 사용자 확인 뒤. 난이도 중간. (2026-12-20 끝, 가짜 모델로 지연, 회복, 포기, 재시작을 한 번씩 돌림)
+7. 평가셋(D9)과 CI. 난이도 중간. (2026-12-20 끝: `python -m evals.run --llm fake` 9개 통과. CI의 pytest 단계는 테스트가 생기기 전까지 실패함)
+8. 실제 Gemini 측정(기준을 먼저 적고). 난이도 낮음, 무료 등급 쿼터 때문에 나눠서. (안 함: 정확도 기준을 먼저 정해야 함, `/verify` 전에)
 
 ## 위험
 
@@ -123,6 +133,10 @@ Not behavior: 없음(D6의 저장소 종류는 재시작 기준이, D9의 평가
 ## 범위 밖
 
 - [하지 않음] 배포, 주문 취소 도구, 판매자 기능, 프런트엔드 화면, 쇼핑몰 코드 수정
+- [하지 않음] 교환 신청(D23)
+- [보류] 고객이 대화창에 계좌번호를 직접 쓰는 경우
+  빠진 결정: 고객 메시지에서 숫자열을 가리면 주문 번호(14자리 `order_number`)도 가려짐. 가릴 규칙을 정하지 않음
+  고치면 얻는 것 / 두면 생기는 일: 고객 실수로도 계좌번호가 Gemini로 가지 않음 / 시스템 프롬프트가 계좌를 대화로 묻지 않게 하지만, 고객이 먼저 쓰면 Gemini로 감
 - [보류] 글자 단위 스트리밍
   빠진 결정: Baldur `wrap`이 스트리밍을 보호하지 않음. LangChain 채팅 모델과 `protect()`를 붙이는 방법은 실험 전
   고치면 얻는 것 / 두면 생기는 일: 답이 빨리 보이기 시작함 / 답이 다 만들어진 뒤 한 번에 옴(단계 표시는 있음)
@@ -134,3 +148,43 @@ Not behavior: 없음(D6의 저장소 종류는 재시작 기준이, D9의 평가
   고치면 얻는 것 / 두면 생기는 일: LangChain 채팅 모델에 `protect()`만 붙여도 429 대응 / D4 방식으로 충분
 - [하지 않음] 배송지, 받는 사람 정보 안내(D17, 개인정보를 Gemini에 보내지 않음)
 - [닫힘] 쇼핑몰이 반품 기한 7일을 배송 완료일이 아니라 주문 생성일(`order.created_at`)로 셈. 쇼핑몰 코드 읽기로만 찾음, `docs/shop-findings.md`에 기록
+
+## 테스트 평가
+
+`/execute` 4단계(2026-12-20). `/test`가 이 표를 계획으로 씁니다. 가짜 쇼핑몰은 `evals/fake_shop.py`(`httpx.MockTransport`), 가짜 모델은 `evals/fake_llm.py`(`ScriptedLLM`, 보낼 내용을 `requests`에 기록)를 씁니다.
+
+### 단위
+| 대상 | 기법 | 종류 |
+|---|---|---|
+| `shop_client.safe_order_detail`, `safe_return_detail` 등 허용 목록(D17) | 쇼핑몰 실제 응답 키를 모두 넣은 표 입력, 나온 키가 허용 목록의 부분집합인지 | 사양 값 |
+| `ShopClient._request` 오류 분류(401, 404, 400 메시지 꺼내기, 5xx, 타임아웃, 연결 오류) | `MockTransport` 응답별 매개변수화 | 동작 |
+| `ReturnSubmitter.submit`: 같은 확인 두 번째는 쇼핑몰 안 부름, 동시 두 요청에 POST 1번(D2), 보내는 중이면 기다렸다 첫 결과(D11), 오래된 보내는 중은 대사(D11), 타임아웃이나 500 → 대사 → 있으면 완료, 없으면 한 번 재전송, 두 번째도 실패면 확인 중(D16), 대사 실패면 재전송 없이 확인 중(D2), "이미 처리 중" 400 → already(D10), 401 → 기록 지우고 auth | 가짜 쇼핑몰의 `create_failures`, `list_failures` 주입, `asyncio.gather`로 동시 호출 | 동작 |
+| `llm.to_contents`, `to_ai_message`: 도구 결과 묶기, 빈 함수 호출 id 채우기, thought signature 왕복, `thought` 부분 버리기 | google-genai 타입으로 만든 응답 객체 | 동작 |
+| `auth.token_expiry`, `bearer_token` | 정상, `exp` 없음, 깨진 토큰 | 사양 값 |
+| 그래프 호출 상한(D15): 모델이 도구만 계속 부르면 8번째 뒤 `LIMIT_MESSAGE` | `ScriptedLLM`에 도구 호출 10개 | 동작 |
+| 스레드 소유(D5): 남의 스레드로 메시지 조회, `/chat`, 확인 → 404. 토큰 없음 401 | ASGI 클라이언트 + 가짜 쇼핑몰, 고객 둘 | 동작 (`tests/unit/test_thread_ownership.py`) |
+| `RetryWorker`: 만료 시각이 먼저 오면 멈춤, 일정 다 쓰면 실패 알림, `fail_leftovers` | 짧은 일정(0.05초), 만료 직전 토큰 | 동작 |
+
+### 통합
+- 필요: 예
+- 이유: 확인 API → 전송 기록(SQLite) → 쇼핑몰 POST → 그래프 재개(체크포인터)가 한 요청 안에서 상태를 함께 쓴다. Gemini 실패 → 대기 표 → 백그라운드 작업 → 메시지 표도 같다. 반품 1건 보장과 권한은 실제 쇼핑몰의 동작에 기댄다.
+- 인프라:
+  - `test_authz.py`, `test_return_idempotency.py`: 쇼핑몰 로컬 스택(`requires_shop`, CI에서 건너뜀). 시험 주문은 `probes/shop_duplicate_return.py`의 `delivered_order`로 만들고, 포인트가 모자라면 로컬 DB에서 채운다(2026-12-20 실측 중 바닥남)
+  - `test_sensitive_data.py`: 없음(가짜 쇼핑몰 + 가짜 모델). 모델에 보낼 내용(`ScriptedLLM.requests`), 데이터 폴더의 SQLite 파일 바이트(-wal 포함), `caplog`에서 계좌번호, 고객 토큰, 프로필 주소, 받는 사람 이름을 찾는다
+  - `test_llm_outage.py`: 가짜 Gemini HTTP 서버(로컬 포트, `HttpOptions(base_url=...)`)에 실제 google-genai + Baldur `wrap`을 붙여 503, 429를 낸다. 가짜로 돌림, 실제 Gemini로는 안 돌림
+  - `test_restart.py`: 없음. 같은 데이터 폴더로 앱을 두 번 띄운다
+
+### 일부러 깨뜨려 볼 곳
+| 약속 | 깨뜨릴 코드 | 실패해야 할 테스트 |
+|---|---|---|
+| 확인 전 반품 신청 0번(절대) | `tools.propose_return`에서 `interrupt` 앞에 `ctx.shop.create_return` 호출 | `python -m evals.run --llm fake`(`write_calls_before_confirm`), `test_sensitive_data.py` |
+| 확인 하나에 한 번(절대) | `Store.claim_submission`이 항상 `True` | `test_return_submit.py`의 동시 확인, `test_return_idempotency.py` |
+| 대사 실패면 다시 보내지 않음(절대) | `ReturnSubmitter._reconcile`의 `except ShopError` 안에서 `_send` 호출 | `test_return_submit.py`의 대사 실패 경우 |
+| 계좌번호가 체크포인터에 없음(절대) | `SubmitOutcome.as_resume_value`에 계좌 필드 추가 | `test_sensitive_data.py` |
+| 고객 토큰이 체크포인터에 없음(절대) | `TurnRunner.config`의 `configurable`에 토큰 추가 | `test_sensitive_data.py` |
+| 주소, 전화번호가 Gemini에 안 감(절대) | `safe_order_detail`이 원본을 그대로 반환 | `test_sensitive_data.py`, 허용 목록 단위 |
+| 남의 대화 404(절대) | `main.owned_thread` 비교 제거 | `test_thread_ownership.py` |
+| 늦은 답이 대화에 저장(전달) | `TurnRunner.run`의 `add_message` 제거 | `test_llm_outage.py` |
+| 토큰 만료 뒤 실패 알림(자동) | `RetryWorker._run`의 만료 확인 제거 | `test_llm_outage.py` |
+| 재시작해도 대화 기록이 남음(지킴) | `checkpoint_path`를 실행마다 새 임시 파일로 | `test_restart.py` |
+| 재시작하면 대기 요청은 실패 알림(자동) | `lifespan`의 `fail_leftovers` 호출 제거 | `test_restart.py` |
