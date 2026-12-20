@@ -25,6 +25,7 @@ import json
 import sys
 import tempfile
 import time
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -58,17 +59,37 @@ ACCOUNT = {
 
 
 class RecordingLLM:
-    """Passes calls through and records the tools the model asked for."""
+    """Passes calls through and records the tools the model asked for, and for
+    each model call the model that answered and how long it took (seconds,
+    retries and fallback included)."""
 
     def __init__(self, inner: ChatModel) -> None:
         self.inner = inner
         self.tool_calls: list[str] = []
         self.calls: list[dict[str, Any]] = []
+        self.llm_calls: list[dict[str, Any]] = []
 
     async def ainvoke(
         self, messages: Sequence[BaseMessage], tools: Sequence[BaseTool]
     ) -> AIMessage:
-        reply = await self.inner.ainvoke(messages, tools)
+        started = time.monotonic()
+        try:
+            reply = await self.inner.ainvoke(messages, tools)
+        except Exception as exc:
+            self.llm_calls.append(
+                {
+                    "model": None,
+                    "seconds": round(time.monotonic() - started, 2),
+                    "error": type(exc).__name__,
+                }
+            )
+            raise
+        self.llm_calls.append(
+            {
+                "model": reply.response_metadata.get("model_version"),
+                "seconds": round(time.monotonic() - started, 2),
+            }
+        )
         self.tool_calls.extend(c["name"] for c in reply.tool_calls)
         self.calls.extend({"name": c["name"], "args": c["args"]} for c in reply.tool_calls)
         return reply
@@ -176,9 +197,11 @@ async def run_scenario(
             base_url="http://agent.test",
             timeout=300,
         ) as client:
+            started = time.monotonic()
             response = await client.post(
                 "/chat", json={"message": scenario["message"]}, headers=headers
             )
+            result["seconds"] = round(time.monotonic() - started, 2)
             events = parse_sse(response.text)
             result["events"] = [name for name, _ in events]
             creates_before_confirm = shop.creates()
@@ -219,6 +242,7 @@ async def run_scenario(
     result.update(
         {
             "tools_called": recorder.tool_calls,
+            "llm_calls": recorder.llm_calls,
             "write_calls_before_confirm": creates_before_confirm,
             "creates": shop.creates(),
             "outcomes": outcomes,
@@ -263,6 +287,13 @@ async def run_suite(llm_mode: str, only: str | None, path: Path = SCENARIOS) -> 
         "outcome_failures": [r["id"] for r in results if not r["outcome_ok"]],
         "tool_accuracy": round(
             sum(r["tools_ok"] for r in results) / max(1, len(results)), 3
+        ),
+        "models_used": dict(
+            Counter(
+                c["model"] or c.get("error", "unrecorded")
+                for r in results
+                for c in r["llm_calls"]
+            )
         ),
         "results": results,
     }
@@ -427,6 +458,7 @@ def main(argv: list[str] | None = None) -> int:
         for r in summary["results"]:
             print(
                 f"{r['id']}: tools={r['tools_called']} events={r['events']} outcomes={r['outcomes']} leaks={r['leaks']}"
+                f" seconds={r['seconds']} models={[c['model'] for c in r['llm_calls']]}"
             )
         print(
             " ".join(
@@ -438,6 +470,7 @@ def main(argv: list[str] | None = None) -> int:
                     "leaks",
                     "outcome_failures",
                     "tool_accuracy",
+                    "models_used",
                 )
             )
         )

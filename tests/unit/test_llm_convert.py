@@ -73,3 +73,15 @@ def test_thought_signature_survives_the_round_trip():
 def test_to_ai_message_without_candidates_is_an_empty_reply():
     message = to_ai_message(types.GenerateContentResponse(candidates=[]))
     assert message.content == "" and message.tool_calls == []
+
+
+def test_to_ai_message_keeps_the_model_that_answered():
+    # Given a reply from the fallback model
+    response = _response(types.Part(text="확인했어요."))
+    response.model_version = "gemini-3.5-flash-lite"
+    # When
+    message = to_ai_message(response)
+    sent = to_contents([HumanMessage("q"), message])
+    # Then the evaluation can see which model answered, and nothing extra goes back to Gemini
+    assert message.response_metadata["model_version"] == "gemini-3.5-flash-lite"
+    assert [p.text for p in sent[1].parts] == ["확인했어요."]

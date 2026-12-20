@@ -119,7 +119,9 @@ def to_ai_message(response: types.GenerateContentResponse) -> AIMessage:
     Gemini may leave a function call's id empty; one is made up so the
     ToolMessage can point back at it. Thought signatures are kept (base64, so
     the checkpointer can store them) and sent back on the next call, which
-    Gemini 3 models require for function calling.
+    Gemini 3 models require for function calling. The model that answered
+    (``model_version``, which is the fallback model after a fallback) is kept in
+    ``response_metadata`` for the evaluation record; it is never sent back.
     """
     candidates = response.candidates or []
     parts = (
@@ -147,6 +149,9 @@ def to_ai_message(response: types.GenerateContentResponse) -> AIMessage:
         content="".join(texts),
         tool_calls=tool_calls,
         additional_kwargs={SIGNATURES_KEY: signatures} if signatures else {},
+        response_metadata=(
+            {"model_version": response.model_version} if response.model_version else {}
+        ),
     )
 
 
