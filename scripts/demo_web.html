@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>shopping-agent 데모</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    height: 100vh; display: grid; grid-template-columns: 11fr 12fr;
+    font: 16px/1.5 "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    color: #1d2733; word-break: keep-all; overflow-wrap: anywhere;
+  }
+  section { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  header { padding: 14px 20px; font-weight: 700; }
+  header small { font-weight: 400; font-size: 14px; margin-left: 8px; }
+  .scroll { flex: 1; overflow-y: auto; padding: 18px 20px; scrollbar-width: none; }
+
+  #chat { background: #eef2f5; }
+  #chat header { background: #fff; border-bottom: 1px solid #d9e0e6; }
+  #chat header small { color: #64727f; }
+  .bubble { max-width: 84%; width: fit-content; padding: 9px 14px; margin-bottom: 12px; border-radius: 14px; }
+  .customer { margin-left: auto; background: #14606b; color: #fff; border-bottom-right-radius: 4px; }
+  .agent { background: #fff; border-bottom-left-radius: 4px; }
+  .waiting { color: #64727f; }
+  .card { background: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; max-width: 92%; }
+  .card h2 { font-size: 16px; margin-bottom: 4px; }
+  .card p { color: #45525e; font-size: 15px; }
+  .fields { display: grid; grid-template-columns: 74px 1fr; gap: 6px 10px; align-items: center; margin: 10px 0; font-size: 15px; }
+  input { font: inherit; width: 100%; padding: 6px 10px; border: 1px solid #b9c4cd; border-radius: 8px; background: #fff; color: inherit; }
+  button { white-space: nowrap; font: inherit; font-weight: 700; padding: 7px 16px; border: 0; border-radius: 8px; background: #14606b; color: #fff; cursor: pointer; }
+  button.plain { background: #e4eaee; color: #1d2733; }
+  button:disabled, input:disabled { opacity: .55; cursor: default; }
+  :focus-visible { outline: 2px solid #e09b2d; outline-offset: 1px; }
+  #send { display: flex; gap: 8px; padding: 12px 16px; background: #fff; border-top: 1px solid #d9e0e6; }
+
+  #server { background: #17212b; color: #d5dee6; }
+  #server header { border-bottom: 1px solid #2c3a47; }
+  #server header small { color: #93a3b1; }
+  #log { font-size: 15px; }
+  .row { display: grid; grid-template-columns: 52px 1fr; gap: 10px; margin-bottom: 7px; }
+  .row time { color: #7f909e; font-variant-numeric: tabular-nums; text-align: right; font-size: 14px; line-height: 1.6; }
+  .row.request { margin-top: 14px; font-weight: 700; color: #fff; }
+  .row.request:first-child { margin-top: 0; }
+  code { font-family: Consolas, "D2Coding", monospace; font-size: 15px; }
+  .name { color: #7fc8d4; }
+  .request .name { color: #fff; }
+  .hold .name { color: #f0b75a; }
+  .good .name { color: #8fd19e; }
+  .bad .name { color: #ff8f85; }
+  .note { display: block; color: #a9b7c3; font-weight: 400; font-size: 14px; }
+</style>
+</head>
+<body>
+<section id="chat">
+  <header>고객 상담<small>고객이 보는 화면</small></header>
+  <div class="scroll" id="messages" aria-live="polite"></div>
+  <form id="send">
+    <input id="text" aria-label="메시지" placeholder="메시지를 입력하세요" autocomplete="off" maxlength="2000">
+    <button>보내기</button>
+  </form>
+</section>
+<section id="server">
+  <header>요청과 이벤트<small>같은 시각에 오간 HTTP와 SSE</small></header>
+  <div class="scroll" id="log"></div>
+</section>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const LABELS = { refund_account_bank: "환불 은행", refund_account_number: "계좌번호", refund_account_holder: "예금주" };
+let threadId = null;
+let startedAt = 0;
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function put(box, node) {
+  box.append(node);
+  box.scrollTop = box.scrollHeight;
+  return node;
+}
+
+// 모델이 쓰는 마크다운 중 굵은 글씨만 그린다. HTML로 해석하지 않는다.
+function bubble(who, text) {
+  const node = el("div", "bubble " + who);
+  text.split(/\*\*(.+?)\*\*/g).forEach((part, i) => node.append(i % 2 ? el("strong", "", part) : part));
+  return put($("messages"), node);
+}
+
+function log(kind, name, rest = "", note = "") {
+  const row = el("div", "row " + kind);
+  row.append(el("time", "", ((performance.now() - startedAt) / 1000).toFixed(1) + "초"));
+  const body = el("div");
+  body.append(el("code", "name", name), rest ? " " + rest : "");
+  if (note) body.append(el("span", "note", note));
+  row.append(body);
+  put($("log"), row);
+}
+
+function busy(on) {
+  $("text").disabled = on;
+  $("send").querySelector("button").disabled = on;
+  if (!on) $("text").focus();
+}
+
+async function* events(response) {
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return;
+    buffer = (buffer + value).replace(/\r\n/g, "\n");
+    let end;
+    while ((end = buffer.indexOf("\n\n")) >= 0) {
+      const lines = buffer.slice(0, end).split("\n");
+      buffer = buffer.slice(end + 2);
+      const field = (key) => lines.filter((l) => l.startsWith(key + ":")).map((l) => l.slice(key.length + 1).trim()).join("\n");
+      if (field("data")) yield [field("event") || "message", JSON.parse(field("data"))];
+    }
+  }
+}
+
+async function send(text) {
+  bubble("customer", text);
+  busy(true);
+  startedAt = performance.now();
+  log("request", "POST /chat", "", "고객 토큰으로 호출");
+  const waiting = bubble("agent waiting", "확인하고 있습니다");
+  let asked = false;
+  try {
+    const response = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(threadId ? { message: text, thread_id: threadId } : { message: text }),
+    });
+    if (!response.ok) {
+      log("bad", String(response.status), await response.text());
+      bubble("agent", "요청을 처리하지 못했습니다.");
+      return;
+    }
+    for await (const [name, data] of events(response)) {
+      threadId = data.thread_id || threadId;
+      if (name === "step") {
+        log("", "step", `${data.tool}: ${data.label}`);
+        waiting.textContent = data.label;
+      } else if (name === "message") {
+        log("good", "message", "답 전송");
+        waiting.remove();
+        bubble("agent", data.text);
+      } else if (name === "confirm_required") {
+        log("hold", "confirm_required", "고객 확인 대기", "반품은 아직 신청하지 않음");
+        waiting.remove();
+        askConfirmation(data);
+        asked = true;
+      } else if (name === "delayed" || name === "error") {
+        log("bad", name, data.text || "");
+        waiting.remove();
+        bubble("agent", data.text || "잠시 뒤 다시 시도해 주세요.");
+      }
+    }
+  } catch (error) {
+    log("bad", "연결 오류", error.message);
+    bubble("agent", "서버에 연결하지 못했습니다.");
+  } finally {
+    waiting.remove();
+    if (!asked) busy(false);
+  }
+}
+
+function askConfirmation(data) {
+  const card = el("form", "card");
+  card.append(el("h2", "", "반품 신청 확인"));
+  const items = data.proposal.items.map((i) => `${i.product_name} ${i.quantity}개`).join(", ");
+  card.append(el("p", "", `주문 ${data.proposal.order_id}번, ${items}`));
+  card.append(el("p", "", `사유: ${data.proposal.reason_display}`));
+  const fields = el("div", "fields");
+  for (const key of data.required_fields) {
+    const label = el("label", "", LABELS[key] || key);
+    const input = el("input");
+    label.htmlFor = input.id = input.name = key;
+    input.required = true;
+    input.autocomplete = "off";
+    fields.append(label, input);
+  }
+  const ok = el("button", "", "반품 신청");
+  const cancel = el("button", "plain", "취소");
+  cancel.type = "button";
+  const buttons = el("div");
+  buttons.append(ok, " ", cancel);
+  card.append(fields, buttons);
+  card.onsubmit = (event) => {
+    event.preventDefault();
+    decide(card, data, "confirm");
+  };
+  cancel.onclick = () => decide(card, data, "cancel");
+  put($("messages"), card);
+}
+
+async function decide(card, data, decision) {
+  const account = {};
+  if (decision === "confirm") {
+    for (const key of data.required_fields) account[key] = card.elements[key].value.trim();
+  }
+  for (const node of card.elements) node.disabled = true;
+  startedAt = performance.now();
+  log("request", "POST /threads/{id}/confirmations", "",
+    decision === "confirm" ? "계좌는 이 요청에만 담고 Gemini로 보내지 않음" : "취소");
+  try {
+    const response = await fetch(`/threads/${threadId}/confirmations`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirmation_id: data.confirmation_id, decision, ...account }),
+    });
+    const result = await response.json();
+    log(response.ok ? "good" : "bad", String(response.status), result.return_number ? `반품 번호 ${result.return_number}` : (result.kind || ""));
+    bubble("agent", result.message || "요청을 처리하지 못했습니다.");
+  } catch (error) {
+    log("bad", "연결 오류", error.message);
+    bubble("agent", "서버에 연결하지 못했습니다.");
+  } finally {
+    busy(false);
+  }
+}
+
+$("send").onsubmit = (event) => {
+  event.preventDefault();
+  const text = $("text").value.trim();
+  if (!text) return;
+  $("text").value = "";
+  send(text);
+};
+$("text").focus();
+</script>
+</body>
+</html>

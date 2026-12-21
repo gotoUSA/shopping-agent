@@ -15,9 +15,15 @@ LLM이 쓰기 API의 인자를 정하게 되면 생기는 백엔드 문제 네 �
 
 ## 데모
 
-![데모: 주문 상태 질문, 반품 요청, 확인 화면, 계좌 입력, 접수 번호, 다른 고객의 주문 질문](docs/demo/demo.gif)
+![데모: 왼쪽은 고객 채팅, 오른쪽은 같은 시각의 요청과 SSE 이벤트. 주문 상태 질문, 반품 확인과 접수, 다른 고객의 주문 질문](docs/demo/demo.gif)
 
-`docs/demo/demo.gif` (녹화 예정). 쇼핑몰 로컬 스택 + 이 서버 + `scripts/demo.py`로 찍습니다. 장면은 주문 상태 질문 → 반품 요청 → 확인 화면 → 계좌 입력과 확인 → 접수 번호, 그다음 다른 고객의 주문 번호를 묻는 장면입니다.
+로컬 쇼핑몰과 실제 Gemini를 연결해 실행한 화면입니다(2026-12-21, 재생 속도는 실제와 같음). 왼쪽은 고객이 보는 채팅, 오른쪽은 그때 오간 요청과 SSE 이벤트입니다.
+
+1. 주문 상태를 물으면 쇼핑몰 주문을 조회해 답합니다.
+2. 반품을 요청하면 신청하지 않고 확인 화면을 보냅니다. 고객이 계좌를 넣고 신청을 누르면 쇼핑몰에 접수하고 반품 번호를 알려 줍니다.
+3. 다른 고객의 주문 번호를 물으면 찾을 수 없다고 답합니다.
+
+화면은 데모용 HTML 한 장(`scripts/demo_web.html`)입니다. 녹화는 `AGENT_MODEL=gemini-3.5-flash-lite`로 했습니다(기본 주 모델은 무료 등급에서 응답이 느림).
 
 ## 구조
 
@@ -108,6 +114,7 @@ API: `POST /chat`(SSE), `GET /threads/{id}/messages`, `POST /threads/{id}/confir
 ```bash
 .venv/Scripts/python scripts/demo.py prepare          # 시험 계정 probe_buyer로 배송완료 주문을 새로 만듦
 .venv/Scripts/python scripts/demo.py run --order 372  # 장면을 차례로, 확인하면 쇼핑몰에 실제 반품이 생김
+.venv/Scripts/python scripts/demo_web.py              # 위 데모 화면, http://127.0.0.1:8200
 ```
 
 테스트(`docs/process.md` 7절):
