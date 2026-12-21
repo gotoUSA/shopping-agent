@@ -1,0 +1,112 @@
+# 002 D4: the whole server on one machine. Beat is left out on purpose: it
+# cancels old unpaid orders as soon as it starts and would blur the drills.
+name: shopping-agent
+
+x-shop: &shop
+  image: ${SHOP_IMAGE:-shop}:${SHOP_TAG:?set SHOP_TAG in .env}
+  restart: unless-stopped
+  environment: &shop-env
+    DJANGO_ENV: production
+    DEPLOYMENT_ENV: production
+    DJANGO_ALLOWED_HOSTS: shop
+    # The agent calls the shop over HTTP inside this network (002 G6).
+    SECURE_SSL_REDIRECT: "FALSE"
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?}
+    ENCRYPTION_KEY: ${ENCRYPTION_KEY:?}
+    DATABASE_HOST: db
+    DATABASE_NAME: shopping_db
+    DATABASE_USER: shopping_user
+    DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?}
+    REDIS_URL: redis://redis:6379/1
+    CELERY_BROKER_URL: redis://redis:6379/0
+    CELERY_RESULT_BACKEND: redis://redis:6379/0
+    EMAIL_BACKEND: django.core.mail.backends.console.EmailBackend
+    TOSS_CLIENT_KEY: ${TOSS_CLIENT_KEY:-}
+    TOSS_SECRET_KEY: ${TOSS_SECRET_KEY:-}
+    GUNICORN_WORKERS: "2"
+  depends_on:
+    db: {condition: service_healthy}
+    redis: {condition: service_healthy}
+
+x-agent: &agent
+  image: ${AGENT_IMAGE:-shopping-agent}:${AGENT_TAG:?set AGENT_TAG in .env}
+  restart: unless-stopped
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDRESS:-0.0.0.0}:80:80"
+      - "${BIND_ADDRESS:-0.0.0.0}:443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?}
+      DEMO_USER: ${DEMO_USER:?}
+      DEMO_PASSWORD_HASH: ${DEMO_PASSWORD_HASH:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data  # certificates
+
+  web:
+    <<: *agent
+    command: python scripts/demo_web.py
+    environment:
+      DEMO_HOST: 0.0.0.0
+      DEMO_AGENT_URL: http://agent:8100
+      AGENT_SHOP_BASE_URL: http://shop:8000
+
+  agent:
+    <<: *agent
+    environment:
+      AGENT_SHOP_BASE_URL: http://shop:8000
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?}
+      AGENT_MODEL: ${AGENT_MODEL:-gemini-3.5-flash-lite}
+      AGENT_FALLBACK_MODEL: ${AGENT_FALLBACK_MODEL:-gemini-3.6-flash}
+    volumes:
+      - agent_data:/data
+
+  shop:
+    <<: *shop
+    # After a reboot Docker starts everything at once and ignores depends_on:
+    # migrate then fails until the database answers, and restart tries again.
+    command: sh -c "python manage.py migrate --noinput && exec gunicorn myproject.wsgi:application -c gunicorn.conf.py"
+
+  # Two workers, split as in the shop's own compose file: a slow Toss must not
+  # hold up order processing (002 G11).
+  worker:
+    <<: *shop
+    command: celery -A myproject worker -n main@%h -l info --concurrency=2 -Q default,payment_critical,order_processing,points,notifications --prefetch-multiplier=1
+  worker_external:
+    <<: *shop
+    command: celery -A myproject worker -n external@%h -l info --concurrency=2 -Q external_api --prefetch-multiplier=1
+
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: shopping_db
+      POSTGRES_USER: shopping_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopping_user -d shopping_db"]
+      interval: 2s
+      retries: 20
+
+  # Default persistence for now; drill E5 compares it with appendonly (002 D10).
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 20
+
+volumes:
+  caddy_data:
+  agent_data:
+  db_data:
+  redis_data:

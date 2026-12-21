@@ -1,0 +1,14 @@
+# The only container with open ports (002 D5). Caddy gets the certificate and
+# redirects HTTP to HTTPS by itself; for "localhost" it signs one of its own.
+{$SITE_ADDRESS} {
+	# Open, for the deploy check: versions and up/down only.
+	handle /healthz {
+		reverse_proxy web:8200
+	}
+	handle {
+		basic_auth {
+			{$DEMO_USER} {$DEMO_PASSWORD_HASH}
+		}
+		reverse_proxy web:8200
+	}
+}

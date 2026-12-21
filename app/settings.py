@@ -20,6 +20,9 @@ DEFAULT_MODEL = "gemini-3.6-flash"
 DEFAULT_FALLBACK_MODEL = "gemini-3.5-flash-lite"
 DEFAULT_SHOP_TIMEOUT_SECONDS = 10.0
 DEFAULT_GEMINI_TIMEOUT_SECONDS = 60.0
+# 002 D9: how long /healthz waits for the shop. Shorter than the demo page's
+# wait for the agent (scripts/demo_web.py), so a slow shop is still reported as one.
+HEALTH_SHOP_TIMEOUT_SECONDS = 3.0
 
 
 def _float_list(raw: str) -> tuple[float, ...]:
@@ -39,6 +42,8 @@ class Settings:
         default=tuple(m * 60 for m in DEFAULT_RETRY_SCHEDULE_MINUTES)
     )
     max_model_calls_per_message: int = DEFAULT_MAX_MODEL_CALLS_PER_MESSAGE
+    # 002 D9: the commit SHA the image was built from, reported by /healthz.
+    version: str = "dev"
 
     @property
     def store_path(self) -> Path:
@@ -77,4 +82,5 @@ class Settings:
                     default.max_model_calls_per_message,
                 )
             ),
+            version=env.get("AGENT_VERSION", default.version),
         )

@@ -6,7 +6,10 @@
 - ``GET /threads/{thread_id}/messages``: the thread's messages, late answers included.
 - ``POST /threads/{thread_id}/confirmations``: the customer's answer to a return proposal.
 
-Every route takes the customer's shop token as ``Authorization: Bearer ...``
+- ``GET /healthz``: the running version and whether the shop answers (002 D9).
+  Never calls Gemini, so a Gemini outage does not roll a good version back.
+
+Every other route takes the customer's shop token as ``Authorization: Bearer ...``
 and finds the customer through the shop (001 D5). A thread that belongs to
 another customer answers 404, the same as one that does not exist.
 """
@@ -21,6 +24,7 @@ from dataclasses import dataclass
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.responses import JSONResponse
 from fastapi.sse import EventSourceResponse
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from pydantic import BaseModel, Field
@@ -31,7 +35,7 @@ from app.agent.runner import TurnRunner
 from app.auth import bearer_token
 from app.returns.submit import ReturnSubmitter
 from app.service import ChatService, ProposalOpen, ThreadBusy
-from app.settings import Settings
+from app.settings import HEALTH_SHOP_TIMEOUT_SECONDS, Settings
 from app.shop_client import ShopClient, ShopError
 from app.store import Store
 
@@ -124,6 +128,14 @@ def create_app(
 
     app = FastAPI(title="shopping-agent", lifespan=lifespan)
 
+    @app.get("/healthz")
+    async def healthz(request: Request) -> JSONResponse:
+        shop_up = await request.app.state.shop.is_up(HEALTH_SHOP_TIMEOUT_SECONDS)
+        state = "ok" if shop_up else "unavailable"
+        return JSONResponse(
+            {"status": state, "version": settings.version, "shop": state},
+            status_code=200 if shop_up else 503,
+        )
 
     async def owned_thread(
         service: ChatService, thread_id: str, customer: Customer

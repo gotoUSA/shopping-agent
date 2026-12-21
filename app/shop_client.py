@@ -188,6 +188,14 @@ class ShopClient:
             raise ShopError("rejected", response.status_code, _error_text(response))
         return response.json()
 
+    async def is_up(self, timeout: float) -> bool:
+        """Whether the shop's own ``GET /health/`` answers 200. No token needed."""
+        try:
+            response = await self._client.get("/health/", timeout=timeout)
+        except httpx.HTTPError:
+            return False
+        return response.status_code == 200
+
     async def customer_id(self, token: str) -> int:
         """The id of the token's owner. Every other profile field is dropped here."""
         data = await self._request("GET", "/api/users/profile/", token)

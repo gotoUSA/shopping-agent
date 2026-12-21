@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Replace the agent and the demo page with another version; go back to the
+# previous one if the new one is not healthy in time (002 D9).
+#
+#   deploy/update.sh <tag>
+#
+# Healthy means: /healthz, asked from outside through Caddy, answers 200 and
+# both containers report the new tag. The shop has to be up for that too.
+#
+# exit 0  the new version is running
+# exit 1  the new version is not running, the previous one is (rolled back, or
+#         the image could not be fetched and nothing was touched)
+# exit 2  the previous version is not healthy either: someone has to look
+set -euo pipefail
+
+HEALTH_TIMEOUT_SECONDS="${HEALTH_TIMEOUT_SECONDS:-60}"
+CURL_TIMEOUT_SECONDS=8 # longer than the demo page's 5 s wait for the agent
+POLL_SECONDS=1
+
+new="${1:?usage: update.sh <tag>}"
+cd "$(dirname "$0")"
+
+value() { sed -n "s/^$1=//p" .env; }
+
+image="$(value AGENT_IMAGE)"
+image="${image:-shopping-agent}"
+site="$(value SITE_ADDRESS)"
+previous="$(value AGENT_TAG)"
+[ -n "$previous" ] || { echo "AGENT_TAG is empty in .env: nothing to go back to" >&2; exit 2; }
+
+log() { echo "$(date +%T) $*"; }
+
+# -k: on "localhost" Caddy signs its own certificate. A real site is checked.
+insecure=()
+[ "$site" = localhost ] && insecure=(-k)
+
+run_version() {
+  # The variable wins over .env, which still names the version to go back to.
+  AGENT_TAG="$1" docker compose up -d --no-deps --quiet-pull agent web 2>&1
+}
+
+wait_healthy() {
+  local deadline=$((SECONDS + HEALTH_TIMEOUT_SECONDS)) body=""
+  while [ "$SECONDS" -lt "$deadline" ]; do
+    if body="$(curl -sS "${insecure[@]}" --max-time "$CURL_TIMEOUT_SECONDS" \
+      -w ' %{http_code}' "https://$site/healthz" 2>&1)" &&
+      [[ "$body" == *' 200' &&
+        "$body" == *"\"version\":\"$1\""* &&
+        "$body" == *"\"agent_version\":\"$1\""* ]]; then
+      return 0
+    fi
+    sleep "$POLL_SECONDS"
+  done
+  log "last answer: $body"
+  return 1
+}
+
+if ! docker image inspect "$image:$new" >/dev/null 2>&1; then
+  log "fetching $image:$new"
+  docker pull -q "$image:$new" || { log "no such image, nothing changed"; exit 1; }
+fi
+
+log "replacing $previous with $new"
+if run_version "$new" && wait_healthy "$new"; then
+  # Written last: if this script dies half way, .env still names a good version.
+  sed "s/^AGENT_TAG=.*/AGENT_TAG=$new/" .env >.env.next
+  chmod 600 .env.next
+  mv .env.next .env
+  log "healthy: $new"
+  exit 0
+fi
+
+log "$new is not healthy after ${HEALTH_TIMEOUT_SECONDS}s, going back to $previous"
+if run_version "$previous" && wait_healthy "$previous"; then
+  log "rolled back: $previous"
+  exit 1
+fi
+log "$previous is not healthy either"
+exit 2
