@@ -11,6 +11,8 @@
 # exit 1  the new version is not running, the previous one is (rolled back, or
 #         the image could not be fetched and nothing was touched)
 # exit 2  the previous version is not healthy either: someone has to look
+#
+# Stopped half way (HUP, INT, TERM), it goes back to the previous version too.
 set -euo pipefail
 
 HEALTH_TIMEOUT_SECONDS="${HEALTH_TIMEOUT_SECONDS:-60}"
@@ -20,7 +22,8 @@ POLL_SECONDS=1
 new="${1:?usage: update.sh <tag>}"
 cd "$(dirname "$0")"
 
-value() { sed -n "s/^$1=//p" .env; }
+# Without the quotes, as compose reads it.
+value() { sed -n "s/^$1=//p" .env | tr -d "\"'"; }
 
 image="$(value AGENT_IMAGE)"
 image="${image:-shopping-agent}"
@@ -40,9 +43,11 @@ run_version() {
 }
 
 wait_healthy() {
-  local deadline=$((SECONDS + HEALTH_TIMEOUT_SECONDS)) body=""
-  while [ "$SECONDS" -lt "$deadline" ]; do
-    if body="$(curl -sS "${insecure[@]}" --max-time "$CURL_TIMEOUT_SECONDS" \
+  local deadline=$((SECONDS + HEALTH_TIMEOUT_SECONDS)) body="" left
+  while left=$((deadline - SECONDS)) && [ "$left" -gt 0 ]; do
+    # An answer after the deadline does not count, so do not wait for one.
+    if body="$(curl -sS "${insecure[@]}" \
+      --max-time "$((left < CURL_TIMEOUT_SECONDS ? left : CURL_TIMEOUT_SECONDS))" \
       -w ' %{http_code}' "https://$site/healthz" 2>&1)" &&
       [[ "$body" == *' 200' &&
         "$body" == *"\"version\":\"$1\""* &&
@@ -55,25 +60,33 @@ wait_healthy() {
   return 1
 }
 
+go_back() {
+  trap '' HUP INT TERM
+  log "$1, going back to $previous"
+  if run_version "$previous" && wait_healthy "$previous"; then
+    log "rolled back: $previous"
+    exit 1
+  fi
+  log "$previous is not healthy either"
+  exit 2
+}
+
 if ! docker image inspect "$image:$new" >/dev/null 2>&1; then
   log "fetching $image:$new"
   docker pull -q "$image:$new" || { log "no such image, nothing changed"; exit 1; }
 fi
 
 log "replacing $previous with $new"
+trap 'go_back "stopped before $new was healthy"' HUP INT TERM
 if run_version "$new" && wait_healthy "$new"; then
+  trap '' HUP INT TERM
   # Written last: if this script dies half way, .env still names a good version.
-  sed "s/^AGENT_TAG=.*/AGENT_TAG=$new/" .env >.env.next
-  chmod 600 .env.next
+  # The copy holds every secret, so it is created readable by the owner only.
+  rm -f .env.next
+  (umask 077 && sed "s/^AGENT_TAG=.*/AGENT_TAG=$new/" .env >.env.next)
   mv .env.next .env
   log "healthy: $new"
   exit 0
 fi
 
-log "$new is not healthy after ${HEALTH_TIMEOUT_SECONDS}s, going back to $previous"
-if run_version "$previous" && wait_healthy "$previous"; then
-  log "rolled back: $previous"
-  exit 1
-fi
-log "$previous is not healthy either"
-exit 2
+go_back "$new is not healthy after ${HEALTH_TIMEOUT_SECONDS}s"

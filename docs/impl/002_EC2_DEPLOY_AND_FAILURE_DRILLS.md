@@ -110,27 +110,29 @@ B2와 B4는 로컬에서도 확인한 적이 있는 동작이다. 서버에서 �
 
 ## 성공 기준
 
+> 확인 2026-12-21 @ d36a501(+ 이 `/verify` 커밋의 `update.sh` 수정): 0/10 통과(직접 확인 0, 건너뜀 10). 1단계만 구현했다. 로컬에서 본 것은 끝의 "구현 기록"에 적었고 체크하지 않았다.
+
 `$HOST`는 배포한 주소다. "실제"는 EC2에서 확인한다는 뜻이다.
 
-- [ ] (실제) `terraform apply` 한 번으로 서버가 생기고, HTTPS로 열리며, HTTP는 HTTPS로 옮겨진다 (covers D1, D4)
+- [ ] (실제) `terraform apply` 한 번으로 서버가 생기고, HTTPS로 열리며, HTTP는 HTTPS로 옮겨진다 (covers D1, D4) (건너뜀: EC2는 6단계부터)
   Verify: `curl -sI http://$HOST` → 308, `curl -s https://$HOST/healthz` → 200과 SHA
-- [ ] (실제) 밖에서 열린 포트는 80과 443뿐이고, 인증 없이는 데모 화면과 상담 API가 401이다 (covers D5, D6)
+- [ ] (실제) 밖에서 열린 포트는 80과 443뿐이고, 인증 없이는 데모 화면과 상담 API가 401이다 (covers D5, D6) (건너뜀: EC2는 6단계부터)
   Verify: 22, 5432, 6379, 8000, 8100 연결 → 모두 실패. `curl -s -o /dev/null -w '%{http_code}' https://$HOST/chat -X POST` → 401
-- [ ] 비밀값이 저장소, Terraform 상태 파일, 이미지, Actions 로그에 없다 (covers D7)
+- [ ] 비밀값이 저장소, Terraform 상태 파일, 이미지, Actions 로그에 없다 (covers D7) (건너뜀: Terraform 상태 파일과 Actions 로그는 4단계와 6단계부터)
   Verify: 이번 배포용 비밀값 각각을 `git log -p`, `terraform.tfstate`, 이미지 파일, `gh run view --log`에서 검색 → 0건
-- [ ] (실제) push하면 사람이 서버에 들어가지 않아도 새 버전이 되고, GitHub에 저장된 AWS 키가 없다 (covers D8)
+- [ ] (실제) push하면 사람이 서버에 들어가지 않아도 새 버전이 되고, GitHub에 저장된 AWS 키가 없다 (covers D8) (건너뜀: EC2는 6단계부터)
   Verify: `gh run watch` → 성공, `/healthz` → 새 SHA, `gh secret list` → AWS 키 없음
-- [ ] (실제) 잘못된 버전은 이전 버전으로 돌아가고 Actions가 실패로 끝난다 (covers D9)
+- [ ] (실제) 잘못된 버전은 이전 버전으로 돌아가고 Actions가 실패로 끝난다 (covers D9) (건너뜀: EC2는 6단계부터)
   Verify: 실험 E1
-- [ ] (실제) S3의 덤프로 DB를 되살리고, Redis 두 설정의 차이가 숫자로 남는다 (covers D10)
+- [ ] (실제) S3의 덤프로 DB를 되살리고, Redis 두 설정의 차이가 숫자로 남는다 (covers D10) (건너뜀: EC2는 6단계부터)
   Verify: 실험 E5, E7, B3
-- [ ] (실제) 실험 E1~E10과 B1~B6의 예상이 결과보다 먼저 커밋되어 있고, 결과가 모두 적혀 있다. 못 한 실험은 이유를 적는다 (covers D11, D12)
+- [ ] (실제) 실험 E1~E10과 B1~B6의 예상이 결과보다 먼저 커밋되어 있고, 결과가 모두 적혀 있다. 못 한 실험은 이유를 적는다 (covers D11, D12) (건너뜀: 로컬은 E1, E2, E6만 했음. 나머지는 2단계부터)
   Verify: `git log --format='%h %ad' -- docs/drills/` → 예상 커밋이 결과 커밋보다 앞
-- [ ] 쇼핑몰의 Baldur를 끄면 결제 테스트가 지금과 똑같이 통과하고, 켜면 카드 거절 20번에도 서킷이 닫혀 있으며, 막힌 결제는 기존 재시도와 되돌리기를 거쳐 끝난다. 가짜 토스 서버로 확인한다 (covers D13)
+- [ ] 쇼핑몰의 Baldur를 끄면 결제 테스트가 지금과 똑같이 통과하고, 켜면 카드 거절 20번에도 서킷이 닫혀 있으며, 막힌 결제는 기존 재시도와 되돌리기를 거쳐 끝난다. 가짜 토스 서버로 확인한다 (covers D13) (건너뜀: 3단계)
   Verify: 쇼핑몰에서 결제 관련 테스트를 환경변수 끔과 켬으로 각각 실행 → 모두 통과, 실험 B6에서 진행 중으로 남은 결제 0
-- [ ] CPU 크레딧이 `standard`이고 예산 알림과 4일 자동 종료가 걸려 있다 (covers D2, D3)
+- [ ] CPU 크레딧이 `standard`이고 예산 알림과 4일 자동 종료가 걸려 있다 (covers D2, D3) (건너뜀: EC2는 6단계부터)
   Verify: `aws ec2 describe-instance-credit-specifications` → standard, 서버에서 `systemctl list-timers` → 종료 시각. [직접: AWS 예산 화면]
-- [ ] (실제) 내린 뒤 남은 자원이 0개이고, 이틀 뒤 청구 화면에서 새 요금이 없다 (covers D3)
+- [ ] (실제) 내린 뒤 남은 자원이 0개이고, 이틀 뒤 청구 화면에서 새 요금이 없다 (covers D3) (건너뜀: EC2는 6단계부터)
   Verify: `terraform state list` → 빈 결과, 태그로 검색한 EC2, 디스크, IP, S3 → 0개. [직접: AWS 청구 화면]
 
 Not behavior: 없음
@@ -183,6 +185,10 @@ AWS(이때부터 요금)
 - D11의 `BALDUR_REDIS_URL`은 넣지 않았다. 에이전트에 `redis` 패키지가 없어 주소만 주면 동작하지 않는다. 2단계에서 `baldur[redis]`와 함께 넣는다.
 - 쇼핑몰의 운영 의존성에 gunicorn이 없어 이미지에서 따로 설치한다(`docs/shop-findings.md` F5).
 - 화면과 에이전트는 이미지 하나를 같이 쓰고 함께 교체한다. `update.sh`는 두 컨테이너가 모두 새 버전이라고 답해야 정상으로 본다.
+- `/verify`(2026-12-21)에서 `update.sh`를 네 곳 고쳤다. 60초를 넘겨 온 정상 응답은 세지 않는다. 기다리는 중에 멈추라는 신호(HUP, INT, TERM)를 받으면 이전 버전으로 되돌리고 끝난다. `.env`를 바꿔 쓸 때 만드는 복사본은 처음부터 주인만 읽을 수 있다. `.env`의 값에 따옴표가 있어도 읽는다. 강제 종료(KILL)는 막지 못한다. 그때 `.env`는 이전 버전을 가리키지만 새 버전이 떠 있을 수 있다.
+- 로컬에서 본 것(2026-12-21, `https://localhost`): HTTP는 308로 옮겨지고, `/healthz`는 200과 SHA, 인증 없는 `/`와 `/chat`은 401, 호스트에 열린 포트는 80과 443뿐이다. `.env`의 비밀값과 데모 비밀번호는 git 기록과 두 이미지의 모든 층에서 0건이다. Beat 프로세스는 없고 워커 둘이 큐 여섯 개를 나눠 받는다.
+- `/healthz`의 "쇼핑몰 확인"은 쇼핑몰의 `GET /health/`이고, 이것은 웹 프로세스가 답하는지만 본다. DB를 끄면 로그인은 500인데 `/healthz`는 200이다(로컬에서 확인). E7처럼 DB를 다루는 실험은 `/healthz`로 복구를 판단하지 않는다.
+- 4단계에서 할 것(사용자 결정 2026-12-21): 데모 화면이 쓰는 시험 계정 `probe_buyer`의 비밀번호가 저장소와 에이전트 이미지에 있다(`probes/shop_duplicate_return.py`). 복사한 DB를 서버에 올리면 거기서도 통하므로 D7에 어긋난다. 서버에 올리기 전에 서버 DB의 비밀번호를 새로 바꾸고, 화면은 환경변수로 받는다.
 - `update.sh`는 두 개가 동시에 실행되는 것을 막지 않는다. 4단계에서 배포 워크플로가 한 번에 하나만 돌게 한다.
 
 ## 테스트 평가
@@ -202,7 +208,7 @@ AWS(이때부터 요금)
 - 필요: 예
 - 이유: `update.sh`가 Docker, `.env`, `/healthz`를 함께 바꾸고 읽으며 교체 → 정상 또는 되돌리기로 상태가 바뀐다.
 - 인프라: 없음. `tests/integration/test_update_script.py`가 스크립트를 그대로 실행하고 `docker`, `curl`, `sleep`만 가짜 셸 함수로 바꾼다. 60초도 가짜 시간으로 흘린다. 가짜 `curl`의 답은 화면 코드의 `/healthz`가 실제로 만든 응답이다. 실제 컨테이너로는 E1, E2에서 돌렸다.
-- 확인하는 것: 종료 코드 0, 1, 2와 그때 실행 중인 버전, `.env`에서 바뀌는 것이 이름표뿐인지, 시간 제한, 두 컨테이너 중 하나만 옛 버전인 경우, 이미지를 못 받거나 컨테이너가 못 뜨는 경우, 인증서 확인을 `localhost`에서만 건너뛰는지.
+- 확인하는 것: 종료 코드 0, 1, 2와 그때 실행 중인 버전, `.env`에서 바뀌는 것이 이름표뿐인지, 시간 제한, 두 컨테이너 중 하나만 옛 버전인 경우, 이미지를 못 받거나 컨테이너가 못 뜨는 경우, 인증서 확인을 `localhost`에서만 건너뛰는지. `/verify`에서 더함: 제한 시간 뒤에 온 응답, 기다리는 중의 종료 신호, 비밀값 복사본의 권한(윈도우에서는 건너뜀, 리눅스 컨테이너와 CI에서 돎), 따옴표가 있는 `.env` 값.
 
 ### 일부러 깨뜨려 본 결과
 | 약속 | 깨뜨린 코드 | 실패한 테스트 | 처음부터 잡음 |
@@ -216,4 +222,22 @@ AWS(이때부터 요금)
 | 쇼핑몰이 200이 아니면 정상이 아니다 | `is_up`이 500 미만을 모두 인정 | `test_is_up_only_a_200_from_the_shops_health_path_counts` | 예 |
 | 에이전트가 비정상이면 화면도 비정상 | 화면 `healthz`가 에이전트의 상태 코드를 무시 | `test_page_healthz_reports_both_versions_and_who_is_down` | 예 |
 
+`/verify`에서 더한 테스트는 고치기 전의 `update.sh`로 돌려 실패하는지 확인했다(리눅스 컨테이너, 4개 실패).
+
+| 약속 | 고치기 전 코드 | 실패한 테스트 | 처음부터 잡음 |
+|---|---|---|---|
+| 자동: 60초 안에 정상이 아니면 되돌린다 | 59초에 보낸 요청의 답을 67초까지 기다림 | `..._answer_that_arrives_after_the_limit_does_not_count` | 아니오(`/verify`에서 더함) |
+| 자동: 같은 약속, 도중에 멈춘 경우 | 신호를 받으면 나쁜 버전을 둔 채 끝남 | `..._stopped_while_waiting_goes_back` | 아니오(같음) |
+| 보안: 비밀값 복사본은 주인만 읽는다 | 만든 뒤에 `chmod 600`(그 사이 644) | `..._copy_of_the_secrets_is_never_readable_by_others` | 아니오(같음) |
+| `.env`를 compose와 같게 읽는다 | 따옴표를 주소에 넣음 | `..._certificate_is_checked_except_on_localhost`의 따옴표 경우 | 아니오(같음) |
+
 테스트하지 않은 것: `compose.yml`, `Caddyfile`, 두 Dockerfile과 `build.sh`는 실제로 띄워 확인했고 자동 테스트는 없다. `deploy/drills/`는 실험 도구라 테스트를 쓰지 않았다.
+
+## 벗어남
+
+| # | 문서 문장(위치) | 코드가 대신 하는 것 | 이유(근거 파일:줄) | 승인 |
+|---|---|---|---|---|
+| 1 | "Caddy, 데모 화면, 에이전트, 쇼핑몰 웹, Celery 워커, PostgreSQL, Redis를 띄운다" (D4) | Celery 워커를 두 개 띄운다(일반, 외부 호출 전용) | 쇼핑몰의 원래 구성과 같다. 하나로 합치면 토스가 느려질 때 주문 처리도 밀려 G11의 "다른 작업은 밀리지 않음"이 거짓이 된다. 부하 중 메모리는 아직 재지 않았다. `deploy/compose.yml`의 `worker`, `worker_external` | 사용자, 2026-12-21 |
+| 2 | "`GET /healthz`(버전 SHA, ...)" (D9) | 커밋 SHA의 앞 12자리를 쓴다 | 이미지 이름표와 같은 값이다. `deploy/build.sh:15` | 해당 없음, 동작 변화 없음 |
+
+D11의 `BALDUR_REDIS_URL`은 벗어남이 아니라 아직 안 한 단계(2단계)다.

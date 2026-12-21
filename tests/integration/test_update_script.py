@@ -41,17 +41,31 @@ docker() {
 }
 curl() {
   echo "$*" >"$STATE/curl"
-  local running since
+  local running since limit
   running="$(cat "$STATE/running")"
   since="$(cat "$STATE/since")"
-  if [[ " $HEALTHY " != *" $running "* ]] || [ $((SECONDS - since)) -lt "$READY_AFTER" ]; then
+  [ "$INTERRUPT_WHILE" != "$running" ] || kill -TERM $$
+  # This runs in a subshell, so the time an answer takes is passed on in a file.
+  limit="$(sed 's/.*--max-time \([0-9]*\).*/\1/' "$STATE/curl")"
+  if [ "$ANSWER_TAKES" -gt "$limit" ]; then
+    echo "$limit" >"$STATE/took"
+    printf ' 000'
+    return 28
+  fi
+  echo "$ANSWER_TAKES" >"$STATE/took"
+  if [[ " $HEALTHY " != *" $running "* ]] || [ $((SECONDS + ANSWER_TAKES - since)) -lt "$READY_AFTER" ]; then
     printf '{"status":"unavailable"} 503'
     return
   fi
   sed -e "s/@WEB@/${STUCK_WEB:-$running}/" -e "s/@AGENT@/${STUCK_AGENT:-$running}/" "$STATE/body" | tr -d '\n'
   printf ' 200'
 }
-sleep() { SECONDS=$((SECONDS + $1)); }
+sleep() { SECONDS=$((SECONDS + $1 + $(cat "$STATE/took"))); }
+sed() {
+  # The redirect has already made the file: this is the mode it was created with.
+  [ ! -e .env.next ] || stat -c %a .env.next >"$STATE/mode"
+  command sed "$@"
+}
 """
 
 ENV_FILE = """AGENT_IMAGE=registry.test/agent
@@ -99,6 +113,8 @@ async def update(tmp_path, monkeypatch):
             "HEALTHY": "old new",
             "READY_AFTER": "2",
             "CANNOT_START": "",
+            "ANSWER_TAKES": "0",
+            "INTERRUPT_WHILE": "",
             **world,
         }
         env.pop("HEALTH_TIMEOUT_SECONDS", None)  # the script's own 60 seconds
@@ -115,6 +131,7 @@ async def update(tmp_path, monkeypatch):
             running=(state / "running").read_text().strip(),
             env_file=(tmp_path / ".env").read_text(),
             curl=(state / "curl").read_text() if (state / "curl").exists() else "",
+            mode=(state / "mode").read_text().strip() if (state / "mode").exists() else "",
         )
 
     return run
@@ -143,6 +160,29 @@ def test_update_slow_start_counts_only_within_the_limit(update, ready_after, cod
     # Both versions need the same time here, so past the limit going back fails too.
     r = update(READY_AFTER=ready_after)
     assert (r.code, r.running) == (code, running), r.output
+
+
+def test_update_answer_that_arrives_after_the_limit_does_not_count(update):
+    # Asked at second 56, answered at 63: healthy by then, but too late.
+    r = update(READY_AFTER="59", ANSWER_TAKES="7")
+    assert (r.code, r.running) == (2, "old"), r.output
+
+
+def test_update_stopped_while_waiting_goes_back(update):
+    # e.g. a deploy job that is cancelled or runs into its own time limit
+    r = update(HEALTHY="old", INTERRUPT_WHILE="new")
+    assert (r.code, r.running) == (1, "old"), r.output
+    assert r.env_file == ENV_FILE.format(tag="old", site="localhost")
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="no file modes on Windows")
+def test_update_copy_of_the_secrets_is_never_readable_by_others(update):
+    old_umask = os.umask(0o022)
+    try:
+        r = update()
+    finally:
+        os.umask(old_umask)
+    assert (r.code, r.mode) == (0, "600"), r.output
 
 
 @pytest.mark.parametrize("stuck", ["STUCK_WEB", "STUCK_AGENT"])
@@ -180,9 +220,10 @@ def test_update_without_a_version_to_go_back_to_refuses(update):
     assert (r.code, r.calls) == (2, []), r.output
 
 
-@pytest.mark.parametrize(("site", "skips_check"), [("localhost", True), ("shop.example", False)])
+@pytest.mark.parametrize(("site", "skips_check"), [("localhost", True), ("shop.example", False), ('"shop.example"', False)])
 def test_update_certificate_is_checked_except_on_localhost(update, site, skips_check):
     r = update(site=site)
     assert r.code == 0, r.output
-    assert f"https://{site}/healthz" in r.curl
+    # compose accepts a quoted value too, so the script has to
+    assert f"https://{site.strip('"')}/healthz" in r.curl
     assert ("-k" in r.curl.split()) is skips_check
