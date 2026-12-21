@@ -80,4 +80,4 @@ E3은 재고를 뺀 뒤 커밋하기 전에 죽인 경우만 본다. 커밋한 �
 
 ### Baldur에서 찾은 것
 
-- 1.18.0에서 `pip install "baldur[celery,redis]"`만 하면 Redis를 브로커로 쓰는 Celery 워커가 뜨지 않는다(`ModuleNotFoundError: No module named 'packaging'`, `kombu/transport/redis.py`). Baldur의 `celery` 추가 항목은 `celery`와 `redis`만 설치하고, kombu 5.7.0이 필요로 하는 `packaging`은 `celery[redis]`에 들어 있다. 재현: 빈 `python:3.12-slim`에 위 명령으로 설치하고(이때 celery 5.7.0) 브로커를 Redis로 준 앱의 워커를 켠다. 확인용 앱의 이미지에서는 `celery[redis]`를 함께 설치해 피했다.
+- 결함인지는 정하지 않았다. 빈 이미지에 `baldur[celery,fastapi,redis]==1.18.0`만 설치하고(이때 celery 5.7.0) Redis를 브로커로 준 워커를 켜면 `ModuleNotFoundError: No module named 'packaging'`(`kombu/transport/redis.py`)으로 죽는다. Baldur의 `celery` 추가 항목은 `celery`와 `redis`를 설치하고, `packaging`은 `celery[redis]`가 설치한다. Baldur의 Celery 안내(`docs/getting-started/celery.md`)는 이미 동작하는 Celery 앱이 있다고 전제하므로, `celery[redis]`를 설치해 둔 사용자는 겪지 않는다. Redis 브로커를 새로 쓰는 사람에게 `celery[redis]`가 필요하다는 말은 그 문서에 없다. `fastapi` 없이 `baldur[celery,redis]`만으로는 돌려 보지 않았다. 확인용 앱의 이미지에서는 `celery[redis]`를 함께 설치했다.
