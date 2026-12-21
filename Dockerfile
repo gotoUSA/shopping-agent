@@ -14,7 +14,8 @@ COPY app ./app
 COPY scripts ./scripts
 COPY probes/shop_duplicate_return.py ./probes/
 
-RUN useradd --system --uid 1000 agent && mkdir /data && chown agent /data
+# /app/logs: Baldur keeps its control state there, relative to the working directory.
+RUN useradd --system --uid 1000 agent && mkdir /data logs && chown agent /data logs
 USER agent
 ENV AGENT_DATA_DIR=/data
 
