@@ -1,0 +1,13 @@
+# Drills E5 and B3 only (crash.py): Redis on a disk of its own that can be cut off.
+# restart "no": Docker would bring Redis back before the disk is mounted again.
+services:
+  redis:
+    command: redis-server ${REDIS_ARGS:-}
+    restart: "no"
+    volumes: !override
+      - crash_redis:/data
+
+volumes:
+  crash_redis:
+    external: true
+    name: shopping-agent_crash_redis

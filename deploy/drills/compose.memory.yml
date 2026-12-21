@@ -1,0 +1,14 @@
+# Drill B5 only (agent_memory.py): an agent of its own, with a fresh data directory and a
+# fake Gemini on this PC. The server's agent is left alone.
+services:
+  agent_memory:
+    image: ${AGENT_IMAGE:-shopping-agent}:${AGENT_TAG:?}
+    restart: "no"
+    environment:
+      AGENT_SHOP_BASE_URL: http://shop:8000
+      GEMINI_API_KEY: fake
+      GOOGLE_GEMINI_BASE_URL: ${FAKE_GEMINI_URL:?}
+      BALDUR_REDIS_URL: redis://redis:6379/4
+    ports: ["127.0.0.1:8500:8100"]
+    volumes:
+      - /data

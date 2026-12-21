@@ -23,6 +23,7 @@ from contextlib import AsyncExitStack, asynccontextmanager
 from dataclasses import dataclass
 from typing import Annotated, Literal
 
+import baldur
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi.sse import EventSourceResponse
@@ -104,6 +105,10 @@ def create_app(
             saver = await stack.enter_async_context(
                 AsyncSqliteSaver.from_conn_string(str(settings.checkpoint_path))
             )
+            if llm is None:
+                # 002 D11: BALDUR_REDIS_URL alone moves only the breakers to Redis;
+                # the shared 429 wait stays in memory until init() has run.
+                baldur.init()
             model = llm or GeminiChat(settings)
             graph = build_graph(model, settings.max_model_calls_per_message).compile(
                 checkpointer=saver

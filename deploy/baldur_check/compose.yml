@@ -1,0 +1,41 @@
+# Added to the server's compose file only while a Baldur drill runs (002 D11):
+#
+#   docker compose -f deploy/compose.yml -f deploy/baldur_check/compose.yml up -d mock check check_worker
+#
+# Paths are relative to deploy/. The ports are for the drill scripts on the same
+# machine and are never opened to the outside.
+x-check: &check
+  image: baldur-check:1.18.0
+  build: ./baldur_check
+  restart: "no"
+
+x-check-env: &check-env
+  CHECK_VERSION: ${CHECK_VERSION:-v1}
+  EXTERNAL_URL: http://mock:8400
+  # The shop uses 0 and 1, the agent 2.
+  BALDUR_REDIS_URL: redis://redis:6379/3
+  CELERY_BROKER_URL: redis://redis:6379/3
+  # replay=True replays only refused calls and LLM outages by itself; a call that
+  # reached the dead API has to be named here.
+  BALDUR_REPLAY_AUTOMATION_SERVICE_FAILURE_TYPE_MAP: '{"external_api": ["MAX_RETRIES_CONNECTIONERROR"]}'
+
+services:
+  mock:
+    <<: *check
+    command: python mock_server.py
+    ports: ["127.0.0.1:8400:8400"]
+
+  check:
+    <<: *check
+    command: uvicorn app:app --host 0.0.0.0 --port 8300 --workers 2 --no-access-log
+    environment: *check-env
+    depends_on:
+      redis: {condition: service_healthy}
+    ports: ["127.0.0.1:8300:8300"]
+
+  check_worker:
+    <<: *check
+    command: celery -A app:celery worker -l info --concurrency=1 -Q celery,dlq_processing,maintenance,baldur.critical
+    environment: *check-env
+    depends_on:
+      redis: {condition: service_healthy}
