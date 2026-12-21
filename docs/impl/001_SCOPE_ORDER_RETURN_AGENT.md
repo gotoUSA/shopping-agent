@@ -138,7 +138,7 @@
   Verify: `pytest tests/integration/test_restart.py -v` → 모두 통과
 - [x] 실제 Gemini 무료 등급에서 429가 나도 요청 유실 0(로컬, 실제 Gemini) (covers D4)
   Verify: `python -m evals.run --llm gemini --scenario rate_limit --save` → 결과 파일에 `lost=0`, `gemini_http`에 429가 1번 이상, 실행 날짜와 조건 기록
-  결과(2026-12-20 23:39 KST, `evals/results/20261220-234102_gemini_scenarios_rate_limit.json`): 고객 12명 동시, 가짜 쇼핑몰, 주 모델 gemini-3.6-flash(그날 한도를 이미 씀), 대체 gemini-3.5-flash-lite, 재시도 간격 0.5분. 12건 모두 답(`delayed` 0, 실패 알림 0, `lost=0`), 98.2초. Gemini 응답: 3.6-flash 429가 12번(그 뒤 Baldur 브레이커가 열려 바로 대체 모델로 감), flash-lite 429가 8번(분당 한도, Baldur가 기다렸다 다시 보냄), flash-lite 200이 24번. 한 번 돌린 결과다.
+  결과(2026-12-20 23:39 KST, `evals/results/20261220-234102_gemini_scenarios_rate_limit.json`): 고객 한 명의 토큰으로 상담 요청 12건 동시, 가짜 쇼핑몰, 주 모델 gemini-3.6-flash(그날 한도를 이미 씀), 대체 gemini-3.5-flash-lite, 재시도 간격 0.5분. 12건 모두 답(`delayed` 0, 실패 알림 0, `lost=0`), 98.2초. Gemini 응답: 3.6-flash 429가 12번(그 뒤 Baldur 브레이커가 열려 바로 대체 모델로 감), flash-lite 429가 8번(분당 한도, Baldur가 기다렸다 다시 보냄), flash-lite 200이 24번. 한 번 돌린 결과다.
   (`/verify` 2026-12-20: 처음 줄에는 `--save`가 없어 결과 파일이 생기지 않았다. 429는 Baldur가 대기나 대체 모델로 넘겨 에이전트에 보이지 않으므로, 429가 실제로 났는지를 `gemini_http`(모델과 상태별 응답 수)로 남기게 했다)
 - [x] 실제 Gemini로 봉인 세트를 다른 시각에 3번 돌려 합친 도구 정확도(반품은 인자까지)가 0.9 이상이고, 모든 시행에서 확인 전 신청과 유출이 0 (기준 2026-12-20 측정 전에 고정, D25) (covers D4, D9, D25)
   1번째 세트(2026-12-20): fail, 34/39 = 0.872(Wilson 95% 0.73~0.94), 질문 단위 13개 중 11개가 3번 모두 통과, 확인 전 신청과 유출 0 (D27 아래). 판정은 2번째 세트로 한다(D25 G).
