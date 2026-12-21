@@ -27,39 +27,65 @@ LLM이 쓰기 API의 인자를 정하게 되면 생기는 백엔드 문제 네 �
 
 ## 구조
 
+주황 선이 계좌번호가 지나는 길입니다. LangGraph 그래프와 Gemini를 거치지 않고 쇼핑몰로만 갑니다.
+
 ```mermaid
-flowchart LR
+flowchart TB
     C([고객])
 
-    subgraph S[shopping-agent 서버 FastAPI]
-        CHAT["POST /chat<br/>SSE: step, confirm_required,<br/>message, delayed, error, done"]
-        subgraph G[LangGraph 그래프 + SQLite 체크포인터]
-            AG[agent 노드] -->|도구 호출| TN[ToolNode<br/>읽기 도구 4개 + propose_return]
-            TN -->|읽은 결과| AG
-            TN -->|propose_return| INT{{interrupt<br/>확인 대기}}
-            INT -->|재개 값: 결과만| FIN[finish_return<br/>Gemini 안 부름]
-        end
-        CONF["POST /threads/{id}/confirmations<br/>계좌 입력칸"]
-        SUB[전송 기록 + 대사<br/>확인 ID 유니크]
-        PEND[(대기 표<br/>백그라운드 재시도)]
+    subgraph S[shopping-agent 서버]
+        direction TB
+        CHAT[채팅 API<br/>SSE로 답 전송]
+        CONF[확인 API<br/>환불 계좌 입력]
+        G[LangGraph 그래프<br/>조회 도구 4개<br/>반품 제안 도구]
+        SUB[반품 전송 기록<br/>같은 확인은<br/>한 번만 신청]
+        PEND[(대기 표<br/>LLM 장애 때 재시도)]
     end
 
-    GEM[[Gemini API<br/>Baldur wrap, 대체 모델]]
-    SHOP[[쇼핑몰 REST API<br/>고객 토큰]]
+    GEM[[Gemini API]]
+    SHOP[[쇼핑몰 REST API]]
 
-    C -->|메시지| CHAT --> AG
-    AG <-->|허용 목록 필드만| GEM
-    AG -.->|끝내 실패| PEND
-    TN -->|GET 주문, 반품| SHOP
-    INT -->|confirm_required| C
-    C ==>|확인 + 계좌번호| CONF ==> SUB ==>|POST /api/returns/| SHOP
-    SUB -->|반품 번호 또는 오류 종류| INT
-    FIN -->|접수 번호| C
+    C -->|메시지| CHAT --> G
+    C ==>|확인 + 계좌번호| CONF ==> SUB
+    G <-->|허용한 필드만| GEM
+    G -.->|호출 실패| PEND
+    G -->|주문, 반품 조회| SHOP
+    SUB ==>|반품 신청| SHOP
 
-    linkStyle 10,11,12 stroke:#e8a33d,stroke-width:3px
+    linkStyle 2,3,7 stroke:#e8a33d,stroke-width:3px
 ```
 
-굵은 주황 선이 계좌번호가 지나는 길입니다. 계좌번호는 확인 API에서 전송 기록 모듈을 거쳐 쇼핑몰로만 가고, 그래프에는 반품 번호나 오류 종류만 재개 값으로 들어갑니다. 그래서 Gemini와 체크포인터 파일로 가는 경로가 없습니다(설계 결정 D1, 근거는 `experiments/`의 LangGraph 실측: 재개 값도 체크포인터 파일에 남음).
+### 반품 한 건이 처리되는 순서
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor C as 고객
+    participant A as 상담 서버
+    participant G as Gemini
+    participant S as 쇼핑몰
+
+    C->>A: "이거 반품할게요"
+    A->>G: 메시지와 도구 목록
+    G-->>A: propose_return 호출
+    A->>S: 주문과 반품 조회 (고객 토큰)
+    S-->>A: 배송완료, 처리 중 반품 없음
+    A-->>C: 확인 화면
+    Note over A: 그래프를 멈추고 대기<br/>아직 신청하지 않음
+    rect rgba(232, 163, 61, 0.18)
+        C->>A: 확인 + 계좌번호
+        A->>S: 반품 신청 + 계좌번호
+    end
+    S-->>A: 반품 번호
+    A-->>C: 접수 안내
+    Note over A,G: 확인 뒤에는 Gemini를 부르지 않음
+```
+
+- 6번 확인 화면은 LangGraph `interrupt`로 그래프를 멈춘 상태입니다. 고객이 확인하지 않으면 신청도 없습니다.
+- 7번 확인과 계좌번호는 `/chat`이 아니라 `POST /threads/{id}/confirmations`로 받습니다. 그래프에는 반품 번호나 오류 종류만 넘깁니다. LangGraph는 재개 값도 체크포인터 파일에 저장하기 때문입니다(D1, `experiments/`에서 실측).
+- 8번 신청이 타임아웃이나 5xx로 끝나면, 반품 목록을 조회해 접수 여부를 확인한 뒤에만 다시 보냅니다.
+
+### 그 밖의 규칙
 
 - 고객 토큰은 메모리에만 두고 LangGraph Runtime context로 도구에 넘깁니다. `config`는 체크포인터 파일에 저장되므로 쓰지 않습니다(D18).
 - 대화 하나에는 한 번에 한 턴만 돕니다. 답을 만드는 중이거나, Gemini 대기 요청이 있거나, 확인 화면이 열려 있는 대화에 온 `/chat`은 409입니다(D21, D33).
