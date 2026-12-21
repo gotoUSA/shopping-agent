@@ -27,6 +27,7 @@ def test_every_agent_env_var_is_read(monkeypatch):
         "AGENT_DATA_DIR": "elsewhere",
         "AGENT_RETRY_SCHEDULE_MINUTES": "0.5,1",
         "AGENT_MAX_MODEL_CALLS_PER_MESSAGE": "3",
+        "AGENT_VERSION": "abc123",
     }
     for key, value in env.items():
         monkeypatch.setenv(key, value)
@@ -38,3 +39,4 @@ def test_every_agent_env_var_is_read(monkeypatch):
     assert s.data_dir == Path("elsewhere")
     assert s.retry_schedule_seconds == (30.0, 60.0)
     assert s.max_model_calls_per_message == 3
+    assert s.version == "abc123"

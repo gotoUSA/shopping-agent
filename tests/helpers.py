@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import importlib.util
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -18,7 +19,43 @@ from app.shop_client import ShopClient
 from evals.fake_shop import FakeShop
 from evals.run import parse_sse
 
-__all__ = ["running_app", "parse_sse", "chat", "wait_until_answered", "auth"]
+__all__ = [
+    "running_app", "parse_sse", "chat", "wait_until_answered", "auth", "demo_web", "demo_web_health",
+]  # fmt: skip
+
+_spec = importlib.util.spec_from_file_location(
+    "demo_web_script", Path(__file__).resolve().parents[1] / "scripts" / "demo_web.py"
+)
+demo_web = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(demo_web)
+
+
+async def demo_web_health(
+    monkeypatch, version: str, agent_answer: httpx.Response | Exception
+) -> tuple[httpx.Response, list[httpx.Request]]:
+    """The demo page's own GET /healthz over a scripted agent, and what it sent there."""
+    sent: list[httpx.Request] = []
+
+    def agent(request: httpx.Request) -> httpx.Response:
+        sent.append(request)
+        if isinstance(agent_answer, Exception):
+            raise agent_answer
+        return agent_answer
+
+    def no_login() -> str:
+        raise AssertionError("/healthz logged in to the shop")
+
+    monkeypatch.setattr(demo_web, "VERSION", version)
+    monkeypatch.setattr(demo_web.demo, "shop_login", no_login)
+    monkeypatch.setattr(demo_web, "_token", None)
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(agent), base_url="http://agent.test"
+    ) as agent_client:
+        monkeypatch.setattr(demo_web.app.state, "agent", agent_client, raising=False)
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=demo_web.app), base_url="http://web.test"
+        ) as client:
+            return await client.get("/healthz"), sent
 
 
 def auth(token: str) -> dict[str, str]:

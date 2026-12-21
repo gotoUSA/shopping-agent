@@ -187,26 +187,33 @@ AWS(이때부터 요금)
 
 ## 테스트 평가
 
-1단계 코드만 다룬다.
+1단계 코드만 다룬다. 2026-12-21에 테스트를 썼다.
 
 ### 단위
-| 대상 | 기법 | 종류 |
-|---|---|---|
-| `ShopClient.is_up`: 200, 503, 연결 실패, 시간 초과 | 동등 분할 | 동작 확인 |
-| 에이전트 `GET /healthz`: 쇼핑몰이 답할 때 200, 아닐 때 503. 토큰 없이 되고, 모델을 한 번도 부르지 않음 | 결정표 | 동작 확인 |
-| 화면 `GET /healthz`: 에이전트 정상, 503, 연결 실패, JSON이 아닌 500. 로그인하지 않음 | 동등 분할 | 동작 확인 |
-| `Settings.version`과 `AGENT_VERSION`(기존 `test_every_agent_env_var_is_read`에 더함) | 사양 값 | 사양 값 확인 |
-| 기다리는 시간의 순서: 쇼핑몰 3초 < 화면 5초 < `update.sh` 8초 | 사양 값 | 사양 값 확인 |
+| 대상 | 기법 | 종류 | 테스트 |
+|---|---|---|---|
+| `ShopClient.is_up`: 200, 503, 301, 연결 실패, 시간 초과. 토큰을 보내지 않고 짧은 시간만 기다림 | 동등 분할, 의존 호출 | 동작 확인 | `tests/unit/test_healthz.py` |
+| 에이전트 `GET /healthz`: 쇼핑몰이 답할 때 200, 아닐 때 503. 토큰 없이 되고, 모델을 한 번도 부르지 않음 | 동등 분할, 부작용 | 동작 확인 | 같음 |
+| 화면 `GET /healthz`: 에이전트 정상, 503, 연결 실패, JSON이 아닌 500. 쇼핑몰에 로그인하지 않음 | 동등 분할, 부작용 | 동작 확인 | 같음 |
+| 기다리는 시간의 순서: 쇼핑몰 3초 < 화면 5초 < `update.sh` 8초 | 경계 | 사양 값 확인 | 같음 |
+| `Settings.version`과 `AGENT_VERSION` | 사양 값 | 사양 값 확인 | `tests/unit/test_settings.py`의 기존 테스트에 더함 |
 
 ### 통합
 - 필요: 예
-- 이유: `update.sh`가 Docker, `.env`, `/healthz`를 함께 바꾸고 읽으며 교체 → 정상 또는 되돌리기로 상태가 바뀐다. 실제 컨테이너로는 E1, E2에서 돌렸다. CI에서는 `docker`와 `curl`을 가짜로 바꿔 종료 코드 0, 1, 2와 `.env`가 언제 바뀌는지만 본다.
-- 인프라: 없음(가짜 `docker`, `curl`)
+- 이유: `update.sh`가 Docker, `.env`, `/healthz`를 함께 바꾸고 읽으며 교체 → 정상 또는 되돌리기로 상태가 바뀐다.
+- 인프라: 없음. `tests/integration/test_update_script.py`가 스크립트를 그대로 실행하고 `docker`, `curl`, `sleep`만 가짜 셸 함수로 바꾼다. 60초도 가짜 시간으로 흘린다. 가짜 `curl`의 답은 화면 코드의 `/healthz`가 실제로 만든 응답이다. 실제 컨테이너로는 E1, E2에서 돌렸다.
+- 확인하는 것: 종료 코드 0, 1, 2와 그때 실행 중인 버전, `.env`에서 바뀌는 것이 이름표뿐인지, 시간 제한, 두 컨테이너 중 하나만 옛 버전인 경우, 이미지를 못 받거나 컨테이너가 못 뜨는 경우, 인증서 확인을 `localhost`에서만 건너뛰는지.
 
-### 일부러 깨뜨려 볼 곳
-| 약속 | 깨뜨릴 코드 | 실패해야 할 테스트 |
-|---|---|---|
-| 자동: 60초 안에 정상이 아니면 되돌린다 | `update.sh`의 `run_version "$previous"` 삭제 | 비정상 버전 → 종료 코드 1, 이전 버전이 실행됨 |
-| 지킴: 정상이 확인된 버전만 `.env`에 남는다 | `.env` 쓰기를 `wait_healthy` 앞으로 옮김 | 비정상 버전 뒤 `.env`가 이전 버전 |
-| 절대: `/healthz`는 Gemini를 부르지 않는다 | `healthz`에 모델 호출 추가 | 가짜 모델의 호출 수 0 |
-| 자동: 이전 버전이 아직 답하고 있으면 정상으로 보지 않는다 | `wait_healthy`의 `version` 비교 삭제 | 200이지만 옛 버전인 답 → 정상 아님 |
+### 일부러 깨뜨려 본 결과
+| 약속 | 깨뜨린 코드 | 실패한 테스트 | 처음부터 잡음 |
+|---|---|---|---|
+| 자동: 60초 안에 정상이 아니면 되돌린다 | `update.sh`의 `run_version "$previous"` 삭제 | `..._goes_back_after_60_seconds` 등 6개 | 예 |
+| 자동: 같은 약속의 시간 | 60초를 90초로 | `..._goes_back_after_60_seconds`, `..._slow_start_counts_only_within_the_limit` | 예 |
+| 지킴: 정상이 확인된 버전만 `.env`에 남는다 | `.env` 쓰기를 `wait_healthy` 앞으로 옮김 | `..._goes_back_after_60_seconds`, `..._exits_2_and_keeps_the_old_tag` | 예 |
+| 자동: 이전 버전이 아직 답하고 있으면 정상으로 보지 않는다 | `version`, `agent_version` 비교를 하나씩 삭제 | `..._one_container_still_answering_with_the_old_version_is_not_healthy`의 해당 경우 | 예 |
+| 절대: `/healthz`는 Gemini를 부르지 않는다 | 에이전트 `healthz`에 모델 호출 추가 | `test_agent_healthz_follows_the_shop_without_a_token_or_a_model_call` | 예 |
+| 보안: 실제 주소의 인증서는 항상 확인한다 | 항상 `-k` | `test_update_certificate_is_checked_except_on_localhost` | 예 |
+| 쇼핑몰이 200이 아니면 정상이 아니다 | `is_up`이 500 미만을 모두 인정 | `test_is_up_only_a_200_from_the_shops_health_path_counts` | 예 |
+| 에이전트가 비정상이면 화면도 비정상 | 화면 `healthz`가 에이전트의 상태 코드를 무시 | `test_page_healthz_reports_both_versions_and_who_is_down` | 예 |
+
+테스트하지 않은 것: `compose.yml`, `Caddyfile`, 두 Dockerfile과 `build.sh`는 실제로 띄워 확인했고 자동 테스트는 없다. `deploy/drills/`는 실험 도구라 테스트를 쓰지 않았다.
