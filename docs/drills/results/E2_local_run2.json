@@ -1,0 +1,194 @@
+{
+ "started": "2026-12-21T22:07:53+09:00",
+ "command": "bash deploy/update.sh 925fd00cbb2f-e2b",
+ "exit_code": 0,
+ "command_seconds": 5.4,
+ "health": {
+  "sent": 61,
+  "failed": 18,
+  "failed_by": {
+   "502": 18
+  },
+  "first_failure_at": 0.61,
+  "last_failure_at": 4.0,
+  "slowest_ok_seconds": 0.281
+ },
+ "customer": {
+  "sent": 13,
+  "failed": 4,
+  "failed_by": {
+   "502": 4
+  },
+  "first_failure_at": 1.0,
+  "last_failure_at": 4.0,
+  "slowest_ok_seconds": 0.281
+ },
+ "output": [
+  "22:07:57 replacing 925fd00cbb2f-e2a with 925fd00cbb2f-e2b",
+  " Container shopping-agent-web-1 Recreate ",
+  " Container shopping-agent-agent-1 Recreate ",
+  " Container shopping-agent-web-1 Recreated ",
+  " Container shopping-agent-agent-1 Recreated ",
+  " Container shopping-agent-web-1 Starting ",
+  " Container shopping-agent-agent-1 Starting ",
+  " Container shopping-agent-agent-1 Started ",
+  " Container shopping-agent-web-1 Started ",
+  "22:08:02 healthy: 925fd00cbb2f-e2b"
+ ],
+ "failures": [
+  {
+   "series": "health",
+   "at": 0.61,
+   "seconds": 0.0,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 0.81,
+   "seconds": 0.0,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 1.0,
+   "seconds": 3.0,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 1.0,
+   "seconds": 3.016,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 1.2,
+   "seconds": 3.141,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 1.41,
+   "seconds": 2.938,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 1.61,
+   "seconds": 2.735,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 1.8,
+   "seconds": 2.547,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 2.02,
+   "seconds": 2.328,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 2.02,
+   "seconds": 2.328,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 2.2,
+   "seconds": 2.141,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 2.39,
+   "seconds": 1.953,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 2.61,
+   "seconds": 1.735,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 2.8,
+   "seconds": 1.547,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 3.0,
+   "seconds": 1.344,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 3.0,
+   "seconds": 1.344,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 3.22,
+   "seconds": 1.125,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 3.41,
+   "seconds": 0.938,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 3.61,
+   "seconds": 0.735,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 3.81,
+   "seconds": 0.531,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 4.0,
+   "seconds": 0.344,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 4.0,
+   "seconds": 0.344,
+   "outcome": "502",
+   "ok": false
+  }
+ ]
+}

@@ -132,8 +132,9 @@ export GEMINI_API_KEY=...            # google-genai가 직접 읽음
 | `AGENT_DATA_DIR` | `data` (대화 체크포인터와 전송 기록 SQLite, git에서 제외) |
 | `AGENT_RETRY_SCHEDULE_MINUTES` | `1,2,4,8,15` |
 | `AGENT_MAX_MODEL_CALLS_PER_MESSAGE` | `8` |
+| `AGENT_VERSION` | `dev` (이미지를 만들 때 커밋 SHA가 들어감, `/healthz`에 보임) |
 
-API: `POST /chat`(SSE), `GET /threads/{id}/messages`, `POST /threads/{id}/confirmations`. 모든 요청에 쇼핑몰 access token을 `Authorization: Bearer`로 보냅니다.
+API: `POST /chat`(SSE), `GET /threads/{id}/messages`, `POST /threads/{id}/confirmations`. 모든 요청에 쇼핑몰 access token을 `Authorization: Bearer`로 보냅니다. 토큰 없이 부르는 것은 `GET /healthz`(버전과 쇼핑몰 응답 여부, Gemini는 부르지 않음) 하나입니다.
 
 데모 클라이언트(서버를 띄운 뒤):
 

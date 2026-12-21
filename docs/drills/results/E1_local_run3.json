@@ -1,0 +1,2389 @@
+{
+ "started": "2026-12-21T22:11:13+09:00",
+ "command": "bash deploy/update.sh 925fd00cbb2f-bad",
+ "exit_code": 1,
+ "command_seconds": 67.2,
+ "health": {
+  "sent": 370,
+  "failed": 326,
+  "failed_by": {
+   "502": 38,
+   "503": 288
+  },
+  "first_failure_at": 0.81,
+  "last_failure_at": 65.8,
+  "slowest_ok_seconds": 0.265
+ },
+ "customer": {
+  "sent": 74,
+  "failed": 8,
+  "failed_by": {
+   "502": 8
+  },
+  "first_failure_at": 1.0,
+  "last_failure_at": 66.0,
+  "slowest_ok_seconds": 0.266
+ },
+ "output": [
+  "22:11:16 replacing 925fd00cbb2f-e2b with 925fd00cbb2f-bad",
+  " Container shopping-agent-agent-1 Recreate ",
+  " Container shopping-agent-web-1 Recreate ",
+  " Container shopping-agent-web-1 Recreated ",
+  " Container shopping-agent-agent-1 Recreated ",
+  " Container shopping-agent-agent-1 Starting ",
+  " Container shopping-agent-web-1 Starting ",
+  " Container shopping-agent-web-1 Started ",
+  " Container shopping-agent-agent-1 Started ",
+  "22:12:18 last answer: {\"status\":\"unavailable\",\"version\":\"925fd00cbb2f-bad\",\"agent\":\"unavailable\",\"agent_version\":null,\"shop\":\"unknown\"} 503",
+  "22:12:18 925fd00cbb2f-bad is not healthy after 60s, going back to 925fd00cbb2f-e2b",
+  " Container shopping-agent-web-1 Recreate ",
+  " Container shopping-agent-agent-1 Recreate ",
+  " Container shopping-agent-web-1 Recreated ",
+  " Container shopping-agent-agent-1 Recreated ",
+  " Container shopping-agent-agent-1 Starting ",
+  " Container shopping-agent-web-1 Starting ",
+  " Container shopping-agent-web-1 Started ",
+  " Container shopping-agent-agent-1 Started ",
+  "22:12:23 rolled back: 925fd00cbb2f-e2b"
+ ],
+ "failures": [
+  {
+   "series": "health",
+   "at": 0.81,
+   "seconds": 0.0,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 1.0,
+   "seconds": 1.047,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 1.01,
+   "seconds": 1.032,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 1.2,
+   "seconds": 3.281,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 1.39,
+   "seconds": 3.266,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 1.62,
+   "seconds": 3.187,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 1.81,
+   "seconds": 3.0,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 2.0,
+   "seconds": 2.812,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 2.0,
+   "seconds": 2.812,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 2.2,
+   "seconds": 2.609,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 2.41,
+   "seconds": 2.406,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 2.59,
+   "seconds": 2.218,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 2.8,
+   "seconds": 2.015,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 3.01,
+   "seconds": 1.797,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 3.01,
+   "seconds": 1.797,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 3.2,
+   "seconds": 1.609,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 3.41,
+   "seconds": 1.406,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 3.61,
+   "seconds": 1.203,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 3.81,
+   "seconds": 1.0,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 4.01,
+   "seconds": 0.797,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 4.01,
+   "seconds": 0.797,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 4.2,
+   "seconds": 0.609,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 4.41,
+   "seconds": 0.406,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 4.61,
+   "seconds": 0.203,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 4.81,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 5.01,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 5.22,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 5.42,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 5.61,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 5.8,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 6.01,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 6.22,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 6.42,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 6.61,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 6.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 7.01,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 7.22,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 7.42,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 7.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 7.81,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 8.01,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 8.2,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 8.39,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 8.61,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 8.8,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 9.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 9.2,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 9.39,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 9.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 9.81,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 10.0,
+   "seconds": 0.031,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 10.2,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 10.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 10.61,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 10.8,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 11.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 11.2,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 11.39,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 11.59,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 11.8,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 12.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 12.2,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 12.39,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 12.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 12.81,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 13.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 13.2,
+   "seconds": 0.031,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 13.42,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 13.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 13.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 14.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 14.2,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 14.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 14.61,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 14.8,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 15.01,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 15.2,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 15.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 15.62,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 15.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 16.01,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 16.2,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 16.41,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 16.59,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 16.8,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 17.01,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 17.2,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 17.42,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 17.59,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 17.8,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 18.0,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 18.22,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 18.41,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 18.61,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 18.8,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 19.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 19.2,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 19.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 19.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 19.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 20.01,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 20.2,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 20.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 20.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 20.81,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 21.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 21.2,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 21.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 21.61,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 21.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 22.01,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 22.2,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 22.42,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 22.59,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 22.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 23.01,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 23.2,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 23.39,
+   "seconds": 0.032,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 23.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 23.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 24.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 24.2,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 24.41,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 24.59,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 24.8,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 25.01,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 25.22,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 25.41,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 25.59,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 25.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 26.03,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 26.2,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 26.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 26.61,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 26.8,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 27.0,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 27.2,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 27.41,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 27.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 27.83,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 28.01,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 28.22,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 28.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 28.62,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 28.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 29.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 29.2,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 29.39,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 29.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 29.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 30.01,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 30.22,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 30.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 30.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 30.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 31.01,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 31.2,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 31.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 31.61,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 31.8,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 32.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 32.2,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 32.42,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 32.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 32.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 33.01,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 33.19,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 33.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 33.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 33.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 34.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 34.22,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 34.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 34.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 34.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 35.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 35.22,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 35.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 35.62,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 35.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 36.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 36.2,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 36.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 36.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 36.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 37.01,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 37.2,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 37.41,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 37.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 37.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 38.01,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 38.2,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 38.42,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 38.61,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 38.8,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 39.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 39.22,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 39.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 39.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 39.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 40.01,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 40.2,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 40.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 40.61,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 40.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 41.01,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 41.2,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 41.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 41.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 41.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 42.01,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 42.2,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 42.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 42.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 42.81,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 43.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 43.2,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 43.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 43.61,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 43.81,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 44.01,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 44.2,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 44.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 44.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 44.81,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 45.01,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 45.2,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 45.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 45.61,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 45.8,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 46.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 46.2,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 46.41,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 46.59,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 46.8,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 47.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 47.2,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 47.39,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 47.59,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 47.8,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 48.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 48.22,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 48.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 48.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 48.81,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 49.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 49.22,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 49.41,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 49.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 49.83,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 50.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 50.2,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 50.41,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 50.59,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 50.8,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 51.0,
+   "seconds": 0.031,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 51.23,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 51.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 51.62,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 51.81,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 52.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 52.22,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 52.41,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 52.59,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 52.8,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 53.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 53.22,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 53.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 53.62,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 53.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 54.01,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 54.22,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 54.42,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 54.61,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 54.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 55.01,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 55.22,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 55.41,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 55.59,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 55.81,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 56.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 56.22,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 56.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 56.61,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 56.81,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 57.01,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 57.22,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 57.41,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 57.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 57.81,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 58.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 58.2,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 58.41,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 58.59,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 58.8,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 59.01,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 59.2,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 59.41,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 59.61,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 59.81,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 60.01,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 60.2,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 60.41,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 60.61,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 60.83,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 61.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 61.22,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 61.42,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 61.62,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 61.81,
+   "seconds": 0.016,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 62.0,
+   "seconds": 0.015,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 62.2,
+   "seconds": 0.0,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 62.42,
+   "seconds": 0.031,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 62.61,
+   "seconds": 0.031,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 62.8,
+   "seconds": 3.0,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 63.01,
+   "seconds": 3.0,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 63.01,
+   "seconds": 3.141,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 63.22,
+   "seconds": 2.937,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 63.41,
+   "seconds": 2.75,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 63.61,
+   "seconds": 2.547,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 63.81,
+   "seconds": 2.344,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 64.01,
+   "seconds": 2.141,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 64.01,
+   "seconds": 2.141,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 64.2,
+   "seconds": 1.953,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 64.42,
+   "seconds": 1.734,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 64.61,
+   "seconds": 1.547,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 64.83,
+   "seconds": 1.328,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 65.01,
+   "seconds": 1.141,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 65.01,
+   "seconds": 1.141,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 65.2,
+   "seconds": 0.953,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 65.41,
+   "seconds": 0.75,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 65.61,
+   "seconds": 0.547,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 65.8,
+   "seconds": 0.359,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 66.0,
+   "seconds": 0.156,
+   "outcome": "502",
+   "ok": false
+  }
+ ]
+}

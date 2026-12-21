@@ -20,6 +20,7 @@ import argparse
 import asyncio
 import json
 import subprocess
+import sys
 import time
 from collections import Counter
 from datetime import datetime
@@ -93,6 +94,7 @@ def summary(rows: list[dict], series: str) -> dict:
 
 
 async def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # the command may print characters a Windows console lacks
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--url", default="https://localhost")
     parser.add_argument("--out", type=Path, required=True)
@@ -118,6 +120,7 @@ async def main() -> None:
         done = await asyncio.to_thread(
             subprocess.run,
             args.command,
+            stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             encoding="utf-8",
