@@ -37,9 +37,9 @@ flowchart TB
         direction TB
         CHAT[채팅 API<br/>SSE로 답 전송]
         CONF[확인 API<br/>환불 계좌 입력]
-        G[LangGraph 그래프<br/>조회 도구 4개<br/>반품 제안 도구]
+        G[LangGraph<br/>조회 도구 4개<br/>반품 제안 도구]
         SUB[반품 전송 기록<br/>같은 확인은<br/>한 번만 신청]
-        PEND[(대기 표<br/>LLM 장애 때 재시도)]
+        PEND[(대기 표<br/>LLM 장애 때<br/>재시도)]
     end
 
     GEM[[Gemini API]]
