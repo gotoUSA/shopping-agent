@@ -191,6 +191,7 @@ def main() -> None:
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--fake-window", type=float, default=10, help="the fake's minute, in seconds")
     parser.add_argument("--fake-down", type=float, default=0, help="seconds with no model at all")
+    parser.add_argument("--customers", type=int, default=CUSTOMERS)
     parser.add_argument("--retry-minutes", help="fake only; the server's are 1,2,4,8,15")
     args = parser.parse_args()
     real = args.gemini == "real"
@@ -210,7 +211,7 @@ def main() -> None:
 
     services = ["gemini_proxy", "agent_chats"] + ([] if real else ["fake_gemini_limits"])
     try:
-        people = customers(CUSTOMERS)
+        people = customers(args.customers)
         redis_cli("FLUSHDB", db=AGENT_REDIS_DB)  # waits and breakers of an earlier run
         compose("up", "-d", "--no-deps", "--force-recreate", *services, files=FILES)
         wait_for("the agent", lambda: httpx_ok("/healthz"), 60)
