@@ -1,0 +1,9 @@
+[Unit]
+Description=pg_dump of the shop's database to S3 (002 D10)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/shopping-agent/deploy/server/backup.sh

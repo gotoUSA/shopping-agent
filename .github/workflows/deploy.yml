@@ -1,0 +1,82 @@
+# 002 D8: tests, image, server. The image goes to GHCR on every push to master.
+# The server is touched only when the repository variable DEPLOY_ENABLED is "true";
+# without it that job is skipped and the run still ends green.
+#
+# After terraform apply (in infra/, logged in with gh):
+#   terraform output -raw deploy_role_arn | gh secret set AWS_DEPLOY_ROLE_ARN
+#   gh variable set DEPLOY_HOST --body "$(terraform output -raw site_address)"
+#   gh variable set DEPLOY_ENABLED --body true
+# Before terraform destroy:
+#   gh variable set DEPLOY_ENABLED --body false
+#
+# The secret is a role's name, not a key: only this repository's master can use it.
+name: deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+# One at a time, in order; a run that has started is never cut off. Of those
+# waiting, GitHub keeps only the newest.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/gotousa/shopping-agent
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  image:
+    needs: test
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.build.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: build
+        run: echo "tag=$(AGENT_IMAGE="$IMAGE" deploy/build.sh agent)" >>"$GITHUB_OUTPUT"
+      - run: docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<<"$TOKEN"
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: docker push -q "$IMAGE:$TAG"
+        env:
+          TAG: ${{ steps.build.outputs.tag }}
+
+  deploy:
+    needs: image
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # for the short-lived AWS credentials, instead of a stored key
+    env:
+      TAG: ${{ needs.image.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ap-northeast-2
+          mask-aws-account-id: true
+      # Replaces, checks /healthz, goes back if it has to (deploy/update.sh).
+      - run: deploy/remote_update.sh "$TAG"
+      # And once from outside the server.
+      - run: |
+          body="$(curl -fsS --retry 5 --retry-all-errors --max-time 10 "https://$HOST/healthz")"
+          echo "$body"
+          jq -e --arg tag "$TAG" '.version == $tag and .agent_version == $tag' <<<"$body"
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}

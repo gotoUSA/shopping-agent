@@ -97,6 +97,7 @@ async def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # the command may print characters a Windows console lacks
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--url", default="https://localhost")
+    parser.add_argument("--password-file", type=Path, default=PASSWORD_FILE)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("command", nargs="+")
     args = parser.parse_args()
@@ -105,7 +106,7 @@ async def main() -> None:
     stop = asyncio.Event()
     async with httpx.AsyncClient(
         base_url=args.url,
-        auth=("demo", PASSWORD_FILE.read_text().strip()),
+        auth=("demo", args.password_file.read_text().strip()),
         timeout=REQUEST_TIMEOUT_SECONDS,
         verify=not args.url.startswith("https://localhost"),
     ) as client:

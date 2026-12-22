@@ -54,6 +54,8 @@ services:
       DEMO_HOST: 0.0.0.0
       DEMO_AGENT_URL: http://agent:8100
       AGENT_SHOP_BASE_URL: http://shop:8000
+      # Not the one in this public repository: deploy/server/set_demo_password.sh (002 D7).
+      DEMO_SHOP_PASSWORD: ${DEMO_SHOP_PASSWORD:?}
 
   agent:
     <<: *agent

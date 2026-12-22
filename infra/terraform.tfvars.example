@@ -1,0 +1,5 @@
+# Copy to terraform.tfvars (ignored by git) and fill in. No secrets here (002 D7).
+budget_email          = ""
+github_subject_prefix = "" # gh api repos/OWNER/NAME/actions/oidc/customization/sub -q .sub_claim_prefix
+commit                = "" # git rev-parse origin/master
+shop_tag              = "" # printed by deploy/server/prepare_seed.sh

@@ -27,7 +27,8 @@ import httpx
 BASE = os.environ.get("SHOP_BASE_URL", "http://127.0.0.1:8000")
 SHOP_DIR = os.environ.get("SHOP_DIR", "C:/Users/admin/Desktop/python/CRUD/myproject")
 USERNAME = "probe_buyer"
-PASSWORD = "ProbePass!2026"  # 로컬 시험 계정 (12-19 api-probe/probe_setup.py)
+# 기본값은 로컬 시험 계정(12-19 api-probe/probe_setup.py). 서버에서는 새 비밀번호를 환경변수로 준다(002 D7)
+PASSWORD = os.environ.get("DEMO_SHOP_PASSWORD", "ProbePass!2026")
 PRODUCT_ID = 140
 SHIP = {
     "shipping_name": "프로브",

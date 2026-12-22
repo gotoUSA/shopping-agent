@@ -1,0 +1,8 @@
+[Timer]
+# 04:00 and 16:00 in Korea
+OnCalendar=*-*-* 07,19:00:00 UTC
+# after a start, catch up on one missed while the server was off
+Persistent=true
+
+[Install]
+WantedBy=timers.target

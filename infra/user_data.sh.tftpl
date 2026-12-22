@@ -1,0 +1,61 @@
+#!/bin/bash
+# Runs once, as root, when the server first starts (log: /var/log/cloud-init-output.log).
+# Terraform fills in the names. No secrets: this text is in the state file (002 D7).
+set -euo pipefail
+
+# First of all, so that a failure below cannot leave a server that never goes away
+# (002 D3). A fixed time, not an uptime: reboots do not push it back.
+cat >/etc/systemd/system/delete-server.service <<'EOF'
+[Unit]
+Description=Power off for good: the instance is set to terminate on shutdown
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl --no-block poweroff
+EOF
+cat >/etc/systemd/system/delete-server.timer <<EOF
+[Timer]
+OnCalendar=$(date -u -d '+${lifetime_days} days' '+%Y-%m-%d %H:%M:%S') UTC
+Persistent=true
+[Install]
+WantedBy=timers.target
+EOF
+systemctl daemon-reload
+systemctl enable --now delete-server.timer
+
+# The fixed address is attached after the start and cuts every open connection, so
+# nothing is downloaded before that.
+own_address() {
+  local token
+  token="$(curl -fsS -m 2 -X PUT -H 'X-aws-ec2-metadata-token-ttl-seconds: 60' http://169.254.169.254/latest/api/token)" &&
+    curl -fsS -m 2 -H "X-aws-ec2-metadata-token: $token" http://169.254.169.254/latest/meta-data/public-ipv4
+}
+for _ in $(seq 150); do
+  [ "$(own_address || true)" != "${server_ip}" ] || break
+  sleep 2
+done
+
+dnf install -y -q docker git
+# Amazon Linux has no package for the compose plugin.
+compose_version=v5.8.1
+compose_sha256=cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359
+plugins=/usr/local/lib/docker/cli-plugins
+mkdir -p "$plugins"
+curl -fsSL --retry 5 -o "$plugins/docker-compose" \
+  "https://github.com/docker/compose/releases/download/$compose_version/docker-compose-linux-x86_64"
+echo "$compose_sha256  $plugins/docker-compose" | sha256sum -c -
+chmod +x "$plugins/docker-compose"
+systemctl enable --now docker
+
+cat >/etc/shopping-agent.conf <<'EOF'
+export AWS_DEFAULT_REGION=${region}
+BUCKET=${bucket}
+PARAMETER_PATH=${parameter_path}
+SITE_ADDRESS=${site_address}
+AGENT_IMAGE=${agent_image}
+FIRST_AGENT_TAG=${agent_tag}
+SHOP_TAG=${shop_tag}
+EOF
+
+git clone -q https://github.com/${repository}.git /opt/shopping-agent
+git -C /opt/shopping-agent checkout -q --detach ${commit}
+exec /opt/shopping-agent/deploy/server/bootstrap.sh

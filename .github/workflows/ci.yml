@@ -1,9 +1,12 @@
 name: ci
 
+# A push to master runs this as the first job of deploy.yml.
 on:
-  push:
-    branches: [master]
+  workflow_call:
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   test:

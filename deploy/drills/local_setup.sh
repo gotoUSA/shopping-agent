@@ -20,7 +20,7 @@ if [ -n "$(docker ps -q --filter "volume=$source_volume")" ]; then
   exit 2
 fi
 
-secret() { openssl rand -base64 32 | tr '+/' '-_'; }
+secret() { openssl rand -base64 32 | tr '+/' '-_' | tr -d '\r'; } # openssl on Windows ends lines with CR
 password="$(secret)"
 demo_password="$(secret)"
 hash="$(docker run --rm caddy:2-alpine caddy hash-password --plaintext "$demo_password")"
@@ -35,6 +35,7 @@ SITE_ADDRESS=localhost
 BIND_ADDRESS=127.0.0.1
 DEMO_USER=demo
 DEMO_PASSWORD_HASH='$hash'
+DEMO_SHOP_PASSWORD=$(secret)
 GEMINI_API_KEY=${GEMINI_API_KEY:?}
 AGENT_MODEL=gemini-3.5-flash-lite
 AGENT_FALLBACK_MODEL=gemini-3.6-flash
@@ -54,4 +55,5 @@ docker compose up -d --wait db
 # The copy still has the original's password inside.
 docker compose exec -T db psql -q -U shopping_user -d shopping_db \
   -c "ALTER ROLE shopping_user PASSWORD '$password'"
+server/set_demo_password.sh
 echo "ready: docker compose -f deploy/compose.yml up -d"

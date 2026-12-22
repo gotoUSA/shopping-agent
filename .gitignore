@@ -16,3 +16,9 @@ logs/
 *.sqlite
 .env.*
 CLAUDE.local.md
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+deploy/seed/
