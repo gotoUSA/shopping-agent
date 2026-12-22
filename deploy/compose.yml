@@ -46,6 +46,8 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data  # certificates
+      # The folder, not the file: check.sh puts a new file there every minute.
+      - ${STATUS_DIR:?set STATUS_DIR in .env}:/srv/status:ro
 
   web:
     <<: *agent

@@ -7,6 +7,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.75"
     }
+    archive = { # zips infra/alert/handler.py on this PC
+      source  = "hashicorp/archive"
+      version = "~> 2.7"
+    }
   }
 }
 

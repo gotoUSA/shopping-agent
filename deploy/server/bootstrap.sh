@@ -16,6 +16,9 @@ if ! docker image inspect "shop:$SHOP_TAG" >/dev/null 2>&1; then
   aws s3 cp --only-show-errors "s3://$BUCKET/seed/shop-$SHOP_TAG.tar.gz" - | docker load -q
 fi
 docker compose -f ../compose.yml pull -q --policy missing
+# Before Caddy, which mounts the folder.
+install -m 644 check.tmpfiles.conf /etc/tmpfiles.d/shopping-agent.conf
+systemd-tmpfiles --create /etc/tmpfiles.d/shopping-agent.conf
 
 # Once: running this again must not throw away the orders made since.
 if [ ! -e "$SEEDED" ]; then
@@ -24,7 +27,7 @@ if [ ! -e "$SEEDED" ]; then
 fi
 docker compose -f ../compose.yml up -d
 
-install -m 644 backup.service backup.timer /etc/systemd/system/
+install -m 644 backup.service backup.timer check.service check.timer /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now backup.timer
+systemctl enable --now backup.timer check.timer
 log "up: https://$SITE_ADDRESS/healthz"

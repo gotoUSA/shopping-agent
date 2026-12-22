@@ -4,9 +4,10 @@
     python deploy/drills/fill.py disk   --out docs/drills/results/E8_server_disk_run1.json
 
 Once a second: GET /healthz. For ``disk`` also, every few seconds, a write to Redis and a
-whole order through the shop's own code. Full for HOLD_SECONDS, then released; watching
+whole order through the shop's own code. Full for --hold-seconds, then released; watching
 goes on until everything has been fine for a while, or GIVE_UP_SECONDS have passed.
 
+``--hold-seconds`` keeps it full for longer, so that the alert of 003 has time to come.
 ``--limit-mb`` stops after that much, for trying the script on a PC.
 """
 
@@ -117,7 +118,7 @@ def containers() -> dict[str, dict[str, Any]]:
                         "out_of_memory": c["State"]["OOMKilled"]} for c in found}
 
 
-def fill_memory(limit: int, watch: Watch) -> dict[str, Any]:
+def fill_memory(limit: int, hold: float, watch: Watch) -> dict[str, Any]:
     eater = subprocess.Popen([sys.executable, "-c", EAT_MEMORY, str(limit)], stdout=subprocess.PIPE, text=True)
     try:
         eaten = 0
@@ -128,7 +129,7 @@ def fill_memory(limit: int, watch: Watch) -> dict[str, Any]:
         full_at = watch.now()
         log(f"{eaten} MB taken")
         try:
-            code = eater.wait(timeout=HOLD_SECONDS)
+            code = eater.wait(timeout=hold)
         except subprocess.TimeoutExpired:
             code = None
         return {"taken_mb": eaten, "full_at": full_at, "filler_killed_by_the_kernel": code == -9}
@@ -137,7 +138,7 @@ def fill_memory(limit: int, watch: Watch) -> dict[str, Any]:
         eater.wait()
 
 
-def fill_disk(limit: int, watch: Watch) -> dict[str, Any]:
+def fill_disk(limit: int, hold: float, watch: Watch) -> dict[str, Any]:
     free = shutil.disk_usage(FILLER.parent).free
     size = min(free, limit << 20) if limit else free
     with FILLER.open("wb") as filler:
@@ -157,7 +158,7 @@ def fill_disk(limit: int, watch: Watch) -> dict[str, Any]:
                 piece //= 2
     full_at = watch.now()
     log(f"{size >> 20} MB taken, {shutil.disk_usage(FILLER.parent).free >> 10} KB free")
-    time.sleep(HOLD_SECONDS)
+    time.sleep(hold)
     return {"taken_mb": size >> 20, "full_at": full_at, "free_kb_after_hold": shutil.disk_usage(FILLER.parent).free >> 10}
 
 
@@ -166,6 +167,7 @@ def main() -> None:
     parser.add_argument("what", choices=("memory", "disk"))
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--limit-mb", type=int, default=0)
+    parser.add_argument("--hold-seconds", type=float, default=HOLD_SECONDS)
     args = parser.parse_args()
     if not args.limit_mb:
         must_be_the_server()
@@ -182,7 +184,8 @@ def main() -> None:
     watch = Watch(questions)
     time.sleep(10)
     try:
-        filled = fill_memory(args.limit_mb, watch) if args.what == "memory" else fill_disk(args.limit_mb, watch)
+        fill = fill_memory if args.what == "memory" else fill_disk
+        filled = fill(args.limit_mb, args.hold_seconds, watch)
     finally:
         if args.what == "disk":
             FILLER.unlink(missing_ok=True)
@@ -199,7 +202,8 @@ def main() -> None:
     if sys.platform == "linux" and shutil.which("journalctl"):
         kernel = run("journalctl", "-k", "--no-pager", "--since", f"@{int(since)}", check=False)
     result = {
-        "started": started, "what": args.what, "limit_mb": args.limit_mb or None, **filled, "released_at": released,
+        "started": started, "what": args.what, "limit_mb": args.limit_mb or None,
+        "hold_seconds": args.hold_seconds, **filled, "released_at": released,
         "all_fine_again": fine, **watch.summary(released),
         "containers_that_restarted": {n: after[n] for n in after if after[n]["started"] != before.get(n, {}).get("started")},
         "kernel_kills": [line[-200:] for line in kernel.splitlines() if "Killed process" in line],

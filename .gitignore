@@ -23,3 +23,5 @@ CLAUDE.local.md
 *.tfplan
 deploy/seed/
 deploy/.update.lock
+deploy/status/
+infra/alert.zip

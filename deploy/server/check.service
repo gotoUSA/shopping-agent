@@ -1,0 +1,8 @@
+[Unit]
+Description=Look at the disk, the database, Redis and the workers (003 D2)
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/shopping-agent/deploy/server/check.sh

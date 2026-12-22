@@ -25,6 +25,7 @@ trap 'rm -f .env.next' EXIT
   echo "SHOP_TAG=$SHOP_TAG"
   echo "SITE_ADDRESS=$SITE_ADDRESS"
   echo "BIND_ADDRESS=0.0.0.0"
+  echo "STATUS_DIR=/run/shopping-agent" # in memory; check.tmpfiles.conf makes it
   # Empty on purpose: this server never talks to the real Toss.
   echo "TOSS_CLIENT_KEY="
   echo "TOSS_SECRET_KEY="

@@ -136,6 +136,8 @@ export GEMINI_API_KEY=...            # google-genai가 직접 읽음
 
 API: `POST /chat`(SSE), `GET /threads/{id}/messages`, `POST /threads/{id}/confirmations`. 모든 요청에 쇼핑몰 access token을 `Authorization: Bearer`로 보냅니다. 토큰 없이 부르는 것은 `GET /healthz`(버전과 쇼핑몰 응답 여부, Gemini는 부르지 않음) 하나입니다.
 
+서버 고장 알림: AWS Lambda가 1분마다 서버 밖에서 `/healthz`와 `/status.json`(디스크, DB, Redis, 워커 점검)을 읽고, 고장과 복구를 Slack에 알립니다([설계 003](docs/impl/003_SERVER_FAILURE_ALERTS.md)).
+
 데모 클라이언트(서버를 띄운 뒤):
 
 ```bash

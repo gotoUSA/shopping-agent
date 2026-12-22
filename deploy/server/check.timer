@@ -1,0 +1,7 @@
+[Timer]
+OnCalendar=*-*-* *:*:00
+# The default may be a minute late, and infra/alert calls 120 s without a result a failure.
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

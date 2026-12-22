@@ -3,10 +3,12 @@
 # They are not in Terraform, so terraform destroy does not delete them.
 #
 #   deploy/server/secrets.sh put      # asks for the Gemini key, makes the rest up
+#   deploy/server/secrets.sh webhook  # the Slack address in deploy/.env.slack_webhook (003 D7)
 #   deploy/server/secrets.sh names    # what is there, without values
 #   deploy/server/secrets.sh delete
 #
-# `put` refuses if there are some already: a new POSTGRES_PASSWORD would lock a running
+# `webhook` can be run again with a new address, also while the server runs: only the
+# alert's Lambda function reads it. `put` refuses if there are some already: a new POSTGRES_PASSWORD would lock a running
 # server out of its own database. The demo page's password is kept in deploy/.env.server_password
 # (ignored by git), because the store only gets its hash.
 set -euo pipefail
@@ -14,24 +16,31 @@ cd "$(dirname "$0")/.."
 export AWS_DEFAULT_REGION="${AWS_DEFAULT_REGION:-ap-southeast-2}"
 export MSYS_NO_PATHCONV=1 # Git Bash would turn /shopping-agent into a Windows path
 path=/shopping-agent
+alert_path=/shopping-agent-alert # infra/alert.tf
 
-names() { aws ssm get-parameters-by-path --path "$path" --query 'Parameters[].Name' --output text | tr '\t' '\n' | tr -d '\r'; }
+# Secrets only: Terraform made the alert's state, a plain String, and removes it.
+names() { aws ssm get-parameters-by-path --path "$1" --parameter-filters Key=Type,Values=SecureString --query 'Parameters[].Name' --output text | tr '\t' '\n' | tr -d '\r'; }
 random() { openssl rand -base64 32 | tr '+/' '-_' | tr -d '\r'; } # openssl on Windows ends lines with CR
-put() { # value on stdin, then in a file only the owner can read: on no command line
-  local value
-  IFS= read -r value
-  [[ "$value" =~ ^[A-Za-z0-9_=.$/-]+$ ]] || { echo "$1: empty, or a character that is not expected" >&2; exit 1; }
-  printf '{"Name":"%s/%s","Type":"SecureString","Value":"%s"}' "$path" "$1" "$value" >.env.put
-  aws ssm put-parameter --cli-input-json file://.env.put >/dev/null
-  echo "put $path/$1"
+# <full name> <what the value has to look like> [option of put-parameter]
+store() { # value on stdin, then in a file only the owner can read: on no command line
+  local name="$1" expected="$2" value
+  shift 2
+  IFS= read -r value || true # a file without a line break at its end
+  value="${value%$'\r'}"
+  [[ "$value" =~ $expected ]] || { echo "$name: empty, or a character that is not expected" >&2; exit 1; }
+  printf '{"Name":"%s","Type":"SecureString","Value":"%s"}' "$name" "$value" >.env.put
+  aws ssm put-parameter --cli-input-json file://.env.put "$@" >/dev/null
+  echo "put $name"
 }
+put() { store "$path/$1" '^[A-Za-z0-9_=.$/-]+$'; }
+
+umask 077
+trap 'rm -f .env.put' EXIT
 
 case "${1:-}" in
 put)
-  there="$(names)"
+  there="$(names "$path")"
   [ -z "$there" ] || { echo "secrets exist already; delete them first" >&2; exit 1; }
-  umask 077
-  trap 'rm -f .env.put' EXIT
   if [ -z "${GEMINI_API_KEY:-}" ]; then
     read -rsp "Gemini API key, a new one for this server: " GEMINI_API_KEY
     echo
@@ -44,16 +53,24 @@ put)
     random | put "$name"
   done
   ;;
-names) names ;;
+webhook)
+  store "$alert_path/slack_webhook" '^https://hooks\.slack\.com/[A-Za-z0-9/]+$' --overwrite <.env.slack_webhook
+  ;;
+names)
+  names "$path"
+  names "$alert_path"
+  ;;
 delete)
-  there="$(names)" # on its own line: a failure here has to stop the script
+  # On lines of their own: a failure here has to stop the script.
+  there="$(names "$path")"
+  there+=" $(names "$alert_path")"
   for name in $there; do
     aws ssm delete-parameter --name "$name"
     echo "deleted $name"
   done
   ;;
 *)
-  echo "usage: secrets.sh put | names | delete" >&2
+  echo "usage: secrets.sh put | webhook | names | delete" >&2
   exit 2
   ;;
 esac
