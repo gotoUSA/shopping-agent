@@ -1,0 +1,371 @@
+{
+ "started": "2026-12-22T19:36:04+09:00",
+ "command": "C:/Program Files/Git/bin/bash.exe deploy/drills/push_and_watch.sh",
+ "exit_code": 0,
+ "command_seconds": 189.4,
+ "health": {
+  "sent": 963,
+  "failed": 39,
+  "failed_by": {
+   "503": 19,
+   "502": 20
+  },
+  "first_failure_at": 159.02,
+  "last_failure_at": 166.61,
+  "slowest_ok_seconds": 0.563
+ },
+ "customer": {
+  "sent": 193,
+  "failed": 8,
+  "failed_by": {
+   "500": 4,
+   "502": 4
+  },
+  "first_failure_at": 159.02,
+  "last_failure_at": 166.02,
+  "slowest_ok_seconds": 0.594
+ },
+ "output": [
+  "10:36:07Z push 779716d9eab7",
+  "test / test: success 2026-12-22T10:36:20Z 2026-12-22T10:37:34Z",
+  "image: success 2026-12-22T10:37:40Z 2026-12-22T10:38:15Z",
+  "deploy: success 2026-12-22T10:38:23Z 2026-12-22T10:39:08Z",
+  "healthy",
+  "redis service is healthy.",
+  "10:38:36 fetching ghcr.io/gotousa/shopping-agent:779716d9eab7",
+  "10:38:46 replacing b8580d67c647 with 779716d9eab7",
+  "10:38:54 healthy: 779716d9eab7",
+  "server: Success, exit code 0"
+ ],
+ "failures": [
+  {
+   "series": "customer",
+   "at": 159.02,
+   "seconds": 0.578,
+   "outcome": "500",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 159.02,
+   "seconds": 0.609,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 159.2,
+   "seconds": 0.578,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 159.41,
+   "seconds": 1.609,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 159.59,
+   "seconds": 0.156,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 159.81,
+   "seconds": 0.141,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 160.02,
+   "seconds": 0.281,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 160.02,
+   "seconds": 0.281,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 160.2,
+   "seconds": 0.14,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 160.41,
+   "seconds": 0.14,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 160.61,
+   "seconds": 1.187,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 160.81,
+   "seconds": 1.156,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 161.02,
+   "seconds": 0.141,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 161.02,
+   "seconds": 0.141,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 161.2,
+   "seconds": 0.14,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 161.41,
+   "seconds": 0.14,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 161.61,
+   "seconds": 0.14,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 161.8,
+   "seconds": 0.141,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 162.0,
+   "seconds": 0.157,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 162.0,
+   "seconds": 0.157,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 162.22,
+   "seconds": 0.141,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 162.41,
+   "seconds": 0.14,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 162.62,
+   "seconds": 0.141,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 162.81,
+   "seconds": 0.141,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 163.0,
+   "seconds": 0.157,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 163.0,
+   "seconds": 0.157,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 163.2,
+   "seconds": 0.187,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 163.39,
+   "seconds": 0.156,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 163.61,
+   "seconds": 0.14,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 163.81,
+   "seconds": 0.141,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 164.02,
+   "seconds": 0.156,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 164.02,
+   "seconds": 1.484,
+   "outcome": "500",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 164.2,
+   "seconds": 0.156,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 164.41,
+   "seconds": 0.14,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 164.61,
+   "seconds": 0.156,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 164.8,
+   "seconds": 0.141,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 165.02,
+   "seconds": 0.141,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 165.02,
+   "seconds": 1.313,
+   "outcome": "500",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 165.22,
+   "seconds": 0.141,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 165.41,
+   "seconds": 0.156,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 165.61,
+   "seconds": 0.14,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 165.81,
+   "seconds": 0.141,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 166.02,
+   "seconds": 0.156,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 166.02,
+   "seconds": 0.156,
+   "outcome": "500",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 166.2,
+   "seconds": 0.14,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 166.41,
+   "seconds": 0.156,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 166.61,
+   "seconds": 0.14,
+   "outcome": "503",
+   "ok": false
+  }
+ ]
+}
