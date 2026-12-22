@@ -1,0 +1,106 @@
+{
+ "started": "2026-12-22T13:16:44+00:00",
+ "what": "dlq",
+ "redis": "appendonly",
+ "pretend": false,
+ "put_in": 184,
+ "left_after_restart": 181,
+ "lost": 3,
+ "lost_put_in_before_the_snapshot": null,
+ "put_in_after_the_snapshot": null,
+ "seconds_from_oldest_lost_to_cut": 0.13,
+ "seconds_from_newest_kept_to_cut": 0.18,
+ "seconds_from_snapshot_to_cut": null,
+ "redis_before_cut": {
+  "rdb_last_save_time": "1797945401",
+  "rdb_changes_since_last_save": "1559",
+  "aof_enabled": "1",
+  "rdb_last_load_keys_loaded": "0"
+ },
+ "redis_after_restart": {
+  "rdb_last_save_time": "1797945443",
+  "rdb_changes_since_last_save": "1539",
+  "aof_enabled": "1",
+  "rdb_last_load_keys_loaded": "0"
+ },
+ "failed_by": {
+  "ConnectionError": 5,
+  "CircuitBreakerOpenError": 179
+ },
+ "status_after_restart": {
+  "pending": 181
+ },
+ "kept_jobs_replayed": 181,
+ "seconds_until_all_kept_were_replayed": 17.2,
+ "replayed_more_than_once": 0,
+ "never_sent": 3,
+ "server_down": {
+  "server_clock_ahead_seconds": -0.39,
+  "seconds_from_going_down_to_healthz_200": 22.3,
+  "seconds_healthz_failed": 22.5,
+  "answers_meanwhile": {
+   "ReadTimeout": 1,
+   "ConnectTimeout": 5,
+   "502": 3,
+   "503": 15
+  },
+  "boot_seconds_after_going_down": 2.6,
+  "containers": {
+   "shopping-agent-agent-1": {
+    "running": true,
+    "started": "2026-12-22T13:17:23.400960922Z",
+    "restarts": 0
+   },
+   "shopping-agent-caddy-1": {
+    "running": true,
+    "started": "2026-12-22T13:17:23.554904527Z",
+    "restarts": 0
+   },
+   "shopping-agent-check-1": {
+    "running": false,
+    "started": "2026-12-22T13:16:45.563941266Z",
+    "restarts": 0
+   },
+   "shopping-agent-check_worker-1": {
+    "running": false,
+    "started": "2026-12-22T13:16:45.998038587Z",
+    "restarts": 0
+   },
+   "shopping-agent-db-1": {
+    "running": true,
+    "started": "2026-12-22T13:17:23.612731988Z",
+    "restarts": 0
+   },
+   "shopping-agent-mock-1": {
+    "running": false,
+    "started": "2026-12-22T13:16:45.083926598Z",
+    "restarts": 0
+   },
+   "shopping-agent-redis-1": {
+    "running": true,
+    "started": "2026-12-22T13:17:22.998125878Z",
+    "restarts": 0
+   },
+   "shopping-agent-shop-1": {
+    "running": true,
+    "started": "2026-12-22T13:17:23.002897848Z",
+    "restarts": 0
+   },
+   "shopping-agent-web-1": {
+    "running": true,
+    "started": "2026-12-22T13:17:23.425901613Z",
+    "restarts": 0
+   },
+   "shopping-agent-worker-1": {
+    "running": false,
+    "started": "2026-12-22T13:16:03.162884938Z",
+    "restarts": 0
+   },
+   "shopping-agent-worker_external-1": {
+    "running": false,
+    "started": "2026-12-22T13:16:02.74094297Z",
+    "restarts": 0
+   }
+  }
+ }
+}

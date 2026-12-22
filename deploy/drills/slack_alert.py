@@ -15,13 +15,14 @@ import os
 import re
 import threading
 import time
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 import httpx
 from common import CHECK, DRILLS, compose, log, now_iso, redis_cli, save, wait_for
-from crash import APP, CHECK_SERVICES, app_answers, control
+from crash import APP, CHECK_SERVICES, MOCK, app_answers, control
 
 FILES = [*CHECK, "-f", str(DRILLS / "compose.slack.yml")]
 LEAD_SECONDS, OUTAGE_SECONDS = 5, 30
@@ -49,11 +50,11 @@ def main() -> None:
     started, answers, stop = now_iso(), [], threading.Event()
 
     def send() -> None:
-        with httpx.Client(timeout=5) as client:
-            while not stop.is_set():
-                r = client.post(f"{APP}/jobs/s{len(answers)}").json()
-                answers.append((time.time(), r.get("error", "sent")))
-                stop.wait(1 / PER_SECOND)
+        while not stop.is_set():
+            # A new connection each time: a kept one stays with one of the app's two processes.
+            r = httpx.post(f"{APP}/jobs/s{len(answers)}", timeout=5).json()
+            answers.append((time.time(), r.get("error", "sent")))
+            stop.wait(1 / PER_SECOND)
 
     sender = threading.Thread(target=send, daemon=True)
     try:
@@ -79,6 +80,7 @@ def main() -> None:
             log(str(exc))
         time.sleep(5)
         messages = slack_lines(secret)
+        attempts = httpx.get(f"{MOCK}/external/jobs").json()["attempts"]
     finally:
         stop.set()
         if sender.ident:
@@ -92,6 +94,8 @@ def main() -> None:
         "outage_seconds": round(up - down, 1),
         "first_refused_call_seconds_after_api_down": round(refused[0] - down, 1) if refused else None,
         "last_refused_call_seconds_after_api_up": round(refused[-1] - up, 1) if refused else None,
+        # Each process has a breaker of its own, so this says how many could have opened.
+        "calls_that_reached_the_dead_api": dict(Counter(a["sender"] for a in attempts if not a["up"])),
         "messages": messages,
     }
     save(args.out, result)

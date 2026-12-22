@@ -1,0 +1,64 @@
+{
+ "started": "2026-12-22T11:11:32+00:00",
+ "target": "container",
+ "seconds_from_kill_to_done": 3603.1,
+ "seconds_from_order_to_done": 3604.0,
+ "killed_order": {
+  "order": 2487,
+  "status": "confirmed",
+  "items": [
+   [
+    52,
+    1
+   ],
+   [
+    53,
+    1
+   ]
+  ],
+  "times_started": 2,
+  "worker_log": [
+   "[2026-12-22 20:11:35,043: INFO/ForkPoolWorker-5] shopping.tasks.order_tasks.process_order_heavy_tasks[b558eec8-89ac-49f6-8159-2f66dee72de8]: 주문 무거운 작업 시작: order_id=2487",
+   "[2026-12-22 21:11:38,222: INFO/ForkPoolWorker-1] shopping.tasks.order_tasks.process_order_heavy_tasks[b558eec8-89ac-49f6-8159-2f66dee72de8]: 주문 무거운 작업 시작: order_id=2487",
+   "[2026-12-22 21:11:38,263: INFO/ForkPoolWorker-1] shopping.tasks.order_tasks.process_order_heavy_tasks[b558eec8-89ac-49f6-8159-2f66dee72de8]: 주문 무거운 작업 완료: order_id=2487"
+  ],
+  "times_finished": 1
+ },
+ "stock_before": {
+  "52": 99696,
+  "53": 99987
+ },
+ "stock_after": {
+  "52": 99694,
+  "53": 99985
+ },
+ "stock_taken": {
+  "52": 2,
+  "53": 2
+ },
+ "stock_expected": 2,
+ "left_in_queue": 0,
+ "left_unacknowledged": 0,
+ "second_order": {
+  "order": 2488,
+  "status": "confirmed",
+  "items": [
+   [
+    52,
+    1
+   ],
+   [
+    53,
+    1
+   ]
+  ],
+  "times_started": 1,
+  "worker_log": [
+   "[2026-12-22 20:11:42,732: INFO/ForkPoolWorker-1] shopping.tasks.order_tasks.process_order_heavy_tasks[fe068ea7-6b43-4b1a-b7cb-171c57559ca2]: 주문 무거운 작업 시작: order_id=2488",
+   "[2026-12-22 20:11:42,796: INFO/ForkPoolWorker-1] shopping.tasks.order_tasks.process_order_heavy_tasks[fe068ea7-6b43-4b1a-b7cb-171c57559ca2]: 주문 무거운 작업 완료: order_id=2488"
+  ],
+  "times_finished": 1,
+  "seconds_from_order_to_done": 2.8,
+  "seconds_from_kill_to_worker_start": 1.0
+ }
+}

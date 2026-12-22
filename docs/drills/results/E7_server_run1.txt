@@ -1,0 +1,26 @@
+saved backups/20261222T124300Z.dump, 892342 bytes
+orders_in_dump=2346|2488
+ Container shopping-agent-shop-run-3748f2e6338e Creating 
+ Container shopping-agent-shop-run-3748f2e6338e Created 
+INFO 하이브리드 주문 생성 시작: user_id=2178, cart_id=2514
+INFO Order 레코드 생성 완료: order_id=2489, order_number=20261222002489
+INFO 주문 비동기 처리 시작: order_id=2489, task_id=e21499f9-1b0d-42c4-81f6-8495f9c72c93
+INFO 하이브리드 주문 생성 시작: user_id=2178, cart_id=2515
+INFO Order 레코드 생성 완료: order_id=2490, order_number=20261222002490
+INFO 주문 비동기 처리 시작: order_id=2490, task_id=a9aedab1-25c6-473c-9723-98d92b7e5bde
+INFO 하이브리드 주문 생성 시작: user_id=2178, cart_id=2516
+INFO Order 레코드 생성 완료: order_id=2491, order_number=20261222002491
+INFO 주문 비동기 처리 시작: order_id=2491, task_id=719c3c72-86f4-47da-a155-175a362b42e3
+made_after_dump=3
+orders_before_loss=2349|2491
+volume_gone_after=0.5
+restored backups/20261222T124300Z.dump in 17 s
+seconds_to_healthz=200 at the end
+seconds_to_login=34.0
+orders_after_restore=2346|2488
+ Container shopping-agent-shop-run-eb4eae4be87c Creating 
+ Container shopping-agent-shop-run-eb4eae4be87c Created 
+INFO 하이브리드 주문 생성 시작: user_id=2178, cart_id=2514
+INFO Order 레코드 생성 완료: order_id=2489, order_number=20261222002489
+INFO 주문 비동기 처리 시작: order_id=2489, task_id=26260b3b-b7be-42ed-87db-50c941dcb2b2
+orders_made_afterwards=1

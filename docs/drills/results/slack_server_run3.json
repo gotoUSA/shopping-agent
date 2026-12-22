@@ -1,0 +1,26 @@
+{
+ "started": "2026-12-22T13:58:35+00:00",
+ "outage_seconds": 30.0,
+ "first_refused_call_seconds_after_api_down": 1.7,
+ "last_refused_call_seconds_after_api_up": 32.0,
+ "calls_that_reached_the_dead_api": {
+  "v1/9": 5,
+  "v1/8": 5
+ },
+ "messages": [
+  {
+   "what": "opened",
+   "accepted_by_slack": true,
+   "log": "[2026-12-22 13:58:52,446: INFO/ForkPoolWorker-1] notification.slack_sent title='🔴 Circuit Breaker OPEN: external_api' source='circuit_breaker_service'",
+   "seconds_after_api_down": 2.2,
+   "seconds_after_api_up": -27.8
+  },
+  {
+   "what": "recovered",
+   "accepted_by_slack": true,
+   "log": "[2026-12-22 13:59:52,295: INFO/ForkPoolWorker-1] notification.slack_sent title='🟢 Circuit Breaker recovered: external_api' source='circuit_breaker_service'",
+   "seconds_after_api_down": 62.0,
+   "seconds_after_api_up": 32.0
+  }
+ ]
+}

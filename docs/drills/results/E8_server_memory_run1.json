@@ -1,0 +1,24 @@
+{
+ "started": "2026-12-22T13:06:02+00:00",
+ "what": "memory",
+ "limit_mb": null,
+ "taken_mb": 650,
+ "full_at": 15.8,
+ "filler_killed_by_the_kernel": true,
+ "released_at": 15.8,
+ "all_fine_again": true,
+ "healthz": {
+  "asked": 29,
+  "failed": 0,
+  "first_failure_at": null,
+  "last_failure_at": null,
+  "seconds_from_release_to_fine": 0.0,
+  "slowest_seconds": 0.3,
+  "failures": []
+ },
+ "containers_that_restarted": {},
+ "kernel_kills": [
+  "1-43-226.ap-southeast-2.compute.internal kernel: Out of memory: Killed process 318663 (python) total-vm:1000152kB, anon-rss:767252kB, file-rss:4kB, shmem-rss:0kB, UID:0 pgtables:1572kB oom_score_adj:0"
+ ],
+ "database_log": []
+}

@@ -1,0 +1,89 @@
+{
+ "started": "2026-12-22T12:31:08+00:00",
+ "what": "replace",
+ "outage_seconds": 94.8,
+ "jobs_sent": 929,
+ "jobs_with_an_answer_or_error": 929,
+ "results": {
+  "sent": 322,
+  "failed": 553,
+  "cut off": 2,
+  "refused": 52
+ },
+ "failed_by": {
+  "ConnectionError": 12,
+  "CircuitBreakerOpenError": 541
+ },
+ "failed_before_the_count": 399,
+ "of_those_parked": 399,
+ "failed_but_not_parked": [],
+ "parked_but_not_reported_failed": [],
+ "parked_twice": [],
+ "parked_as": {
+  "CIRCUIT_BREAKER_OPEN": 403,
+  "MAX_RETRIES_CONNECTIONERROR": 12
+ },
+ "calls_that_reached_the_dead_api": {
+  "v1/9": 5,
+  "v1/8": 5,
+  "v2/8": 1,
+  "v2/9": 1
+ },
+ "seconds_from_api_up_to_all_replayed": 75.8,
+ "lost": [
+  "j232",
+  "j233"
+ ],
+ "arrived_more_than_once": [],
+ "queue_at_the_end": {
+  "resolved": 553
+ },
+ "first_state_of_each_process": [
+  {
+   "version": "v1",
+   "pid": 9,
+   "breaker": "closed",
+   "seconds_after_the_outage_began": -15.9
+  },
+  {
+   "version": "v1",
+   "pid": 8,
+   "breaker": "closed",
+   "seconds_after_the_outage_began": -14.1
+  },
+  {
+   "version": "v2",
+   "pid": 9,
+   "breaker": "open",
+   "seconds_after_the_outage_began": 41.2
+  },
+  {
+   "version": "v2",
+   "pid": 8,
+   "breaker": "open",
+   "seconds_after_the_outage_began": 41.6
+  }
+ ],
+ "replace_command_seconds": 4.8,
+ "seconds_without_the_app": 10.6,
+ "failed_by_after_the_replacement": {
+  "CircuitBreakerOpenError": 266,
+  "ConnectionError": 2
+ },
+ "cut_off": [
+  {
+   "job": "j232",
+   "at": 1797942726.9118397,
+   "error": "ReadError",
+   "result": "cut off",
+   "until": 1797942727.2561848
+  },
+  {
+   "job": "j233",
+   "at": 1797942727.1125062,
+   "error": "ReadError",
+   "result": "cut off",
+   "until": 1797942727.2570171
+  }
+ ]
+}

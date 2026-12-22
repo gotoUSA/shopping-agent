@@ -1,0 +1,577 @@
+{
+ "started": "2026-12-22T12:41:12+00:00",
+ "gemini": "real",
+ "agent_version": "13de21214321",
+ "model": "gemini-3.5-flash-lite",
+ "fallback_model": "gemini-3.6-flash",
+ "retry_minutes": "1,2,4,8,15",
+ "seconds_left_on_first_token": 1687,
+ "customers": 12,
+ "sent_within_seconds": 0.04,
+ "answered": 12,
+ "failed_with_notice": 0,
+ "still_waiting": 0,
+ "lost": 0,
+ "delayed": 0,
+ "answers_with_own_order": 12,
+ "answers_with_another_customers_order": 0,
+ "longest_wait_seconds": 105.1,
+ "gemini_429_by_model": {
+  "gemini-3.5-flash-lite": 7
+ },
+ "gemini_answers": {
+  "gemini-3.5-flash-lite 200": 24,
+  "gemini-3.5-flash-lite 429": 7
+ },
+ "chats": [
+  {
+   "customer": "drill_b1_09",
+   "events": [
+    [
+     "step",
+     1.3
+    ],
+    [
+     "message",
+     2.1
+    ],
+    [
+     "done",
+     2.1
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 2.1,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_02",
+   "events": [
+    [
+     "step",
+     1.5
+    ],
+    [
+     "message",
+     2.5
+    ],
+    [
+     "done",
+     2.5
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 2.5,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_06",
+   "events": [
+    [
+     "step",
+     1.6
+    ],
+    [
+     "message",
+     2.5
+    ],
+    [
+     "done",
+     2.5
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 2.5,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_11",
+   "events": [
+    [
+     "step",
+     1.3
+    ],
+    [
+     "message",
+     3.6
+    ],
+    [
+     "done",
+     3.6
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 3.6,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_01",
+   "events": [
+    [
+     "step",
+     1.6
+    ],
+    [
+     "message",
+     5.5
+    ],
+    [
+     "done",
+     5.5
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 5.5,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_03",
+   "events": [
+    [
+     "step",
+     1.7
+    ],
+    [
+     "message",
+     47.0
+    ],
+    [
+     "done",
+     47.0
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 47.0,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_10",
+   "events": [
+    [
+     "step",
+     2.0
+    ],
+    [
+     "message",
+     100.2
+    ],
+    [
+     "done",
+     100.2
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 100.2,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_07",
+   "events": [
+    [
+     "step",
+     5.9
+    ],
+    [
+     "message",
+     100.3
+    ],
+    [
+     "done",
+     100.3
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 100.3,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_04",
+   "events": [
+    [
+     "step",
+     2.9
+    ],
+    [
+     "message",
+     100.4
+    ],
+    [
+     "done",
+     100.4
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 100.4,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_05",
+   "events": [
+    [
+     "step",
+     6.4
+    ],
+    [
+     "message",
+     100.7
+    ],
+    [
+     "done",
+     100.7
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 100.7,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_12",
+   "events": [
+    [
+     "step",
+     6.7
+    ],
+    [
+     "message",
+     100.7
+    ],
+    [
+     "done",
+     100.7
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 100.7,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_08",
+   "events": [
+    [
+     "step",
+     5.3
+    ],
+    [
+     "message",
+     105.1
+    ],
+    [
+     "done",
+     105.1
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 105.1,
+   "own_order_in_answer": true
+  }
+ ],
+ "gemini_calls": [
+  {
+   "at": 0.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:14 GMT",
+   "seconds": 1.02,
+   "time": "2026-12-22T12:41:13.497+00:00"
+  },
+  {
+   "at": 0.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:14 GMT",
+   "seconds": 1.06,
+   "time": "2026-12-22T12:41:13.512+00:00"
+  },
+  {
+   "at": 0.4,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:14 GMT",
+   "seconds": 1.12,
+   "time": "2026-12-22T12:41:13.576+00:00"
+  },
+  {
+   "at": 0.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:14 GMT",
+   "seconds": 1.28,
+   "time": "2026-12-22T12:41:13.542+00:00"
+  },
+  {
+   "at": 0.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:14 GMT",
+   "seconds": 1.4,
+   "time": "2026-12-22T12:41:13.460+00:00"
+  },
+  {
+   "at": 0.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:14 GMT",
+   "seconds": 1.46,
+   "time": "2026-12-22T12:41:13.513+00:00"
+  },
+  {
+   "at": 1.8,
+   "model": "gemini-3.5-flash-lite",
+   "status": 429,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:15 GMT",
+   "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 44.883989532s.",
+   "quotas": [
+    "GenerateRequestsPerMinutePerProjectPerModel-FreeTier=15"
+   ],
+   "retry_delay": "44s",
+   "seconds": 0.17,
+   "time": "2026-12-22T12:41:14.998+00:00"
+  },
+  {
+   "at": 0.4,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:15 GMT",
+   "seconds": 1.69,
+   "time": "2026-12-22T12:41:13.586+00:00"
+  },
+  {
+   "at": 1.4,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:15 GMT",
+   "seconds": 0.74,
+   "time": "2026-12-22T12:41:14.586+00:00"
+  },
+  {
+   "at": 1.5,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:15 GMT",
+   "seconds": 0.98,
+   "time": "2026-12-22T12:41:14.724+00:00"
+  },
+  {
+   "at": 1.7,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:15 GMT",
+   "seconds": 0.86,
+   "time": "2026-12-22T12:41:14.891+00:00"
+  },
+  {
+   "at": 0.4,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:16 GMT",
+   "seconds": 2.54,
+   "time": "2026-12-22T12:41:13.569+00:00"
+  },
+  {
+   "at": 1.4,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:16 GMT",
+   "seconds": 2.19,
+   "time": "2026-12-22T12:41:14.602+00:00"
+  },
+  {
+   "at": 0.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:18 GMT",
+   "seconds": 5.03,
+   "time": "2026-12-22T12:41:13.525+00:00"
+  },
+  {
+   "at": 1.6,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:18 GMT",
+   "seconds": 3.87,
+   "time": "2026-12-22T12:41:14.848+00:00"
+  },
+  {
+   "at": 0.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:19 GMT",
+   "seconds": 5.58,
+   "time": "2026-12-22T12:41:13.514+00:00"
+  },
+  {
+   "at": 0.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:19 GMT",
+   "seconds": 6.13,
+   "time": "2026-12-22T12:41:13.517+00:00"
+  },
+  {
+   "at": 0.4,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:19 GMT",
+   "seconds": 6.38,
+   "time": "2026-12-22T12:41:13.564+00:00"
+  },
+  {
+   "at": 46.0,
+   "model": "gemini-3.5-flash-lite",
+   "status": 429,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:59 GMT",
+   "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 563.589934ms.",
+   "quotas": [
+    "GenerateRequestsPerMinutePerProjectPerModel-FreeTier=15"
+   ],
+   "retry_delay": "0s",
+   "seconds": 0.28,
+   "time": "2026-12-22T12:41:59.210+00:00"
+  },
+  {
+   "at": 46.0,
+   "model": "gemini-3.5-flash-lite",
+   "status": 429,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:59 GMT",
+   "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 554.840326ms.",
+   "quotas": [
+    "GenerateRequestsPerMinutePerProjectPerModel-FreeTier=15"
+   ],
+   "retry_delay": "0s",
+   "seconds": 0.28,
+   "time": "2026-12-22T12:41:59.215+00:00"
+  },
+  {
+   "at": 46.0,
+   "model": "gemini-3.5-flash-lite",
+   "status": 429,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:59 GMT",
+   "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 547.127895ms.",
+   "quotas": [
+    "GenerateRequestsPerMinutePerProjectPerModel-FreeTier=15"
+   ],
+   "retry_delay": "0s",
+   "seconds": 0.28,
+   "time": "2026-12-22T12:41:59.220+00:00"
+  },
+  {
+   "at": 46.0,
+   "model": "gemini-3.5-flash-lite",
+   "status": 429,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:59 GMT",
+   "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 85.419356ms.",
+   "quotas": [
+    "GenerateRequestsPerMinutePerProjectPerModel-FreeTier=15"
+   ],
+   "retry_delay": "0s",
+   "seconds": 0.75,
+   "time": "2026-12-22T12:41:59.211+00:00"
+  },
+  {
+   "at": 46.0,
+   "model": "gemini-3.5-flash-lite",
+   "status": 429,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:59 GMT",
+   "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 81.109639ms.",
+   "quotas": [
+    "GenerateRequestsPerMinutePerProjectPerModel-FreeTier=15"
+   ],
+   "retry_delay": "0s",
+   "seconds": 0.75,
+   "time": "2026-12-22T12:41:59.215+00:00"
+  },
+  {
+   "at": 46.0,
+   "model": "gemini-3.5-flash-lite",
+   "status": 429,
+   "gemini_clock": "Tue, 22 Dec 2026 12:41:59 GMT",
+   "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 73.883566ms.",
+   "quotas": [
+    "GenerateRequestsPerMinutePerProjectPerModel-FreeTier=15"
+   ],
+   "retry_delay": "0s",
+   "seconds": 0.77,
+   "time": "2026-12-22T12:41:59.209+00:00"
+  },
+  {
+   "at": 46.0,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:42:00 GMT",
+   "seconds": 1.01,
+   "time": "2026-12-22T12:41:59.213+00:00"
+  },
+  {
+   "at": 99.1,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:42:53 GMT",
+   "seconds": 1.13,
+   "time": "2026-12-22T12:42:52.294+00:00"
+  },
+  {
+   "at": 99.1,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:42:53 GMT",
+   "seconds": 1.22,
+   "time": "2026-12-22T12:42:52.296+00:00"
+  },
+  {
+   "at": 99.1,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:42:53 GMT",
+   "seconds": 1.35,
+   "time": "2026-12-22T12:42:52.300+00:00"
+  },
+  {
+   "at": 99.1,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:42:53 GMT",
+   "seconds": 1.58,
+   "time": "2026-12-22T12:42:52.301+00:00"
+  },
+  {
+   "at": 99.1,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:42:53 GMT",
+   "seconds": 1.61,
+   "time": "2026-12-22T12:42:52.295+00:00"
+  },
+  {
+   "at": 99.1,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 12:42:58 GMT",
+   "seconds": 6.07,
+   "time": "2026-12-22T12:42:52.299+00:00"
+  }
+ ]
+}

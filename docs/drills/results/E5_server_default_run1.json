@@ -1,0 +1,88 @@
+{
+ "started": "2026-12-22T13:21:06+00:00",
+ "what": "orders",
+ "redis": "default",
+ "pretend": false,
+ "put_in": 183,
+ "left_after_restart": 120,
+ "lost": 63,
+ "lost_put_in_before_the_snapshot": 0,
+ "put_in_after_the_snapshot": 63,
+ "seconds_from_oldest_lost_to_cut": 2.91,
+ "seconds_from_newest_kept_to_cut": 294.73,
+ "seconds_from_snapshot_to_cut": 5.8,
+ "redis_before_cut": {
+  "rdb_last_save_time": "1797945964",
+  "rdb_changes_since_last_save": "63",
+  "aof_enabled": "0",
+  "rdb_last_load_keys_loaded": "0"
+ },
+ "redis_after_restart": {
+  "rdb_last_save_time": "1797945980",
+  "rdb_changes_since_last_save": "6",
+  "aof_enabled": "0",
+  "rdb_last_load_keys_loaded": "3"
+ },
+ "orders_in_database": 183,
+ "order_status_after": {
+  "confirmed": 120,
+  "pending": 63
+ },
+ "lost_jobs_whose_order_stays_pending": 63,
+ "accepted_orders_missing_in_database": 0,
+ "orders_saved_but_never_queued": 0,
+ "server_down": {
+  "server_clock_ahead_seconds": -0.68,
+  "seconds_from_going_down_to_healthz_200": 21.4,
+  "seconds_healthz_failed": 21.6,
+  "answers_meanwhile": {
+   "ReadTimeout": 1,
+   "ConnectTimeout": 4,
+   "502": 4,
+   "503": 15
+  },
+  "boot_seconds_after_going_down": 1.2,
+  "containers": {
+   "shopping-agent-agent-1": {
+    "running": true,
+    "started": "2026-12-22T13:26:20.477591654Z",
+    "restarts": 0
+   },
+   "shopping-agent-caddy-1": {
+    "running": true,
+    "started": "2026-12-22T13:26:20.796565176Z",
+    "restarts": 0
+   },
+   "shopping-agent-db-1": {
+    "running": true,
+    "started": "2026-12-22T13:26:20.206472919Z",
+    "restarts": 0
+   },
+   "shopping-agent-redis-1": {
+    "running": true,
+    "started": "2026-12-22T13:26:20.211329368Z",
+    "restarts": 0
+   },
+   "shopping-agent-shop-1": {
+    "running": true,
+    "started": "2026-12-22T13:26:20.785518647Z",
+    "restarts": 0
+   },
+   "shopping-agent-web-1": {
+    "running": true,
+    "started": "2026-12-22T13:26:20.738491974Z",
+    "restarts": 0
+   },
+   "shopping-agent-worker-1": {
+    "running": false,
+    "started": "2026-12-22T13:20:09.031498965Z",
+    "restarts": 0
+   },
+   "shopping-agent-worker_external-1": {
+    "running": false,
+    "started": "2026-12-22T13:20:08.637362265Z",
+    "restarts": 0
+   }
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "started": "2026-12-22T11:10:40+00:00",
+ "target": "child",
+ "seconds_from_kill_to_done": 4.0,
+ "seconds_from_order_to_done": 7.4,
+ "killed_order": {
+  "order": 2485,
+  "status": "confirmed",
+  "items": [
+   [
+    52,
+    1
+   ],
+   [
+    53,
+    1
+   ]
+  ],
+  "times_started": 2,
+  "worker_log": [
+   "[2026-12-22 20:10:44,182: INFO/ForkPoolWorker-3] shopping.tasks.order_tasks.process_order_heavy_tasks[4db8975c-37ae-476a-aa71-6827272f618c]: 주문 무거운 작업 시작: order_id=2485",
+   "[2026-12-22 20:10:51,141: ERROR/MainProcess] Process 'ForkPoolWorker-3' pid:23 exited with 'signal 9 (SIGKILL)'",
+   "[2026-12-22 20:10:51,281: INFO/ForkPoolWorker-2] shopping.tasks.order_tasks.process_order_heavy_tasks[4db8975c-37ae-476a-aa71-6827272f618c]: 주문 무거운 작업 시작: order_id=2485",
+   "[2026-12-22 20:10:51,334: INFO/ForkPoolWorker-2] shopping.tasks.order_tasks.process_order_heavy_tasks[4db8975c-37ae-476a-aa71-6827272f618c]: 주문 무거운 작업 완료: order_id=2485"
+  ],
+  "times_finished": 1
+ },
+ "stock_before": {
+  "52": 99698,
+  "53": 99989
+ },
+ "stock_after": {
+  "52": 99697,
+  "53": 99988
+ },
+ "stock_taken": {
+  "52": 1,
+  "53": 1
+ },
+ "stock_expected": 1,
+ "left_in_queue": 0,
+ "left_unacknowledged": 0
+}
