@@ -68,7 +68,7 @@ class FakeGemini:
             return self.defaults.get(model, DAILY_QUOTA)
 
     @contextmanager
-    def serve(self) -> Iterator["FakeGemini"]:
+    def serve(self, host: str = "127.0.0.1", port: int = 0) -> Iterator["FakeGemini"]:
         fake = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -89,10 +89,10 @@ class FakeGemini:
             def log_message(self, *args: Any) -> None:
                 return None
 
-        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        server = ThreadingHTTPServer((host, port), Handler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
-        self.url = f"http://127.0.0.1:{server.server_address[1]}"
+        self.url = f"http://{host}:{server.server_address[1]}"
         try:
             yield self
         finally:
