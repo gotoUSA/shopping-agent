@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Write deploy/.env from Parameter Store (002 D7). Prints names, never values.
 # A second run fetches changed secrets and keeps the agent version that is running;
-# `docker compose up -d` then restarts what uses them.
+# `docker compose up -d` then restarts what uses them. Two live in the
+# database as well: DEMO_SHOP_PASSWORD (then run set_demo_password.sh) and
+# POSTGRES_PASSWORD (do not change it on a running server).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=/dev/null

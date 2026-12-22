@@ -22,6 +22,13 @@ POLL_SECONDS=1
 new="${1:?usage: update.sh <tag>}"
 cd "$(dirname "$0")"
 
+# One at a time, whoever starts it: of two at once, the one that goes back would undo
+# the other. Not on Git Bash, which has no flock.
+if command -v flock >/dev/null; then
+  exec 9>.update.lock
+  flock -n 9 || { echo "another update is running, nothing done" >&2; exit 1; }
+fi
+
 # Without the quotes, as compose reads it.
 value() { sed -n "s/^$1=//p" .env | tr -d "\"'"; }
 

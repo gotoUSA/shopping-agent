@@ -227,3 +227,14 @@ def test_update_certificate_is_checked_except_on_localhost(update, site, skips_c
     # compose accepts a quoted value too, so the script has to
     assert f"https://{site.strip('"')}/healthz" in r.curl
     assert ("-k" in r.curl.split()) is skips_check
+
+
+@pytest.mark.skipif(shutil.which("flock") is None, reason="no flock on Windows")
+def test_update_while_another_one_runs_touches_nothing(update, tmp_path):
+    with subprocess.Popen(["flock", str(tmp_path / ".update.lock"), "sh", "-c", "echo held; read _"],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as other:  # fmt: skip
+        assert other.stdout.readline() == "held\n"
+        r = update()
+        other.communicate("\n")
+    assert (r.code, r.running, r.calls) == (1, "old", []), r.output
+    assert update().code == 0  # and it is free again afterwards

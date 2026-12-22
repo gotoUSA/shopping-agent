@@ -1,4 +1,4 @@
-"""deploy/remote_update.sh and deploy/server/make_env.sh (002 D7, D8).
+"""deploy/remote_update.sh, deploy/server/make_env.sh and restore.sh (002 D7, D8, D10).
 
 The scripts run as they are; ``aws`` and ``sleep`` are shell functions loaded through
 BASH_ENV. Not the real AWS. The whole server, with a fake S3 and Parameter Store, was
@@ -21,6 +21,11 @@ DEPLOY = Path(__file__).resolve().parents[2] / "deploy"
 pytestmark = pytest.mark.skipif(BASH is None, reason="no bash")
 
 FAKES = r"""
+docker() {
+  echo "docker $*" >>"$STATE/calls"
+  [[ -z "$DOCKER_FAILS_AT" || "$*" != *"$DOCKER_FAILS_AT"* ]]
+}
+mktemp() { echo "$STATE/dump"; }
 sleep() { SECONDS=$((SECONDS + $1)); }
 aws() {
   echo "$*" >>"$STATE/calls"
@@ -40,6 +45,7 @@ aws() {
     *ResponseCode*) echo 1 ;;
     esac ;;
   "ssm get-parameters-by-path") cat "$STATE/parameters" ;;
+  "s3 cp") echo dump >"${!#}" ;;
   *) echo "unexpected aws $*" >&2; return 1 ;;
   esac
 }
@@ -55,7 +61,7 @@ def script(tmp_path):
     (state / "calls").write_text("")
     (tmp_path / "fakes.sh").write_text(FAKES, newline="\n")
     (tmp_path / "server").mkdir()
-    for name in ("remote_update.sh", "server/make_env.sh"):
+    for name in ("remote_update.sh", "server/make_env.sh", "server/restore.sh", "server/set_demo_password.sh", "server/set_shop_passwords.py"):
         shutil.copy(DEPLOY / name, tmp_path / name)
 
     def run(name, *args, parameters="", **world):
@@ -66,6 +72,9 @@ def script(tmp_path):
                 **os.environ,
                 "BASH_ENV": (tmp_path / "fakes.sh").as_posix(),
                 "STATE": state.as_posix(),
+                "SEEDED": (state / "seeded").as_posix(),
+                "BUCKET": "bucket",
+                "DOCKER_FAILS_AT": "",
                 "CONF": (tmp_path / "server.conf").as_posix(),
                 **world,
             },
@@ -184,3 +193,39 @@ def test_make_env_missing_or_unusable_secret_leaves_the_old_file(script, bad):
 def test_make_env_file_is_readable_by_its_owner_only(script):
     r = make_env(script, store())
     assert (r.folder / ".env").stat().st_mode & 0o777 == 0o600
+
+
+# --- restore.sh -----------------------------------------------------------------
+
+DROP_LIVE = "dropdb -U shopping_user --if-exists --force shopping_db"
+
+
+def restore(script, **world):
+    make_env(script, store())
+    r = script("server/restore.sh", "seed/shop.dump", parameters=store(), **world)
+    r.docker = [c for c in r.calls if c.startswith("docker")]
+    r.seeded = (r.folder / "state" / "seeded").exists()
+    return r
+
+
+@pytest.mark.parametrize("fails_at", ["pg_restore", "DEMO_SHOP_PASSWORD"])
+def test_restore_that_fails_leaves_the_live_database_and_the_site_alone(script, fails_at):
+    # a dump that is cut off, or one without the demo account
+    r = restore(script, DOCKER_FAILS_AT=fails_at)
+    assert r.code != 0
+    assert not [c for c in r.docker if c.endswith(DROP_LIVE) or " stop " in c]
+    assert not r.seeded
+
+
+def test_restore_sets_the_password_in_the_new_database_before_the_site_starts(script):
+    r = restore(script)
+    assert r.code == 0, r.output
+
+    def at(text):
+        [i] = [i for i, c in enumerate(r.docker) if text in c]
+        return i
+
+    start = max(i for i, c in enumerate(r.docker) if c.endswith("up -d"))
+    assert at("pg_restore") < at("DATABASE_NAME=shopping_db_new") < at(" stop web") < at("RENAME TO shopping_db") < start
+    assert r.seeded  # bootstrap.sh will not load the seed over it
+    assert SECRETS["DEMO_SHOP_PASSWORD"] not in " ".join(r.calls)

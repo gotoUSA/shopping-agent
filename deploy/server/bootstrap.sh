@@ -5,7 +5,6 @@ set -euo pipefail
 cd "$(dirname "$0")"
 # shellcheck source=/dev/null
 . "${CONF:-/etc/shopping-agent.conf}"
-seeded=/var/lib/shopping-agent/seeded
 
 log() { echo "$(date +%T) $*"; }
 
@@ -19,11 +18,9 @@ fi
 docker compose -f ../compose.yml pull -q --policy missing
 
 # Once: running this again must not throw away the orders made since.
-if [ ! -e "$seeded" ]; then
+if [ ! -e "$SEEDED" ]; then
   log "database"
-  ./restore.sh seed/shop.dump
-  mkdir -p "$(dirname "$seeded")"
-  touch "$seeded"
+  ./restore.sh seed/shop.dump # leaves $SEEDED behind
 fi
 docker compose -f ../compose.yml up -d
 

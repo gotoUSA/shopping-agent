@@ -108,14 +108,10 @@ resource "aws_ssm_document" "deploy" {
       action = "aws:runShellScript"
       name   = "update"
       inputs = {
-        # Pulling the image, 60 s for the new version, 60 s for the old one.
-        timeoutSeconds = "600"
-        # The lock: update.sh does not stop a second one, started by hand for example.
-        runCommand = [
-          "exec 9>/run/shopping-agent-update.lock",
-          "flock -n 9 || { echo 'another update is running, nothing done' >&2; exit 1; }",
-          "exec /opt/shopping-agent/deploy/update.sh {{ tag }}",
-        ]
+        # Far more than a pull and twice 60 s take: a script that is killed here
+        # could not go back to the old version.
+        timeoutSeconds = "1800"
+        runCommand     = ["exec /opt/shopping-agent/deploy/update.sh {{ tag }}"]
       }
     }]
   })

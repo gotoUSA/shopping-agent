@@ -8,8 +8,8 @@
 set -euo pipefail
 tag="${1:?usage: remote_update.sh <tag>}"
 POLL_SECONDS=5
-# Longer than the 600 s the command itself gets on the server (infra/iam.tf).
-WAIT_SECONDS=720
+# Longer than the 1800 s the command itself gets on the server (infra/iam.tf).
+WAIT_SECONDS=1920
 
 instance="$(aws ec2 describe-instances \
   --filters Name=tag:Name,Values=shopping-agent Name=instance-state-name,Values=running \

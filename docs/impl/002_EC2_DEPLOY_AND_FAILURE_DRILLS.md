@@ -64,6 +64,8 @@ Baldur
   - 카드 거절 같은 4xx는 장애로 세지 않는다. `protected`에는 오류 종류를 빼는 인자가 없으므로, 4xx는 예외가 아니라 값으로 돌려받아 바깥에서 기존 오류로 바꾼다. 네트워크 오류와 5xx만 실패로 센다.
   - 서킷이 열려 막힌 호출은 쇼핑몰이 아는 오류(`TossPaymentError`, `NETWORK_ERROR`)로 바꾼다. 바꾸지 않으면 `call_toss_confirm_api`의 `except`에 걸리지 않아 결제가 진행 중 상태로 남는다.
   - 다른 결함을 찾으면 `docs/shop-findings.md`에 기록만 한다. 기존 테스트가 깨지거나 B6의 비교가 나쁘면 합치지 않고 결과만 적는다.
+- D14 (G1): 쇼핑몰 이미지는 PC에서 만들어 비공개 S3 버킷에 올리고, 서버가 처음 켜질 때 내려받아 쓴다. [사용자 결정 2026-12-22] DB 복사본도 같은 길로 가야 해서 새로 늘어나는 단계가 없다. GHCR로 올리면 새 토큰과 이미지 공개가 필요하고, 이 저장소의 Actions가 만들면 쇼핑몰 `main`을 먼저 push해야 한다. 올리는 버전은 F8 수정이 들어간 `2df075b7`이고, 웹과 두 워커가 같은 이미지로 함께 시작하므로 교체 순서 문제가 없다.
+- D15: B6은 서버에서 하지 않는다. [사용자 결정 2026-12-22] 이유는 [서버 실험 예상](../drills/SERVER.md).
 
 ## 고장 실험
 
@@ -104,7 +106,8 @@ B2와 B4는 로컬에서도 확인한 적이 있는 동작이다. 서버에서 �
 
 | 파일 | 변경 |
 |---|---|
-| `infra/*.tf` | (new) EC2, 보안 그룹, IAM 역할과 OIDC, S3, 예산 알림 |
+| `infra/*.tf`, `infra/user_data.sh.tftpl` | (new) EC2, 보안 그룹, IAM 역할과 OIDC, S3, 예산 알림, 배포용 SSM 문서, 첫 시작 스크립트 |
+| `deploy/server/`, `deploy/remote_update.sh` | (new) 비밀값, 시드, 첫 시작, 덤프와 복구, 데모 비밀번호, Actions에서 서버 교체를 부르는 스크립트 |
 | `Dockerfile`, `deploy/shop.Dockerfile` | (new) 에이전트와 쇼핑몰 이미지. 쇼핑몰 저장소에는 넣지 않음 |
 | `deploy/compose.yml`, `deploy/Caddyfile`, `deploy/update.sh` | (new) 서버 구성, 교체와 되돌리기 |
 | `deploy/baldur_check/` | (new) Baldur 확인용 앱, 외부 API와 토스 역할의 mock 서버 |
@@ -117,7 +120,7 @@ B2와 B4는 로컬에서도 확인한 적이 있는 동작이다. 서버에서 �
 
 ## 성공 기준
 
-> 확인 2026-12-22 @ 6172749(쇼핑몰 브랜치 9978b7b9): 1/10 통과(직접 확인 0, 건너뜀 9). 3단계까지 구현했다. 남은 기준은 모두 EC2나 뒤 단계가 필요하다. 로컬에서 본 것은 끝의 "구현 기록"에 적었고 체크하지 않았다.
+> 확인 2026-12-22 @ 4단계: 1/10 통과(직접 확인 0, 건너뜀 9). 4단계까지 구현했다. 남은 기준은 모두 EC2가 필요하다. 로컬에서 본 것은 끝의 "구현 기록"에 적었고 체크하지 않았다.
 
 `$HOST`는 배포한 주소다. "실제"는 EC2에서 확인한다는 뜻이다.
 
@@ -125,7 +128,7 @@ B2와 B4는 로컬에서도 확인한 적이 있는 동작이다. 서버에서 �
   Verify: `curl -sI http://$HOST` → 308, `curl -s https://$HOST/healthz` → 200과 SHA
 - [ ] (실제) 밖에서 열린 포트는 80과 443뿐이고, 인증 없이는 데모 화면과 상담 API가 401이다 (covers D5, D6) (건너뜀: EC2는 6단계부터)
   Verify: 22, 5432, 6379, 8000, 8100 연결 → 모두 실패. `curl -s -o /dev/null -w '%{http_code}' https://$HOST/chat -X POST` → 401
-- [ ] 비밀값이 저장소, Terraform 상태 파일, 이미지, Actions 로그에 없다 (covers D7) (건너뜀: Terraform 상태 파일과 Actions 로그는 4단계와 6단계부터)
+- [ ] 비밀값이 저장소, Terraform 상태 파일, 이미지, Actions 로그에 없다 (covers D7) (건너뜀: Terraform 상태 파일과 Actions 로그는 6단계부터)
   Verify: 이번 배포용 비밀값 각각을 `git log -p`, `terraform.tfstate`, 이미지 파일, `gh run view --log`에서 검색 → 0건
 - [ ] (실제) push하면 사람이 서버에 들어가지 않아도 새 버전이 되고, GitHub에 저장된 AWS 키가 없다 (covers D8) (건너뜀: EC2는 6단계부터)
   Verify: `gh run watch` → 성공, `/healthz` → 새 SHA, `gh secret list` → AWS 키 없음
@@ -238,6 +241,48 @@ B1 로컬 측정(2026-12-22, 3단계 전). 방법과 예상은 [B1 로컬 실행
 - 서킷은 프로세스마다 따로 열린다(2단계에서 본 것과 같음). 워커 프로세스 2개가 각각 5번씩 실패해야 해서 열리기까지 약 105초 걸렸다.
 - 켠 워커 프로세스는 첫 승인 호출이 약 1초 늦다(Baldur를 불러오고 준비하는 시간, 짧은 실행에서 한 번 봄).
 
+4단계(2026-12-22, AWS에는 아무것도 만들지 않음). 서버 실험의 예상은 [서버 실험](../drills/SERVER.md)에 커밋했다.
+
+흐름: PC에서 `deploy/server/secrets.sh put`(비밀값을 Parameter Store에)과 `prepare_seed.sh`(쇼핑몰 이미지와 DB 덤프) → `terraform apply` → 서버가 `user_data`로 Docker를 설치하고 `bootstrap.sh`가 비밀값, 이미지, DB, 컨테이너, 덤프 타이머를 차례로 준비한다. 그 뒤 push는 `deploy.yml`이 처리한다.
+
+확인한 것과 방법:
+
+- 문법: `terraform fmt -check`, `validate`(1.17.3, AWS provider 6.75.0), `actionlint` 1.7.12, `shellcheck`. 모두 컨테이너로 돌렸다. `plan`과 `apply`는 하지 않았다.
+- 첫 시작 전체: systemd를 켠 Amazon Linux 2023 컨테이너에서 `user_data`를 끝까지 돌렸다. S3와 Parameter Store는 가짜(moto), GHCR은 로컬 레지스트리다. 앱 컨테이너는 PC의 Docker에 띄웠다. 3분 51초 뒤 `/healthz` 200, 4일 뒤로 잡힌 삭제 타이머와 하루 두 번 덤프 타이머, 인증 없는 `/chat` 401을 확인했다. 아래 반례로 스크립트를 고친 뒤에는 복구, 교체, 비밀값 부분만 다시 돌렸고 첫 시작 전체는 다시 돌리지 않았다.
+- D9: 정상 버전 교체 7초. 깨진 버전은 69초 뒤 이전 버전으로 돌아가고 종료 코드 1.
+- D10: 덤프 → DB 볼륨 삭제 → 복구가 19초. 덤프 뒤에 만든 주문 3건만 잃었다. 고친 `restore.sh`는 실제 PostgreSQL에서 잘린 덤프를 주면 기존 DB와 화면을 그대로 둔다.
+- D7: 복구한 DB에서 `probe_buyer`는 새 비밀번호로만 로그인된다(예전 비밀번호는 400). 로컬 스택의 비밀번호도 새로 바꿨다.
+
+정하고 알게 된 것:
+
+- OIDC: 이 저장소는 2026-07-15 뒤에 만들어져 GitHub 토큰의 `sub`에 변하지 않는 ID가 들어간다(`repo:소유자@ID/저장소@ID:ref:...`, [GitHub 문서](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws)). 예전 모양으로 역할을 만들면 배포가 권한 오류로 실패한다. 값은 API로 읽어 `terraform.tfvars`에 넣는다.
+- D8: GitHub의 역할은 셸이 아니라 "이 이름표로 교체"라는 SSM 문서 하나만 부를 수 있다. 역할 이름(ARN)에는 계정 번호가 들어 있어 변수가 아니라 GitHub secret에 둔다. AWS 키는 아니다.
+- D8: AWS를 준비하기 전에는 저장소 변수 `DEPLOY_ENABLED`가 없어 `deploy` 작업을 건너뛴다. 테스트와 이미지 올리기는 돈다. `ci.yml`은 push 때 혼자 돌지 않고 `deploy.yml`의 첫 작업으로 돈다.
+- GHCR 패키지는 처음에 비공개다([GitHub 문서](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)). 서버는 로그인 없이 받으므로 첫 push 뒤에 한 번 공개로 바꿔야 한다. 바꾸지 않으면 첫 시작이 실패한다.
+- 배포는 이미지만 바꾼다. `compose.yml`이나 서버 스크립트가 바뀐 커밋은 서버의 `/opt/shopping-agent`에서 따로 받아야 한다.
+- 주소는 `<IP>.sslip.io`다(가입 필요 없음). Public Suffix List에 없어서 Let's Encrypt의 "도메인마다 7일에 50장"([문서](https://letsencrypt.org/docs/rate-limits/))을 다른 사용자와 나눠 쓴다. 발급이 막히면 `site_address`에 다른 이름을 준다. "위험" 표의 시험용 인증서 서버는 넣지 않았다. 세울 때마다 IP와 이름이 달라져 같은 이름의 한도에는 걸리지 않는다.
+- 고정 IP는 서버가 켜진 뒤에 붙고 그때 연결이 끊기므로, 첫 시작은 고정 IP가 붙을 때까지 기다린 뒤에 내려받는다.
+- 컨테이너는 서버의 AWS 권한을 얻지 못하게 했다(IMDSv2, hop 1).
+- 예산: 새 계정의 크레딧을 빼고 센다. 넣으면 쓴 돈이 0으로 보여 알림이 오지 않는다.
+- D2: T3는 처음 켤 때 크레딧이 없다([문서](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-credits-baseline-concepts.html)). 막 세운 서버는 CPU 0.4개로 돈다. E9의 "크레딧이 떨어진 뒤"는 10분 부하로는 볼 수 없어 막 세운 서버에서 잰다.
+- 비밀값은 Terraform 밖에 있으므로 `terraform destroy` 뒤에 `secrets.sh delete`로 지운다.
+- 저장소에 비밀번호가 있는 시험 계정은 둘이 더 있다(`probe_buyer2`, `eval_customer`). 서버에서는 로그인할 수 없게 막는다.
+- 요금("위험" 절의 확인할 것): Parameter Store 표준 매개변수와 EC2에 대한 Session Manager, Run Command는 추가 요금이 없다([요금표](https://aws.amazon.com/systems-manager/pricing/)). 동작이 없는 예산도 무료다([요금표](https://aws.amazon.com/aws-cost-management/aws-budgets/pricing/)). S3의 서울 요금과 부가세는 확인하지 못했다.
+
+반례 찾기(주장 10개): 5개에서 반례가 나왔다. 다음은 모두 고쳤다.
+
+| 반례 | 고친 것 |
+|---|---|
+| 복구 도중의 빈 DB가 가장 새 덤프가 됨. 끝이 잘린 덤프는 목록만 읽으면 정상으로 보여, 복구하면 기존 DB를 잃음 | 새 DB에 먼저 되살리고 비밀번호까지 바꾼 뒤 이름을 바꾼다 |
+| 손으로 돌린 `update.sh`와 배포가 겹치면 서로 되돌림 | 잠금을 SSM 문서에서 `update.sh` 안으로 옮김 |
+| SSM의 600초 제한에 걸려 강제 종료되면 되돌리지 못함 | 1,800초로 늘림. 그보다 오래 걸리면 여전히 되돌리지 못한다 |
+| 손으로 복구한 뒤 `bootstrap.sh`를 다시 돌리면 시드가 덮어씀 | 복구가 끝나는 순간 표시를 남긴다 |
+| 빈 볼륨에서 PostgreSQL의 임시 서버를 준비된 것으로 봄 | 상태 확인을 TCP로 한다(재현 안 함) |
+| 비밀번호를 Parameter Store에서 바꾸고 복구하면 예전 값이 쓰임 | 복구할 때 비밀값을 다시 읽는다 |
+| 배포 역할이 SSM 출력 파일을 덤프 자리에 쓸 수 있음 | `.dump`로 끝나는 것만 고른다 |
+
+확인 안 함(AWS나 GitHub가 있어야 함): `terraform plan`과 `apply`, IAM 정책이 충분하고 과하지 않은지, OIDC 로그인, SSM 명령, GHCR 올리기와 받기, 인증서 발급, 고정 IP로 자기 자신에게 접속, 4일 뒤 삭제, 예산 메일, 실제 EC2의 부팅.
+
 ## 테스트 평가
 
 1단계 코드만 다룬다. 2026-12-21에 테스트를 썼다. 2단계는 이 절 끝에 있다.
@@ -348,6 +393,34 @@ F8 수정의 반례 찾기: 주장 8개 중 6개에 반례가 나왔다. 위의 
 
 테스트하지 않은 것: 켰는데 Baldur가 설치되지 않은 경우(결제가 진행 중으로 남을 것으로 봄, 코드만 읽음). 켠 채로 Redis가 꺼지는 경우.
 
+### 4단계
+
+2026-12-22에 테스트를 썼다. AWS 명령은 가짜다.
+
+| 대상 | 기법 | 종류 | 테스트 |
+|---|---|---|---|
+| `remote_update.sh`: 서버의 결과 여섯 가지, 서버가 정확히 하나일 때만 명령을 보냄 | 상태 전이, 동등 분할 | 동작 확인 | `tests/integration/test_server_scripts.py` |
+| `make_env.sh`: 필요한 이름이 모두 있음, 값을 찍지 않음, 배포된 버전을 지킴, 빠진 값이 있으면 예전 파일을 둠, 권한 600 | 예외와 가장자리, 부작용 | 동작 확인 | 같음 |
+| `restore.sh`: 실패하면 기존 DB와 화면을 건드리지 않음, 비밀번호를 바꾼 뒤에 화면을 켬 | 순서, 부작용 | 동작 확인 | 같음 |
+| `update.sh`: 다른 교체가 도는 중이면 아무것도 하지 않음 | 동시성 | 동작 확인 | `tests/integration/test_update_script.py`(리눅스에서만) |
+| `deploy.yml`: 스위치가 없으면 AWS에 닿는 작업이 없음, 한 번에 하나, 테스트 다음에 | 사양 값 | 사양 값 확인 | `tests/unit/test_deploy_workflow.py` |
+| 데모 화면의 쇼핑몰 비밀번호를 환경변수로 받음 | 동등 분할 | 동작 확인 | `tests/unit/test_demo_password.py` |
+
+| 약속 | 깨뜨린 코드 | 실패한 테스트 | 처음부터 잡음 |
+|---|---|---|---|
+| 서버가 실패하면 Actions도 실패 | 마지막 상태 비교를 `true`로 | `..._is_green_only_when_the_server_says_success` 5개 | 예 |
+| 서버가 하나일 때만 보냄 | 검사 삭제 | `..._without_exactly_one_server_sends_nothing` 3개 | 예 |
+| 비밀값을 다시 읽어도 배포된 버전을 지킴 | 항상 첫 버전 | `..._keeps_the_deployed_version_...` | 예 |
+| 비밀값이 빠지면 멈춤 | 검사 삭제 | `..._missing_or_unusable_secret_...` | 예 |
+| 값을 찍지 않음 | `.env`를 출력 | `..._prints_no_value` | 예 |
+| AWS 준비 전 push는 서버를 건드리지 않음 | `if` 삭제 | `test_deploy_touches_aws_only_...` | 예 |
+| 한 번에 하나 | `cancel-in-progress: true` | `test_deploy_runs_one_at_a_time_...` | 예 |
+| 화면은 환경변수의 비밀번호를 씀 | 상수로 되돌림 | `test_login_uses_the_given_password_...` | 예 |
+| 실패한 복구는 기존 DB를 두고, 비밀번호가 먼저 | 고치기 전의 `restore.sh` | `test_restore_...` 2개 | 아니요(반례 검토) |
+| 교체는 한 번에 하나 | 잠금 삭제 | `test_update_while_another_one_runs_...` | 아니요(반례 검토) |
+
+테스트하지 않은 것: `infra/*.tf`는 문법만 확인했다. `bootstrap.sh`, `backup.sh`, `secrets.sh`, `prepare_seed.sh`, `user_data`는 손으로 한 번씩 돌렸고 자동 테스트는 없다.
+
 ## 벗어남
 
 | # | 문서 문장(위치) | 코드가 대신 하는 것 | 이유(근거 파일:줄) | 승인 |
@@ -359,5 +432,7 @@ F8 수정의 반례 찾기: 주장 8개 중 6개에 반례가 나왔다. 위의 
 | 5 | "`sysrq`로 저장 없이" (E5), "E5와 같은 방법" (B3) | 로컬에서는 Redis 전용 가상 디스크를 저장 없이 끊고 모든 컨테이너를 강제 종료해 흉내 낸다. 서버에서는 문서대로 한다 | `sysrq`는 이 PC의 다른 컨테이너가 쓰는 VM까지 끊는다. `deploy/drills/crash_disk.py` | 사용자, 2026-12-21 |
 | 6 | "고치는 곳: `shopping/utils/toss_payment.py`의 `confirm_payment`가 토스에 보내는 부분 한 곳, Baldur를 켜는 설정, 의존성" (D13) | `.env.example`에 환경변수 설명 한 줄, `shopping/tests/conftest.py`에 테스트마다 서킷을 새로 만드는 준비를 더한다 | 환경변수를 알리고, 켠 채로 기존 테스트를 돌리는 데 필요하다. 쇼핑몰 브랜치 `c81351c9` | 해당 없음, 동작 변화 없음 |
 | 7 | "고치는 곳: `shopping/utils/toss_payment.py`의 `confirm_payment`가 토스에 보내는 부분 한 곳" (D13) | `shopping/tasks/payment_tasks.py`와 `shopping/constants.py`도 고친다. 답을 못 받고 재시도를 다 쓴 결제는 30초 뒤 토스에 조회한 다음 완료하거나 되돌린다 | F8: 승인된 결제를 조회 없이 되돌려 돈만 나간다. B6 1차에서 확인. 쇼핑몰 브랜치 `9978b7b9` | 사용자, 2026-12-22 |
+| 8 | "연습 때는 Let's Encrypt 시험용 서버를 쓴다" (위험) | 넣지 않는다 | 세울 때마다 IP와 이름이 달라져 같은 이름의 한도에 걸리지 않는다. 시험용 인증서로는 `update.sh`의 인증서 확인이 실패한다 | 승인 전 |
+| 9 | "실험 E1~E10과 B1~B6의 ... 결과가 모두 적혀 있다" (성공 기준), "B6은 서버에서 한 번 더 한다" (Baldur 실험) | 서버에서 B6을 하지 않는다 | D15 | 사용자, 2026-12-22 |
 
 1단계에 적은 것: D11의 `BALDUR_REDIS_URL`은 벗어남이 아니라 아직 안 한 단계(2단계)다.

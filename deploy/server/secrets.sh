@@ -46,7 +46,8 @@ put)
   ;;
 names) names ;;
 delete)
-  for name in $(names); do
+  there="$(names)" # on its own line: a failure here has to stop the script
+  for name in $there; do
     aws ssm delete-parameter --name "$name"
     echo "deleted $name"
   done

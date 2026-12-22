@@ -46,7 +46,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: build
-        run: echo "tag=$(AGENT_IMAGE="$IMAGE" deploy/build.sh agent)" >>"$GITHUB_OUTPUT"
+        run: |
+          tag="$(AGENT_IMAGE="$IMAGE" deploy/build.sh agent)"
+          echo "tag=$tag" >>"$GITHUB_OUTPUT"
       - run: docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<<"$TOKEN"
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -58,7 +60,7 @@ jobs:
     needs: image
     if: vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     permissions:
       contents: read
       id-token: write # for the short-lived AWS credentials, instead of a stored key

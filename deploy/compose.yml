@@ -95,8 +95,9 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
     volumes:
       - db_data:/var/lib/postgresql/data
+    # -h: while a new volume is set up, a temporary server answers on the socket only.
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U shopping_user -d shopping_db"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U shopping_user -d shopping_db"]
       interval: 2s
       retries: 20
 
