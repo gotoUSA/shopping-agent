@@ -1,0 +1,508 @@
+{
+ "started": "2026-12-22T14:55:23+09:00",
+ "gemini": "real",
+ "agent_version": "b07e34a85c3d",
+ "model": "gemini-3.5-flash-lite",
+ "fallback_model": "gemini-3.6-flash",
+ "retry_minutes": "1,2,4,8,15",
+ "seconds_left_on_first_token": 1696,
+ "customers": 12,
+ "sent_within_seconds": 0.04,
+ "answered": 12,
+ "failed_with_notice": 0,
+ "still_waiting": 0,
+ "lost": 0,
+ "delayed": 0,
+ "answers_with_own_order": 12,
+ "answers_with_another_customers_order": 0,
+ "longest_wait_seconds": 100.1,
+ "gemini_429_by_model": {
+  "gemini-3.5-flash-lite": 7
+ },
+ "gemini_answers": {
+  "gemini-3.5-flash-lite 200": 24,
+  "gemini-3.5-flash-lite 429": 7
+ },
+ "chats": [
+  {
+   "customer": "drill_b1_05",
+   "events": [
+    [
+     "step",
+     1.5
+    ],
+    [
+     "message",
+     2.7
+    ],
+    [
+     "done",
+     2.7
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 2.7,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_02",
+   "events": [
+    [
+     "step",
+     3.8
+    ],
+    [
+     "message",
+     4.4
+    ],
+    [
+     "done",
+     4.4
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 4.4,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_08",
+   "events": [
+    [
+     "step",
+     1.4
+    ],
+    [
+     "message",
+     5.4
+    ],
+    [
+     "done",
+     5.4
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 5.4,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_09",
+   "events": [
+    [
+     "step",
+     3.4
+    ],
+    [
+     "message",
+     6.1
+    ],
+    [
+     "done",
+     6.1
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 6.1,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_04",
+   "events": [
+    [
+     "step",
+     2.7
+    ],
+    [
+     "message",
+     7.6
+    ],
+    [
+     "done",
+     7.6
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 7.6,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_06",
+   "events": [
+    [
+     "step",
+     6.5
+    ],
+    [
+     "message",
+     39.1
+    ],
+    [
+     "done",
+     39.1
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 39.1,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_10",
+   "events": [
+    [
+     "step",
+     4.8
+    ],
+    [
+     "message",
+     96.1
+    ],
+    [
+     "done",
+     96.1
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 96.1,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_01",
+   "events": [
+    [
+     "step",
+     3.8
+    ],
+    [
+     "message",
+     96.4
+    ],
+    [
+     "done",
+     96.4
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 96.4,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_07",
+   "events": [
+    [
+     "step",
+     4.0
+    ],
+    [
+     "message",
+     96.5
+    ],
+    [
+     "done",
+     96.5
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 96.5,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_03",
+   "events": [
+    [
+     "step",
+     5.2
+    ],
+    [
+     "message",
+     98.9
+    ],
+    [
+     "done",
+     98.9
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 98.9,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_12",
+   "events": [
+    [
+     "step",
+     4.4
+    ],
+    [
+     "message",
+     99.6
+    ],
+    [
+     "done",
+     99.6
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 99.6,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_11",
+   "events": [
+    [
+     "step",
+     4.3
+    ],
+    [
+     "message",
+     100.1
+    ],
+    [
+     "done",
+     100.1
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 100.1,
+   "own_order_in_answer": true
+  }
+ ],
+ "gemini_calls": [
+  {
+   "at": 0.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 1.15
+  },
+  {
+   "at": 0.2,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 1.28
+  },
+  {
+   "at": 1.5,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 1.19
+  },
+  {
+   "at": 0.2,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 2.52
+  },
+  {
+   "at": 0.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 3.2
+  },
+  {
+   "at": 0.2,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 3.59
+  },
+  {
+   "at": 0.2,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 3.57
+  },
+  {
+   "at": 3.8,
+   "model": "gemini-3.5-flash-lite",
+   "status": 429,
+   "quotas": [
+    "GenerateRequestsPerMinutePerProjectPerModel-FreeTier=15"
+   ],
+   "retry_delay": "32s",
+   "seconds": 0.12
+  },
+  {
+   "at": 0.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 3.8
+  },
+  {
+   "at": 0.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 4.08
+  },
+  {
+   "at": 0.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 4.2
+  },
+  {
+   "at": 3.8,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 0.65
+  },
+  {
+   "at": 0.2,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 4.65
+  },
+  {
+   "at": 0.2,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 5.01
+  },
+  {
+   "at": 1.5,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 3.98
+  },
+  {
+   "at": 3.5,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 2.62
+  },
+  {
+   "at": 0.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 6.25
+  },
+  {
+   "at": 2.8,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 4.91
+  },
+  {
+   "at": 36.0,
+   "model": "gemini-3.5-flash-lite",
+   "status": 429,
+   "quotas": [
+    "GenerateRequestsPerMinutePerProjectPerModel-FreeTier=15"
+   ],
+   "retry_delay": "59s",
+   "seconds": 0.24
+  },
+  {
+   "at": 36.0,
+   "model": "gemini-3.5-flash-lite",
+   "status": 429,
+   "quotas": [
+    "GenerateRequestsPerMinutePerProjectPerModel-FreeTier=15"
+   ],
+   "retry_delay": "59s",
+   "seconds": 0.25
+  },
+  {
+   "at": 36.0,
+   "model": "gemini-3.5-flash-lite",
+   "status": 429,
+   "quotas": [
+    "GenerateRequestsPerMinutePerProjectPerModel-FreeTier=15"
+   ],
+   "retry_delay": "59s",
+   "seconds": 0.26
+  },
+  {
+   "at": 36.0,
+   "model": "gemini-3.5-flash-lite",
+   "status": 429,
+   "quotas": [
+    "GenerateRequestsPerMinutePerProjectPerModel-FreeTier=15"
+   ],
+   "retry_delay": "59s",
+   "seconds": 0.27
+  },
+  {
+   "at": 36.0,
+   "model": "gemini-3.5-flash-lite",
+   "status": 429,
+   "quotas": [
+    "GenerateRequestsPerMinutePerProjectPerModel-FreeTier=15"
+   ],
+   "retry_delay": "59s",
+   "seconds": 0.26
+  },
+  {
+   "at": 36.0,
+   "model": "gemini-3.5-flash-lite",
+   "status": 429,
+   "quotas": [
+    "GenerateRequestsPerMinutePerProjectPerModel-FreeTier=15"
+   ],
+   "retry_delay": "59s",
+   "seconds": 0.27
+  },
+  {
+   "at": 36.0,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 3.21
+  },
+  {
+   "at": 95.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 0.9
+  },
+  {
+   "at": 95.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 1.11
+  },
+  {
+   "at": 95.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 1.25
+  },
+  {
+   "at": 95.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 3.69
+  },
+  {
+   "at": 95.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 4.38
+  },
+  {
+   "at": 95.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "seconds": 4.83
+  }
+ ]
+}
