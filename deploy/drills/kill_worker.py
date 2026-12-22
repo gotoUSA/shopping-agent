@@ -71,7 +71,8 @@ def active_jobs() -> list[dict]:
 
 def republish_like_beat(stop: threading.Event) -> None:
     while not stop.wait(REPUBLISH_EVERY_SECONDS):
-        compose("exec", "-T", "shop", "celery", "-A", "myproject", "call", REPUBLISH, check=False)
+        compose("exec", "-T", "shop", "celery", "-A", "myproject", "call", REPUBLISH,
+                "--queue", "order_processing", check=False)
         log("asked for the stalled orders to be sent again")
 
 
