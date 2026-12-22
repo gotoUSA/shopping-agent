@@ -1,0 +1,150 @@
+# 003: 서버 고장 알림
+
+> 목표: 서버가 고장 나 고객이 상담이나 주문을 할 수 없으면, 서버가 꺼져 있어도 운영자가 Slack으로 안다.
+
+## 보장 문장
+
+서버가 꺼지거나, 디스크가 차거나, DB·Redis·쇼핑몰·에이전트가 멈춰 고객이 상담이나 주문을 할 수 없는 상태가 이어지면, 서버가 완전히 꺼져 있어도 5분 안에 운영자의 Slack에 무엇이 안 되는지 적힌 메시지가 오고, 돌아오면 복구 메시지가 온다. (2026-12-23 사용자 확인)
+
+약속하지 않는 것: 고장을 자동으로 고치는 것, 고장 전에 미리 알리는 것(디스크 80% 등), 1~2분 안에 스스로 돌아온 짧은 끊김, Gemini 장애, 느려짐, Slack이나 감시하는 쪽 자체가 멈춘 경우.
+
+## 문제
+
+계기: 관측. 002의 E8에서 디스크를 채우자 주문이 약 40초 막혔는데 알림이 오지 않았고 `/healthz`는 계속 200이었다([서버 실험](../drills/SERVER.md) "2일차"). 그 뒤 사용자가 서버 고장 알림을 8단계 앞에 하기로 정했다.
+
+지금 서버가 고장 나면 운영자가 직접 접속해 보기 전에는 모른다. 확인된 Slack 알림은 Baldur 서킷이 열리고 닫히는 것뿐이고, 서버 안에서 보내므로 서버가 꺼지면 오지 않는다.
+
+## 빈칸
+
+| # | 빈칸 | 위치 | 영향 | 관련된 기존 것 |
+|---|---|---|---|---|
+| G1 | 서버 밖에서 보는 것이 없음 | `infra/`에 예산 알림(`budget.tf`)뿐 | 서버가 꺼지면 아무도 모름(치명) | `GET /healthz`가 인증 없이 열려 있음(`deploy/Caddyfile`) |
+| G2 | `/healthz`가 디스크, DB, Redis를 보지 않음 | `app/main.py` `healthz`, 쇼핑몰 `health_view`(고정된 `ok`) | 주문이 막혀도 200(치명, E8과 로컬에서 관측) | `deploy/drills/fill.py`의 Redis 쓰기 확인 |
+| G3 | `/healthz`가 워커를 보지 않음 | 같은 곳 | 워커가 멈추면 주문이 끝나지 않는데 200(치명) | `celery inspect ping` |
+| G4 | 서버 안에서 본 결과를 밖으로 낼 길이 없음. 디스크가 차면 파일도 쓸 수 없음 | `deploy/Caddyfile`은 `/healthz`만 엶 | 무엇이 안 되는지 적을 수 없음(구조) | Caddy |
+| G5 | Slack 주소를 둘 곳이 없음 | `deploy/server/secrets.sh`의 이름 목록에 없고, `put`은 값에 `:`를 받지 않음 | 보낼 수 없거나 Terraform 상태 파일에 비밀값이 남음(구조, 002 D7) | Parameter Store |
+| G6 | 이미 알렸는지 기억할 곳이 없음 | - | 고장 난 동안 1분마다 메시지가 오거나 복구를 알 수 없음(구조) | - |
+| G7 | 새로 세운 서버에는 손으로 깐 점검이 없음 | `deploy/server/bootstrap.sh` | E10 뒤에 알림이 사라짐(구조) | `backup.timer`를 까는 줄 |
+| G8 | Terraform이 만들지 않은 것은 `destroy` 뒤에 남음 | Lambda가 스스로 만드는 로그 그룹, Parameter Store의 값 | 내린 뒤 자원이 남음(구조) | `secrets.sh delete` |
+
+## 결정
+
+밖에서 보기
+
+- D1 (G1): AWS Lambda 함수 하나를 EventBridge Scheduler가 1분마다 부른다. 함수는 `https://<주소>/healthz`와 `/status.json`(D3)을 밖에서 읽고, 필요하면 Slack에 직접 보낸다. [전략, P2] 5분 약속을 지키는 방법 가운데 고객이 오는 길(DNS, 인증서, Caddy)까지 보고, 새 가입이 없고, `terraform destroy`로 함께 지워진다.
+  - 이 계정과 시드니 리전에서 두 서비스의 조회 API가 답한다(2026-12-23 KST, 함수와 일정 0개). 만들어 본 적은 없다.
+  - 비용: 4일이면 5,760번이다. 메모리 128MB로 매번 제한 시간 40초를 다 써도 28,800GB-초로, 매달 무료인 100만 번과 40만GB-초 안이다([Lambda 요금](https://aws.amazon.com/lambda/pricing/)). Scheduler는 매달 1,400만 번이 무료다([요금](https://aws.amazon.com/eventbridge/pricing/)).
+
+  | 방법 | 5분 안에 앎 | 밖에서 오는 길을 봄 | 무엇이 안 되는지 | 고르지 않은 이유 |
+  |---|---|---|---|---|
+  | Lambda와 Scheduler (고름) | 예 | 예 | 예 | - |
+  | GitHub Actions 일정 | 아니요 | 예 | 예 | 가장 짧은 간격이 5분이고 늦어질 수 있다([문서](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)) |
+  | UptimeRobot 무료 | 아니요 | 예 | 일부 | 간격이 5분이다([요금](https://uptimerobot.com/pricing/)). 새 가입 |
+  | Healthchecks.io(서버가 신호를 보내고, 끊기면 알림) | 예 | 아니요 | 일부 | 신호는 나가는데 밖에서 접속이 안 되는 고장을 놓친다. 새 가입 |
+  | Route 53 상태 확인과 CloudWatch 경보 | 예 | 예 | 아니요 | Slack으로 보내는 부분이 따로 필요하다. HTTPS 확인은 추가 요금([요금](https://aws.amazon.com/route53/pricing/)) |
+
+서버 안에서 보기
+
+- D2 (G2, G3): 서버의 systemd 타이머가 1분마다 점검 스크립트를 돌린다. 확인은 다섯 가지이고 동시에 돌리며 하나에 30초를 넘기지 않는다. [전략, P3] 이미 실험에서 쓴 확인 방법이고, 에이전트의 API와 쇼핑몰 코드를 바꾸지 않는다.
+
+  | 이름 | 확인 | 잰 비용(서버, 2026-12-23 KST, 연속 2번) |
+  |---|---|---|
+  | `disk` | 16MB를 `fallocate`로 잡았다가 지운다. PostgreSQL이 다음 WAL 파일에 필요한 크기다 | 안 잼 |
+  | `db` | DB 컨테이너에서 `pg_logical_emit_message(true, ...)`로 WAL에 쓰고 커밋한다. 쇼핑몰의 표는 건드리지 않는다 | `select 1`로 잼: 0.16초, CPU 0.2초 |
+  | `redis` | `SET`의 답이 `OK`인지 본다. 답만 하고 쓰기를 거절하는 상태(E8)를 잡으려면 `PING`으로는 안 된다 | `PING`으로 잼: 0.14초, CPU 0.2초 |
+  | `worker`, `worker_external` | `celery inspect ping` 한 번에 두 워커가 모두 답하는지 | 6.7~6.9초, CPU 2.2~2.3초 |
+
+  - 핑의 CPU는 t3.small 기준 성능(CPU 0.4개)의 약 10%다. 컨테이너가 떠 있는지만 보면 거의 0이지만, 떠 있는데 작업을 받지 않는 워커를 놓친다.
+  - `/healthz`에 넣지 않는다. `update.sh`가 이것으로 되돌리기를 정하므로, DB 고장 때 정상 버전까지 되돌리게 된다.
+- D3 (G4): 결과를 메모리 파일시스템(`/run/shopping-agent/status.json`)에 쓰고 Caddy가 `GET /status.json`으로 인증 없이 보여 준다. 담는 것은 점검한 시각과 이름별 `ok`/`fail`뿐이고, 오류 내용은 서버의 저널에만 남긴다. [전략, P1] 디스크가 차도 쓸 수 있다. 오류 내용에는 주소나 이름이 섞일 수 있다. 002 D5가 연 경로에 하나를 더한다.
+  - 폴더는 재부팅 때 Docker보다 먼저 `tmpfiles.d`가 만든다. 파일은 옆에 쓰고 이름을 바꿔, 반쯤 쓴 것을 읽지 않게 한다.
+
+알리기
+
+- D4 (G6): 고장을 2번 이어서 보면 한 번 보내고, 정상을 2번 이어서 보면 복구를 한 번 보낸다. `/status.json`의 시각이 120초보다 오래되면 "서버 안 점검이 멈춤"으로 보고 한 번만 봐도 보낸다. [전술] 약 8초 걸리는 보통 배포는 최대 한 번만 걸린다.
+  - 가장 늦을 때의 계산: 고장 뒤 점검 결과가 나오기까지 90초(간격 60초 + 확인 30초), Scheduler가 두 번째로 볼 때까지 180초([정밀도가 60초](https://docs.aws.amazon.com/scheduler/latest/UserGuide/schedule-types.html)라 간격이 늘 수 있음), 읽기와 보내기 약 25초를 더해 295초다. 점검이 멈춘 경우는 120 + 120 + 25 = 265초다. 3번 이어서 보면 5분을 넘긴다.
+- D5 (G6): 이어진 횟수와 알렸는지는 Parameter Store의 값 하나에 둔다. Slack이 200으로 답한 다음에 "알렸음"을 저장한다. [전술] 저장이 실패하면 같은 메시지가 한 번 더 오고, Slack이 실패하면 다음 1분에 다시 보낸다. 빠지는 것보다 두 번 오는 쪽이 낫다.
+  - Lambda와 Scheduler의 자동 재시도는 끈다. Lambda는 기본으로 두 번 더 돌려([문서](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-error-handling.html)) 횟수가 어긋난다.
+- D6: 메시지에는 안 되는 것의 이름, 처음 본 시각(한국 시각), 서버 주소를 적는다. 복구 메시지에는 이어진 시간을 더한다. 두 요청이 모두 답이 없으면 "서버가 답하지 않음(꺼짐 또는 네트워크)"이라고 쓴다. [전술] 밖에서는 둘을 구분할 수 없다.
+
+비밀값과 설치
+
+- D7 (G5, G8): Slack 주소는 `/shopping-agent-alert/slack_webhook`에 암호화해 두고 Lambda만 쓴다. `secrets.sh webhook`이 `deploy/.env.slack_webhook`에서 읽어 넣고, `names`와 `delete`가 이 경로도 다룬다. Terraform에는 이름만 적는다. [전략, P1] 002 D7과 같은 규칙이다. 켜져 있는 서버의 비밀값은 건드리지 않는다.
+  - 서버의 역할도 AWS 관리 정책(`AmazonSSMManagedInstanceCore`의 `ssm:GetParameter`, 대상 `*`)으로 이 값을 읽을 수 있다. 컨테이너는 서버의 자격 증명에 닿지 못한다(`infra/server.tf`의 `http_put_response_hop_limit`).
+- D8 (G7): 점검 타이머는 `bootstrap.sh`가 `backup.timer`와 같은 방법으로 깐다. [전술]
+- D9 (G8): Lambda, 일정, 역할, 상태 값, 로그 그룹(보관 7일)을 모두 Terraform이 만든다. Slack 주소만 002처럼 `secrets.sh delete`로 지운다. [전술] 함수를 압축하려고 Terraform의 `hashicorp/archive` 공급자를 더한다. PC에서만 쓴다.
+
+확인
+
+- D10: 실제 서버에서 고장 7가지를 내고 Slack에 오는지 본다. 예상 값을 먼저 커밋한다(002 D12). [전술, P3]
+  - 서버 끄기는 `aws ec2 stop-instances`로 한다. 서버 안에서 `shutdown`을 하면 삭제된다. 삭제 설정은 이 API로 멈출 때는 적용되지 않는다([문서](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Using_ChangingInstanceInitiatedShutdownBehavior.html)).
+  - 디스크는 `fill.py`의 유지 시간 60초로는 알림보다 먼저 풀리므로 시간을 정하는 옵션을 더한다. 6분을 채운 적은 없으므로 그 전에 덤프를 하나 만든다.
+
+## 대상 파일
+
+| 파일 | 변경 |
+|---|---|
+| `infra/alert.tf` | (new) Lambda, 일정, 역할 2개, 상태 값, 로그 그룹 |
+| `infra/alert/handler.py` | (new) 읽기, 판단, Slack. 표준 라이브러리와 Lambda에 있는 boto3만 씀 |
+| `infra/versions.tf` | `hashicorp/archive` 공급자 |
+| `deploy/server/check.sh`, `check.service`, `check.timer`, `check.tmpfiles.conf` | (new) 서버 안 점검 |
+| `deploy/server/bootstrap.sh` | 점검 타이머 설치 |
+| `deploy/server/make_env.sh`, `deploy/env.example` | 상태 폴더의 위치. 로컬은 다른 폴더를 씀 |
+| `deploy/server/secrets.sh` | `webhook`, 두 경로의 `names`와 `delete` |
+| `deploy/Caddyfile`, `deploy/compose.yml` | `/status.json`, 상태 폴더를 읽기 전용으로 연결 |
+| `deploy/drills/fill.py` | 채운 채로 두는 시간 옵션 |
+| `tests/unit/test_alert_handler.py`, `tests/integration/test_server_scripts.py` | (new, 추가) 판단과 점검 스크립트. AWS, Slack, Docker는 가짜 |
+| `docs/drills/SERVER.md` | 예상과 결과 |
+| `README.md` | 알림 한 줄 |
+
+## 성공 기준
+
+"실제"는 켜져 있는 EC2, 실제 Lambda, 실제 Slack이라는 뜻이다. `$HOST`는 배포한 주소다.
+
+- [ ] (실제) 서버를 끄면 5분 안에 "서버가 답하지 않음" 메시지가 1건 오고, 켜면 복구 메시지가 1건 온다 (covers D1, D4, D6, D10)
+  Verify: `aws ec2 stop-instances`, 알림 뒤 `start-instances` → Lambda 로그의 보낸 시각 − 멈춘 시각 ≤ 300초, 보낸 기록 2건. [직접: Slack 채널에 2건]
+- [ ] (실제) 디스크를 6분 채우면 `/healthz`가 200이어도 5분 안에 `disk`가 적힌 메시지가 오고, 비우면 복구 메시지가 온다 (covers D2, D3, D4, D10)
+  Verify: 늘린 유지 시간으로 `fill.py disk` → 로그의 보낸 시각 − 채운 시각 ≤ 300초. [직접: Slack 채널]
+- [ ] (실제) DB, Redis, 쇼핑몰, 에이전트, 워커를 하나씩 멈추면 5분 안에 멈춘 것의 이름이 적힌 메시지가 1건, 다시 켜면 복구 메시지가 1건 온다 (covers D2, D4, D6, D10)
+  Verify: `docker compose stop <이름>`을 5번 → 매번 로그의 보낸 기록 2건, 이름이 맞고 ≤ 300초. [직접: Slack 채널]
+- [ ] (실제) 정상 버전을 배포하는 동안과 아무 일 없는 1시간 동안 메시지가 0건이다 (covers D4)
+  Verify: Lambda 로그에서 그 구간의 보낸 기록 → 0건, 실행 기록은 1시간에 58번 이상
+- [ ] (가짜 Slack과 상태) Slack이 실패하면 다음 실행이 다시 보내고, 고장이 이어지는 동안에는 더 보내지 않으며, 한 번뿐인 실패에는 보내지 않는다. 점검 시각이 120초를 넘기면 한 번 만에 보낸다 (covers D4, D5)
+  Verify: `.venv/Scripts/python -m pytest tests/unit/test_alert_handler.py` → 모두 통과
+- [ ] (실제) `/status.json`은 인증 없이 열리고 시각과 이름별 `ok`/`fail`만 있다. 데모 화면은 여전히 401이다 (covers D3)
+  Verify: `curl -s https://$HOST/status.json`, `curl -s -o /dev/null -w '%{http_code}' https://$HOST/` → 401
+- [ ] Slack 주소가 저장소, Terraform 상태 파일, Lambda 설정과 로그에 없다 (covers D7)
+  Verify: 주소의 비밀 부분을 `git log -p`, `infra/terraform.tfstate`, `aws lambda get-function-configuration`, `aws logs filter-log-events`에서 검색 → 0건
+- [ ] (실제) 새로 세운 서버에서 손대지 않아도 점검이 돌고, 내린 뒤에는 알림 자원이 0개다 (covers D8, D9)
+  Verify: 002의 E10 뒤 `/status.json`의 시각이 120초 이내. 마지막 `terraform destroy`와 `secrets.sh delete` 뒤 `aws lambda list-functions`, `aws scheduler list-schedules`, `aws logs describe-log-groups`, `/shopping-agent-alert`의 값 → 0개
+
+Not behavior: 없음
+
+## 구현 순서
+
+1. 판단 함수와 단위 테스트: 보통, 의존 없음
+2. 점검 스크립트, 타이머, Caddy 경로, 스크립트 테스트. 로컬 스택에서 컨테이너를 하나씩 멈춰 `status.json`을 본다: 보통, 의존 없음
+3. `infra/alert.tf`, `secrets.sh`, 문법 검사: 쉬움, 1에 의존
+4. 예상 값을 커밋하고, 서버에 점검을 깔고, `terraform plan`에서 서버가 바뀌지 않는 것을 본 뒤 `apply`: 보통, 2와 3에 의존
+5. 실제 고장 7가지와 조용한 1시간: 보통, 4에 의존. 서버가 스스로 삭제되는 2026-12-26 10:28 UTC 전에 끝낸다
+6. 새 서버와 삭제 확인은 002의 8단계(E10, 내리기)에서 함께 한다. E10은 GitHub에서 받으므로 그 전에 push가 필요하다
+
+## 위험
+
+| 위험 | 심각도 | 줄이는 방법 |
+|---|---|---|
+| `terraform apply`가 켜져 있는 서버를 바꾸거나 다시 만듦 | 높음 | `plan`에 `aws_instance`의 변경이 있으면 멈춘다. `user_data`는 이미 무시한다(`infra/server.tf`) |
+| 핑이 CPU를 써서 E9의 숫자가 달라짐 | 중간 | E9 동안 점검 타이머를 멈추고 기록에 적는다. 그동안 "점검이 멈춤" 메시지가 오는 것은 정상이다 |
+| CPU 크레딧이 떨어진 서버에서 핑이 30초를 넘겨 워커가 멈췄다고 알림 | 중간 | 막 세운 서버(E10)에서 핑 시간을 잰다. 넘으면 핑의 간격을 다시 정한다 |
+| 고장 도중 다른 것이 더 고장 나도 메시지가 더 오지 않음 | 낮음 | 첫 메시지에 `/status.json` 주소를 적어 지금 상태를 보게 한다 |
+| Lambda가 멈추면 아무도 모름 | 중간 | 약속하지 않는 것. 조용한 1시간의 실행 수로 한 번 확인한다 |
+| 디스크를 6분 채우는 동안 PostgreSQL이 멈춤 | 중간 | 먼저 덤프를 만들고, 돌아오지 않으면 `restore.sh latest`(E7에서 34초) |
+
+## 범위 밖
+
+- [하지 않음] 대시보드와 지표 수집, 로그 수집, 당직과 단계별 호출
+- [하지 않음] Baldur 서킷 알림을 에이전트에 넣기
+- [보류] Lambda가 멈춘 것을 알리기
+  빠진 결정: 감시하는 쪽을 무엇으로 감시할지(CloudWatch 경보와 메일 등)
+  고치면 얻는 것 / 두면 생기는 일: 알림이 조용히 끊긴 것을 안다 / 며칠 켜는 서버라 그사이 끊기면 모르고 지나간다
+- [다른 곳] 서버 부하와 CPU 크레딧에 따른 느려짐: 002의 E9
