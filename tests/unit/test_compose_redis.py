@@ -24,3 +24,10 @@ def test_compose_agent_redis_database_is_not_one_of_the_shops():
     assert agent_url.hostname == "redis"
     assert agent_url.path not in ("", "/")  # both mean database 0
     assert (agent_url.hostname, agent_url.path) not in shop
+
+
+def test_redis_writes_every_change_to_a_volume_that_outlives_the_container():
+    # 002 D10: on Redis's defaults a power cut lost every job since the last snapshot
+    redis = yaml.safe_load(COMPOSE.read_text("utf-8"))["services"]["redis"]
+    assert redis["command"].split() == ["redis-server", "--appendonly", "yes"]
+    assert "redis_data:/data" in redis["volumes"]

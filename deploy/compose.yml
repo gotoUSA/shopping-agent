@@ -101,9 +101,12 @@ services:
       interval: 2s
       retries: 20
 
-  # Default persistence for now; drill E5 compares it with appendonly (002 D10).
+  # appendonly: a power cut then loses up to a second of queued jobs, not everything
+  # since the last snapshot (002 D10, docs/drills/SERVER.md E5). A Redis that already has
+  # data starts empty with this option unless `CONFIG SET appendonly yes` came first.
   redis:
     image: redis:7-alpine
+    command: redis-server --appendonly yes
     restart: unless-stopped
     volumes:
       - redis_data:/data
