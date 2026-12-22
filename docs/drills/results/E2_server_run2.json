@@ -1,0 +1,364 @@
+{
+ "started": "2026-12-22T19:44:19+09:00",
+ "command": "C:/Program Files/Git/bin/bash.exe deploy/drills/push_and_watch.sh",
+ "exit_code": 0,
+ "command_seconds": 201.5,
+ "health": {
+  "sent": 1024,
+  "failed": 38,
+  "failed_by": {
+   "502": 21,
+   "503": 17
+  },
+  "first_failure_at": 167.61,
+  "last_failure_at": 175.0,
+  "slowest_ok_seconds": 0.594
+ },
+ "customer": {
+  "sent": 205,
+  "failed": 8,
+  "failed_by": {
+   "502": 4,
+   "500": 4
+  },
+  "first_failure_at": 168.0,
+  "last_failure_at": 175.0,
+  "slowest_ok_seconds": 0.594
+ },
+ "output": [
+  "10:44:22Z push 4c063a548ff7",
+  "test / test: success 2026-12-22T10:44:34Z 2026-12-22T10:46:05Z",
+  "image: success 2026-12-22T10:46:11Z 2026-12-22T10:46:43Z",
+  "deploy: success 2026-12-22T10:46:51Z 2026-12-22T10:47:30Z",
+  "healthy",
+  "redis service is healthy.",
+  "10:46:59 fetching ghcr.io/gotousa/shopping-agent:4c063a548ff7",
+  "10:47:09 replacing 779716d9eab7 with 4c063a548ff7",
+  "10:47:18 healthy: 4c063a548ff7",
+  "server: Success, exit code 0"
+ ],
+ "failures": [
+  {
+   "series": "health",
+   "at": 167.61,
+   "seconds": 0.14,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 167.81,
+   "seconds": 0.14,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 168.0,
+   "seconds": 2.25,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 168.02,
+   "seconds": 2.234,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 168.2,
+   "seconds": 0.579,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 168.41,
+   "seconds": 0.578,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 168.61,
+   "seconds": 1.64,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 168.81,
+   "seconds": 0.156,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 168.99,
+   "seconds": 1.187,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 168.99,
+   "seconds": 1.187,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 169.2,
+   "seconds": 0.594,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 169.41,
+   "seconds": 0.578,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 169.61,
+   "seconds": 0.578,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 169.8,
+   "seconds": 0.156,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 169.99,
+   "seconds": 0.14,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 169.99,
+   "seconds": 0.156,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 170.19,
+   "seconds": 0.14,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 170.41,
+   "seconds": 0.14,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 170.61,
+   "seconds": 0.156,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 170.8,
+   "seconds": 0.141,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 171.02,
+   "seconds": 0.156,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 171.02,
+   "seconds": 0.156,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 171.2,
+   "seconds": 0.141,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 171.41,
+   "seconds": 0.14,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 171.61,
+   "seconds": 0.14,
+   "outcome": "502",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 171.81,
+   "seconds": 0.172,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 171.99,
+   "seconds": 0.172,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 171.99,
+   "seconds": 1.265,
+   "outcome": "500",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 172.22,
+   "seconds": 0.141,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 172.41,
+   "seconds": 0.156,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 172.61,
+   "seconds": 0.156,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 172.81,
+   "seconds": 0.14,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 173.0,
+   "seconds": 0.157,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 173.0,
+   "seconds": 1.407,
+   "outcome": "500",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 173.2,
+   "seconds": 0.141,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 173.41,
+   "seconds": 0.14,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 173.61,
+   "seconds": 0.156,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 173.8,
+   "seconds": 0.141,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 174.02,
+   "seconds": 0.156,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 174.02,
+   "seconds": 0.156,
+   "outcome": "500",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 174.2,
+   "seconds": 0.157,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 174.41,
+   "seconds": 0.14,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 174.61,
+   "seconds": 0.156,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 174.8,
+   "seconds": 0.156,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "health",
+   "at": 175.0,
+   "seconds": 0.157,
+   "outcome": "503",
+   "ok": false
+  },
+  {
+   "series": "customer",
+   "at": 175.0,
+   "seconds": 0.157,
+   "outcome": "500",
+   "ok": false
+  }
+ ]
+}

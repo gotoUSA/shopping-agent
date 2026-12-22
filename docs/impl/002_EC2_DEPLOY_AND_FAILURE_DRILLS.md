@@ -120,29 +120,29 @@ B2와 B4는 로컬에서도 확인한 적이 있는 동작이다. 서버에서 �
 
 ## 성공 기준
 
-> 확인 2026-12-22 @ 4단계: 1/10 통과(직접 확인 0, 건너뜀 9). 4단계까지 구현했다. 남은 기준은 모두 EC2가 필요하다. 로컬에서 본 것은 끝의 "구현 기록"에 적었고 체크하지 않았다.
+> 확인 2026-12-22 @ 6단계: 7/10 통과(건너뜀 3). 남은 기준은 7단계와 8단계의 실험, 그리고 내린 뒤의 확인이다. 로컬에서 본 것은 끝의 "구현 기록"에 적었고 체크하지 않았다.
 
 `$HOST`는 배포한 주소다. "실제"는 EC2에서 확인한다는 뜻이다.
 
-- [ ] (실제) `terraform apply` 한 번으로 서버가 생기고, HTTPS로 열리며, HTTP는 HTTPS로 옮겨진다 (covers D1, D4) (건너뜀: EC2는 6단계부터)
+- [x] (실제) `terraform apply` 한 번으로 서버가 생기고, HTTPS로 열리며, HTTP는 HTTPS로 옮겨진다 (covers D1, D4)
   Verify: `curl -sI http://$HOST` → 308, `curl -s https://$HOST/healthz` → 200과 SHA
-- [ ] (실제) 밖에서 열린 포트는 80과 443뿐이고, 인증 없이는 데모 화면과 상담 API가 401이다 (covers D5, D6) (건너뜀: EC2는 6단계부터)
+- [x] (실제) 밖에서 열린 포트는 80과 443뿐이고, 인증 없이는 데모 화면과 상담 API가 401이다 (covers D5, D6)
   Verify: 22, 5432, 6379, 8000, 8100 연결 → 모두 실패. `curl -s -o /dev/null -w '%{http_code}' https://$HOST/chat -X POST` → 401
-- [ ] 비밀값이 저장소, Terraform 상태 파일, 이미지, Actions 로그에 없다 (covers D7) (건너뜀: Terraform 상태 파일과 Actions 로그는 6단계부터)
+- [x] 비밀값이 저장소, Terraform 상태 파일, 이미지, Actions 로그에 없다 (covers D7)
   Verify: 이번 배포용 비밀값 각각을 `git log -p`, `terraform.tfstate`, 이미지 파일, `gh run view --log`에서 검색 → 0건
-- [ ] (실제) push하면 사람이 서버에 들어가지 않아도 새 버전이 되고, GitHub에 저장된 AWS 키가 없다 (covers D8) (건너뜀: EC2는 6단계부터)
+- [x] (실제) push하면 사람이 서버에 들어가지 않아도 새 버전이 되고, GitHub에 저장된 AWS 키가 없다 (covers D8)
   Verify: `gh run watch` → 성공, `/healthz` → 새 SHA, `gh secret list` → AWS 키 없음
-- [ ] (실제) 잘못된 버전은 이전 버전으로 돌아가고 Actions가 실패로 끝난다 (covers D9) (건너뜀: EC2는 6단계부터)
+- [x] (실제) 잘못된 버전은 이전 버전으로 돌아가고 Actions가 실패로 끝난다 (covers D9)
   Verify: 실험 E1
-- [ ] (실제) S3의 덤프로 DB를 되살리고, Redis 두 설정의 차이가 숫자로 남는다 (covers D10) (건너뜀: EC2는 6단계부터)
+- [ ] (실제) S3의 덤프로 DB를 되살리고, Redis 두 설정의 차이가 숫자로 남는다 (covers D10) (건너뜀: 7단계와 8단계에서)
   Verify: 실험 E5, E7, B3
-- [ ] (실제) 실험 E1~E10과 B1~B6의 예상이 결과보다 먼저 커밋되어 있고, 결과가 모두 적혀 있다. 못 한 실험은 이유를 적는다 (covers D11, D12) (건너뜀: 로컬은 E1~E6과 B1~B6을 했음. 나머지는 EC2부터)
+- [ ] (실제) 실험 E1~E10과 B1~B6의 예상이 결과보다 먼저 커밋되어 있고, 결과가 모두 적혀 있다. 못 한 실험은 이유를 적는다 (covers D11, D12) (건너뜀: 서버에서는 E1과 E2까지 했음)
   Verify: `git log --format='%h %ad' -- docs/drills/` → 예상 커밋이 결과 커밋보다 앞
 - [x] 쇼핑몰의 Baldur를 끄면 결제 테스트가 지금과 똑같이 통과하고, 켜면 카드 거절 20번에도 서킷이 닫혀 있으며, 막힌 결제는 기존 재시도와 되돌리기를 거쳐 끝난다. 가짜 토스 서버로 확인한다 (covers D13) (통과했지만 B6의 비교가 나빠 쇼핑몰에 합치지 않았다)
   Verify: 쇼핑몰에서 결제 관련 테스트를 환경변수 끔과 켬으로 각각 실행 → 모두 통과, 실험 B6에서 진행 중으로 남은 결제 0
-- [ ] CPU 크레딧이 `standard`이고 예산 알림과 4일 자동 종료가 걸려 있다 (covers D2, D3) (건너뜀: EC2는 6단계부터)
+- [x] CPU 크레딧이 `standard`이고 예산 알림과 4일 자동 종료가 걸려 있다 (covers D2, D3)
   Verify: `aws ec2 describe-instance-credit-specifications` → standard, 서버에서 `systemctl list-timers` → 종료 시각. [직접: AWS 예산 화면]
-- [ ] (실제) 내린 뒤 남은 자원이 0개이고, 이틀 뒤 청구 화면에서 새 요금이 없다 (covers D3) (건너뜀: EC2는 6단계부터)
+- [ ] (실제) 내린 뒤 남은 자원이 0개이고, 이틀 뒤 청구 화면에서 새 요금이 없다 (covers D3) (건너뜀: 7단계와 8단계에서)
   Verify: `terraform state list` → 빈 결과, 태그로 검색한 EC2, 디스크, IP, S3 → 0개. [직접: AWS 청구 화면]
 
 Not behavior: 없음
@@ -292,6 +292,18 @@ B1 로컬 측정(2026-12-22, 3단계 전). 방법과 예상은 [B1 로컬 실행
 - 요금(AWS 공개 가격 파일, 시드니): `t3.small` 시간당 0.0264달러, 공인 IP 시간당 0.005달러, gp3 GB당 월 0.096달러, S3 GB당 월 0.025달러. 서버까지 합쳐 3일이면 약 2.5달러로 서울과 같다. 부가세는 확인하지 못했다.
 - D3: [지출 한도](https://docs.aws.amazon.com/accounts/latest/reference/create-spend-limit.html)에 닿으면 AWS가 프로젝트의 자원을 멈춘다. 20달러는 고를 수 있는 가장 작은 값이고 비용 조건 2만 원보다 조금 크다. 5달러와 10달러 알림은 그대로 Terraform이 만든다.
 - 6단계에서 먼저 확인할 것: [지원 서비스 목록](https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.md)에 EC2, S3, IAM, Systems Manager, Budgets는 있지만 GitHub OIDC 공급자, 고정 IP, 직접 만든 SSM 문서는 따로 적혀 있지 않다. Terraform은 기본 VPC가 있다고 보고 쓰였는데 이 계정에 있는지도 모른다.
+
+6단계(2026-12-22, EC2). 서버를 올리고 자동 배포, E1, E2를 했다. 결과는 [서버 실험](../drills/SERVER.md)의 "1일차".
+
+- 계정에서 먼저 확인한 것: 기본 VPC와 서브넷 3개가 있다. 지원 목록에 없던 GitHub OIDC 공급자, 고정 IP, 직접 만든 SSM 문서도 모두 만들어졌다. `aws login`으로 받은 임시 자격 증명을 Terraform이 그대로 쓴다.
+- D1, D4: 자원 20개가 오류 없이 만들어졌다. OIDC 공급자와 SSM 문서는 되는지 보려고 먼저 만들었으므로 `apply`는 두 번이었다. 처음부터 한 번에 만드는 것은 E10에서 본다.
+- D5, D6: HTTP는 308, 인증 없는 `/`와 `/chat`은 401이다. 밖에서 22, 5432, 6379, 8000, 8100, 8200은 연결되지 않는다.
+- D2, D3: 크레딧은 `standard`, 종료하면 삭제, 삭제 타이머는 처음 켠 때부터 4일 뒤다. 예산 알림 5달러와 10달러는 API로 확인했다. 실제로 메일이 오는지와 4일 뒤 삭제되는지는 확인하지 않았다.
+- D7: 이번 비밀값 6개와 데모 화면의 비밀번호를 값으로 검색해 git 기록, Terraform 상태 파일, 공개 이미지(파일 14,505개와 빌드 기록), Actions 로그에서 0건이었다.
+- D8: GitHub secret에는 역할 이름 하나뿐이다. 이미지 패키지는 처음부터 로그인 없이 받을 수 있어 공개로 바꾸는 작업이 필요 없었다.
+- 첫 이미지 올리기가 `denied`로 한 번 실패했다. 권한과 로그인은 정상이었고 같은 커밋으로 다시 돌리자 성공했다. 원인은 모른다.
+- `secrets.sh put`은 환경변수 `GEMINI_API_KEY`가 있으면 묻지 않고 그 값을 쓴다. 평소 쓰는 키가 들어가 지우고 새 키로 다시 넣었다. 새 키를 넣으려면 `GEMINI_API_KEY= deploy/server/secrets.sh put`으로 부른다.
+- 실제 Gemini로 상담 한 번("최근 주문 어디까지 왔어요?")이 3.2초 만에 답했다.
 
 ## 테스트 평가
 
