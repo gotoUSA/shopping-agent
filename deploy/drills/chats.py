@@ -38,6 +38,7 @@ FILES = [*SERVER, "-f", str(DRILLS / "compose.chats.yml")]
 AGENT = "http://127.0.0.1:8500"
 AGENT_REDIS_DB = 5
 CUSTOMERS = 12
+COMPOSE_DEFAULTS = {"AGENT_MODEL": "gemini-3.5-flash-lite", "AGENT_FALLBACK_MODEL": "gemini-3.6-flash"}
 QUESTION = "제 주문 목록 보여 주세요"
 POLL_SECONDS = 3  # the shop allows a customer 1,000 calls an hour, and each poll is one
 END_BEFORE_EXPIRY_SECONDS = 60
@@ -62,7 +63,9 @@ for c in json.loads(sys.argv[1]):
 
 def env_file() -> dict[str, str]:
     lines = (DEPLOY / ".env").read_text(encoding="utf-8").splitlines()
-    return dict(line.split("=", 1) for line in lines if "=" in line and not line.startswith("#"))
+    pairs = (line.split("=", 1) for line in lines if "=" in line and not line.startswith("#"))
+    # The server's .env has quotes and names no models: compose.yml's defaults run there.
+    return COMPOSE_DEFAULTS | {name: value.strip("'\"") for name, value in pairs}
 
 
 def customers(count: int) -> list[dict[str, Any]]:

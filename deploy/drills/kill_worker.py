@@ -15,6 +15,9 @@ committed yet). Then:
 The lock is released right after the kill. The time counts from just before the kill
 command, so it includes about a second of `docker exec`; `worker_log` has the worker's own
 times for the short waits of E3.
+
+``--republish`` (E4 only): meanwhile run the shop's own republish_stalled_orders every two
+minutes, as its Beat would. The whole of Beat would also cancel old unpaid orders (002 D4).
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
+import threading
 import time
 from pathlib import Path
 
@@ -31,6 +35,7 @@ FIRST, SECOND = 52, 53  # the worker takes products in id order
 LOCK_NAME = "drill_lock"
 # E4 waits for the shop's visibility_timeout, 3600 s; the margin shows a miss as one.
 GIVE_UP_SECONDS = {"child": 300, "container": 4500}
+REPUBLISH, REPUBLISH_EVERY_SECONDS = "shopping.tasks.order_tasks.republish_stalled_orders", 120
 
 
 def stock() -> dict[str, int]:
@@ -64,11 +69,18 @@ def active_jobs() -> list[dict]:
     return [job for name, jobs in replies.items() if name.startswith("main@") for job in jobs]
 
 
+def republish_like_beat(stop: threading.Event) -> None:
+    while not stop.wait(REPUBLISH_EVERY_SECONDS):
+        compose("exec", "-T", "shop", "celery", "-A", "myproject", "call", REPUBLISH, check=False)
+        log("asked for the stalled orders to be sent again")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("target", choices=GIVE_UP_SECONDS)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--give-up", type=float, help="seconds; for trying the script out")
+    parser.add_argument("--republish", action="store_true")
     args = parser.parse_args()
     give_up = args.give_up or GIVE_UP_SECONDS[args.target]
 
@@ -109,6 +121,9 @@ def main() -> None:
         wait_for("the second order", lambda: status(second["order"]) != "pending", 60)
         second_done = time.time()
         log(f"worker is back, order {second['order']} done; waiting for order {order['order']}")
+    done = threading.Event()
+    if args.republish:
+        threading.Thread(target=republish_like_beat, args=(done,), daemon=True).start()
 
     try:
         wait_for("the killed order", lambda: status(order["order"]) != "pending", give_up,
@@ -116,11 +131,13 @@ def main() -> None:
         finished = time.time()
     except TimeoutError:
         finished = None
+    done.set()
     time.sleep(3)  # let the worker acknowledge the job
     after = stock()
     result = {
         "started": started_at,
         "target": args.target,
+        "republish": args.republish,
         "seconds_from_kill_to_done": round(finished - killed, 1) if finished else None,
         "seconds_from_order_to_done": round(finished - order["at"], 1) if finished else None,
         "killed_order": order_result(order["order"], started_at),

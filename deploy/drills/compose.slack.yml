@@ -1,0 +1,11 @@
+# Drill of Baldur's Slack push only (slack_alert.py). With Celery installed Baldur hands
+# the push to a task on the `baldur` queue, which the check app's worker does not serve.
+x-slack: &slack
+  BALDUR_META_WATCHDOG_SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:?}
+
+services:
+  check:
+    environment: *slack
+  check_worker:
+    environment: *slack
+    command: celery -A app:celery worker -l info --concurrency=1 -Q celery,dlq_processing,maintenance,baldur.critical,baldur
