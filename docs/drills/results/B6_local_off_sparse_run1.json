@@ -1,0 +1,146 @@
+{
+ "started": "2026-12-22T15:53:58+09:00",
+ "breaker": "off",
+ "toss": "fake (deploy/baldur_check/mock_server.py)",
+ "shop_tag": "c81351c9a851",
+ "conditions": {
+  "seconds_between_payments": 80.0,
+  "lead": 2.0,
+  "outage": 240.2,
+  "tail": 0.0,
+  "toss_answers_after": 25,
+  "worker_processes": 2
+ },
+ "worker_seconds_busy_during_outage": 140.1,
+ "worker_seconds_available_during_outage": 480.4,
+ "attempts": {
+  "all": 9,
+  "reached_toss": 9,
+  "without_an_end_in_the_log": 0
+ },
+ "breaker_changes": [],
+ "total": {
+  "payments": 3,
+  "paid": 2,
+  "rolled_back": 1,
+  "left_in_progress": 0,
+  "approved_by_toss_but_rolled_back": 1
+ },
+ "sent_before": {
+  "payments": 1,
+  "paid": 1,
+  "rolled_back": 0,
+  "left_in_progress": 0,
+  "approved_by_toss_but_rolled_back": 0,
+  "waited_for_a_worker": {
+   "median": 0.2,
+   "max": 0.2,
+   "count": 1
+  },
+  "seconds_to_the_end": {
+   "median": 0.2,
+   "max": 0.2,
+   "count": 1
+  }
+ },
+ "sent_during": {
+  "payments": 2,
+  "paid": 1,
+  "rolled_back": 1,
+  "left_in_progress": 0,
+  "approved_by_toss_but_rolled_back": 1,
+  "waited_for_a_worker": {
+   "median": 0.0,
+   "max": 0.0,
+   "count": 2
+  },
+  "seconds_to_the_end": {
+   "median": 108.2,
+   "max": 115.3,
+   "count": 2
+  }
+ },
+ "sent_after": {
+  "payments": 0,
+  "paid": 0,
+  "rolled_back": 0,
+  "left_in_progress": 0,
+  "approved_by_toss_but_rolled_back": 0,
+  "waited_for_a_worker": null,
+  "seconds_to_the_end": null
+ },
+ "payments": [
+  {
+   "order": 2078,
+   "sent": -2.2,
+   "phase": "before",
+   "attempts": [
+    [
+     -2.1,
+     -2.1
+    ]
+   ],
+   "waited_for_a_worker": 0.2,
+   "seconds_to_the_end": 0.2,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2079,
+   "sent": 77.7,
+   "phase": "during",
+   "attempts": [
+    [
+     77.8,
+     97.8
+    ],
+    [
+     97.8,
+     117.8
+    ],
+    [
+     120.9,
+     140.9
+    ],
+    [
+     173.0,
+     193.0
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 115.3,
+   "order_status": "payment_failed",
+   "payment_status": "aborted",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2080,
+   "sent": 157.7,
+   "phase": "during",
+   "attempts": [
+    [
+     157.8,
+     177.8
+    ],
+    [
+     183.8,
+     203.8
+    ],
+    [
+     214.8,
+     234.8
+    ],
+    [
+     258.8,
+     258.8
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 101.1,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  }
+ ]
+}
