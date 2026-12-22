@@ -1,0 +1,499 @@
+{
+ "started": "2026-12-22T15:03:02+09:00",
+ "gemini": "real",
+ "agent_version": "b07e34a85c3d",
+ "model": "gemini-3.5-flash-lite",
+ "fallback_model": "gemini-3.6-flash",
+ "retry_minutes": "1,2,4,8,15",
+ "seconds_left_on_first_token": 1735,
+ "customers": 12,
+ "sent_within_seconds": 0.06,
+ "answered": 12,
+ "failed_with_notice": 0,
+ "still_waiting": 0,
+ "lost": 0,
+ "delayed": 0,
+ "answers_with_own_order": 12,
+ "answers_with_another_customers_order": 0,
+ "longest_wait_seconds": 60.4,
+ "gemini_429_by_model": {
+  "gemini-3.5-flash-lite": 1
+ },
+ "gemini_answers": {
+  "gemini-3.5-flash-lite 200": 24,
+  "gemini-3.5-flash-lite 429": 1
+ },
+ "chats": [
+  {
+   "customer": "drill_b1_03",
+   "events": [
+    [
+     "step",
+     1.6
+    ],
+    [
+     "message",
+     2.5
+    ],
+    [
+     "done",
+     2.5
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 2.5,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_05",
+   "events": [
+    [
+     "step",
+     1.3
+    ],
+    [
+     "message",
+     8.1
+    ],
+    [
+     "done",
+     8.1
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 8.1,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_01",
+   "events": [
+    [
+     "step",
+     1.3
+    ],
+    [
+     "message",
+     8.2
+    ],
+    [
+     "done",
+     8.2
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 8.2,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_11",
+   "events": [
+    [
+     "step",
+     3.5
+    ],
+    [
+     "message",
+     9.7
+    ],
+    [
+     "done",
+     9.7
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 9.7,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_04",
+   "events": [
+    [
+     "step",
+     5.8
+    ],
+    [
+     "message",
+     9.8
+    ],
+    [
+     "done",
+     9.8
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 9.8,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_09",
+   "events": [
+    [
+     "step",
+     5.4
+    ],
+    [
+     "message",
+     10.0
+    ],
+    [
+     "done",
+     10.0
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 10.0,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_07",
+   "events": [
+    [
+     "step",
+     6.8
+    ],
+    [
+     "message",
+     57.4
+    ],
+    [
+     "done",
+     57.4
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 57.4,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_10",
+   "events": [
+    [
+     "step",
+     6.0
+    ],
+    [
+     "message",
+     57.5
+    ],
+    [
+     "done",
+     57.5
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 57.5,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_08",
+   "events": [
+    [
+     "step",
+     6.7
+    ],
+    [
+     "message",
+     57.7
+    ],
+    [
+     "done",
+     57.7
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 57.7,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_02",
+   "events": [
+    [
+     "step",
+     6.1
+    ],
+    [
+     "message",
+     58.1
+    ],
+    [
+     "done",
+     58.1
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 58.1,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_12",
+   "events": [
+    [
+     "step",
+     6.3
+    ],
+    [
+     "message",
+     58.3
+    ],
+    [
+     "done",
+     58.3
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 58.3,
+   "own_order_in_answer": true
+  },
+  {
+   "customer": "drill_b1_06",
+   "events": [
+    [
+     "step",
+     7.4
+    ],
+    [
+     "message",
+     60.4
+    ],
+    [
+     "done",
+     60.4
+    ]
+   ],
+   "outcome": "answered",
+   "status": 200,
+   "delayed": false,
+   "waited_seconds": 60.4,
+   "own_order_in_answer": true
+  }
+ ],
+ "gemini_calls": [
+  {
+   "at": 0.2,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:03:04 GMT",
+   "seconds": 1.02,
+   "time": "2026-12-22T15:03:03.376+09:00"
+  },
+  {
+   "at": 0.2,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:03:04 GMT",
+   "seconds": 1.11,
+   "time": "2026-12-22T15:03:03.376+09:00"
+  },
+  {
+   "at": 0.2,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:03:04 GMT",
+   "seconds": 1.43,
+   "time": "2026-12-22T15:03:03.379+09:00"
+  },
+  {
+   "at": 1.7,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:03:05 GMT",
+   "seconds": 0.85,
+   "time": "2026-12-22T15:03:04.831+09:00"
+  },
+  {
+   "at": 0.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:03:06 GMT",
+   "seconds": 3.23,
+   "time": "2026-12-22T15:03:03.490+09:00"
+  },
+  {
+   "at": 0.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:03:08 GMT",
+   "seconds": 5.15,
+   "time": "2026-12-22T15:03:03.475+09:00"
+  },
+  {
+   "at": 0.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:03:08 GMT",
+   "seconds": 5.55,
+   "time": "2026-12-22T15:03:03.402+09:00"
+  },
+  {
+   "at": 0.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:03:09 GMT",
+   "seconds": 5.71,
+   "time": "2026-12-22T15:03:03.462+09:00"
+  },
+  {
+   "at": 6.1,
+   "model": "gemini-3.5-flash-lite",
+   "status": 429,
+   "gemini_clock": "Tue, 22 Dec 2026 06:03:09 GMT",
+   "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 50.834092434s.",
+   "quotas": [
+    "GenerateRequestsPerMinutePerProjectPerModel-FreeTier=15"
+   ],
+   "retry_delay": "50s",
+   "seconds": 0.1,
+   "time": "2026-12-22T15:03:09.198+09:00"
+  },
+  {
+   "at": 0.2,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:03:09 GMT",
+   "seconds": 5.96,
+   "time": "2026-12-22T15:03:03.375+09:00"
+  },
+  {
+   "at": 0.4,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:03:09 GMT",
+   "seconds": 5.96,
+   "time": "2026-12-22T15:03:03.502+09:00"
+  },
+  {
+   "at": 0.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:03:09 GMT",
+   "seconds": 6.42,
+   "time": "2026-12-22T15:03:03.474+09:00"
+  },
+  {
+   "at": 0.2,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:03:09 GMT",
+   "seconds": 6.68,
+   "time": "2026-12-22T15:03:03.353+09:00"
+  },
+  {
+   "at": 0.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:03:10 GMT",
+   "seconds": 7.13,
+   "time": "2026-12-22T15:03:03.457+09:00"
+  },
+  {
+   "at": 1.4,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:03:11 GMT",
+   "seconds": 6.8,
+   "time": "2026-12-22T15:03:04.512+09:00"
+  },
+  {
+   "at": 1.3,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:03:11 GMT",
+   "seconds": 6.94,
+   "time": "2026-12-22T15:03:04.434+09:00"
+  },
+  {
+   "at": 3.6,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:03:12 GMT",
+   "seconds": 6.11,
+   "time": "2026-12-22T15:03:06.743+09:00"
+  },
+  {
+   "at": 5.8,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:03:12 GMT",
+   "seconds": 3.96,
+   "time": "2026-12-22T15:03:08.978+09:00"
+  },
+  {
+   "at": 5.5,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:03:13 GMT",
+   "seconds": 4.49,
+   "time": "2026-12-22T15:03:08.651+09:00"
+  },
+  {
+   "at": 56.2,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:04:00 GMT",
+   "seconds": 1.3,
+   "time": "2026-12-22T15:03:59.330+09:00"
+  },
+  {
+   "at": 56.2,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:04:00 GMT",
+   "seconds": 1.33,
+   "time": "2026-12-22T15:03:59.333+09:00"
+  },
+  {
+   "at": 56.2,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:04:00 GMT",
+   "seconds": 1.6,
+   "time": "2026-12-22T15:03:59.333+09:00"
+  },
+  {
+   "at": 56.2,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:04:01 GMT",
+   "seconds": 2.01,
+   "time": "2026-12-22T15:03:59.332+09:00"
+  },
+  {
+   "at": 56.2,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:04:01 GMT",
+   "seconds": 2.16,
+   "time": "2026-12-22T15:03:59.335+09:00"
+  },
+  {
+   "at": 56.2,
+   "model": "gemini-3.5-flash-lite",
+   "status": 200,
+   "gemini_clock": "Tue, 22 Dec 2026 06:04:03 GMT",
+   "seconds": 4.23,
+   "time": "2026-12-22T15:03:59.334+09:00"
+  }
+ ]
+}
