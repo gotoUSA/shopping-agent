@@ -1,0 +1,1642 @@
+{
+ "started": "2026-12-22T16:30:53+09:00",
+ "breaker": "off",
+ "toss": "fake (deploy/baldur_check/mock_server.py)",
+ "shop_tag": "9978b7b9a382",
+ "conditions": {
+  "seconds_between_payments": 5,
+  "lead": 30,
+  "outage": 300.2,
+  "tail": 120,
+  "toss_answers_after": 25,
+  "worker_processes": 2
+ },
+ "worker_seconds_busy_during_outage": 585.7,
+ "worker_seconds_available_during_outage": 600.4,
+ "attempts": {
+  "all": 120,
+  "reached_toss": 120,
+  "without_an_end_in_the_log": 0
+ },
+ "breaker_changes": [],
+ "total": {
+  "payments": 90,
+  "paid": 90,
+  "rolled_back": 0,
+  "left_in_progress": 0,
+  "approved_by_toss_but_rolled_back": 0
+ },
+ "sent_before": {
+  "payments": 7,
+  "paid": 7,
+  "rolled_back": 0,
+  "left_in_progress": 0,
+  "approved_by_toss_but_rolled_back": 0,
+  "waited_for_a_worker": {
+   "median": 0.0,
+   "max": 0.2,
+   "count": 7
+  },
+  "seconds_to_the_end": {
+   "median": 0.1,
+   "max": 0.3,
+   "count": 7
+  }
+ },
+ "sent_during": {
+  "payments": 60,
+  "paid": 60,
+  "rolled_back": 0,
+  "left_in_progress": 0,
+  "approved_by_toss_but_rolled_back": 0,
+  "waited_for_a_worker": {
+   "median": 93.4,
+   "max": 195.6,
+   "count": 60
+  },
+  "seconds_to_the_end": {
+   "median": 153.3,
+   "max": 301.1,
+   "count": 60
+  }
+ },
+ "sent_after": {
+  "payments": 23,
+  "paid": 23,
+  "rolled_back": 0,
+  "left_in_progress": 0,
+  "approved_by_toss_but_rolled_back": 0,
+  "waited_for_a_worker": {
+   "median": 0.0,
+   "max": 1.2,
+   "count": 23
+  },
+  "seconds_to_the_end": {
+   "median": 0.0,
+   "max": 1.4,
+   "count": 23
+  }
+ },
+ "payments": [
+  {
+   "order": 2084,
+   "sent": -30.5,
+   "phase": "before",
+   "attempts": [
+    [
+     -30.3,
+     -30.2
+    ]
+   ],
+   "waited_for_a_worker": 0.2,
+   "seconds_to_the_end": 0.3,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2085,
+   "sent": -25.5,
+   "phase": "before",
+   "attempts": [
+    [
+     -25.5,
+     -25.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2086,
+   "sent": -20.5,
+   "phase": "before",
+   "attempts": [
+    [
+     -20.5,
+     -20.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.1,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2087,
+   "sent": -15.5,
+   "phase": "before",
+   "attempts": [
+    [
+     -15.5,
+     -15.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2088,
+   "sent": -10.5,
+   "phase": "before",
+   "attempts": [
+    [
+     -10.5,
+     -10.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.1,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2089,
+   "sent": -5.5,
+   "phase": "before",
+   "attempts": [
+    [
+     -5.5,
+     -5.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2090,
+   "sent": -0.5,
+   "phase": "before",
+   "attempts": [
+    [
+     -0.5,
+     -0.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.1,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2091,
+   "sent": 4.5,
+   "phase": "during",
+   "attempts": [
+    [
+     4.5,
+     24.5
+    ],
+    [
+     49.7,
+     69.7
+    ],
+    [
+     190.0,
+     210.0
+    ],
+    [
+     305.4,
+     305.4
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 301.1,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2092,
+   "sent": 9.5,
+   "phase": "during",
+   "attempts": [
+    [
+     9.5,
+     29.6
+    ],
+    [
+     69.7,
+     89.8
+    ],
+    [
+     250.1,
+     270.1
+    ],
+    [
+     305.6,
+     305.6
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 296.3,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2093,
+   "sent": 14.5,
+   "phase": "during",
+   "attempts": [
+    [
+     24.6,
+     44.6
+    ],
+    [
+     109.8,
+     129.8
+    ],
+    [
+     305.2,
+     305.2
+    ]
+   ],
+   "waited_for_a_worker": 10.0,
+   "seconds_to_the_end": 290.7,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2094,
+   "sent": 19.5,
+   "phase": "during",
+   "attempts": [
+    [
+     29.6,
+     49.7
+    ],
+    [
+     129.9,
+     149.9
+    ],
+    [
+     305.2,
+     305.2
+    ]
+   ],
+   "waited_for_a_worker": 10.1,
+   "seconds_to_the_end": 285.8,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2095,
+   "sent": 24.5,
+   "phase": "during",
+   "attempts": [
+    [
+     44.6,
+     64.6
+    ],
+    [
+     169.9,
+     190.0
+    ],
+    [
+     305.4,
+     305.4
+    ]
+   ],
+   "waited_for_a_worker": 20.1,
+   "seconds_to_the_end": 281.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2096,
+   "sent": 29.5,
+   "phase": "during",
+   "attempts": [
+    [
+     64.6,
+     84.6
+    ],
+    [
+     230.1,
+     250.1
+    ],
+    [
+     305.6,
+     305.6
+    ]
+   ],
+   "waited_for_a_worker": 35.1,
+   "seconds_to_the_end": 276.2,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2097,
+   "sent": 34.5,
+   "phase": "during",
+   "attempts": [
+    [
+     84.7,
+     104.7
+    ],
+    [
+     290.2,
+     310.2
+    ],
+    [
+     312.2,
+     312.2
+    ]
+   ],
+   "waited_for_a_worker": 50.2,
+   "seconds_to_the_end": 277.7,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2098,
+   "sent": 39.5,
+   "phase": "during",
+   "attempts": [
+    [
+     89.8,
+     109.8
+    ],
+    [
+     305.1,
+     305.1
+    ]
+   ],
+   "waited_for_a_worker": 50.3,
+   "seconds_to_the_end": 265.6,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2099,
+   "sent": 44.5,
+   "phase": "during",
+   "attempts": [
+    [
+     104.7,
+     124.7
+    ],
+    [
+     305.1,
+     305.1
+    ]
+   ],
+   "waited_for_a_worker": 60.2,
+   "seconds_to_the_end": 260.7,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2100,
+   "sent": 49.5,
+   "phase": "during",
+   "attempts": [
+    [
+     124.7,
+     144.8
+    ],
+    [
+     305.2,
+     305.2
+    ]
+   ],
+   "waited_for_a_worker": 75.2,
+   "seconds_to_the_end": 255.8,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2101,
+   "sent": 54.5,
+   "phase": "during",
+   "attempts": [
+    [
+     144.8,
+     164.8
+    ],
+    [
+     305.3,
+     305.3
+    ]
+   ],
+   "waited_for_a_worker": 90.3,
+   "seconds_to_the_end": 250.9,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2102,
+   "sent": 59.5,
+   "phase": "during",
+   "attempts": [
+    [
+     149.9,
+     169.9
+    ],
+    [
+     305.3,
+     305.3
+    ]
+   ],
+   "waited_for_a_worker": 90.4,
+   "seconds_to_the_end": 245.9,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2103,
+   "sent": 64.5,
+   "phase": "during",
+   "attempts": [
+    [
+     164.8,
+     184.8
+    ],
+    [
+     305.3,
+     305.3
+    ]
+   ],
+   "waited_for_a_worker": 100.3,
+   "seconds_to_the_end": 241.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2104,
+   "sent": 69.5,
+   "phase": "during",
+   "attempts": [
+    [
+     184.9,
+     204.9
+    ],
+    [
+     305.4,
+     305.4
+    ]
+   ],
+   "waited_for_a_worker": 115.3,
+   "seconds_to_the_end": 236.1,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2105,
+   "sent": 74.5,
+   "phase": "during",
+   "attempts": [
+    [
+     204.9,
+     224.9
+    ],
+    [
+     305.5,
+     305.5
+    ]
+   ],
+   "waited_for_a_worker": 130.4,
+   "seconds_to_the_end": 231.1,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2106,
+   "sent": 79.5,
+   "phase": "during",
+   "attempts": [
+    [
+     210.0,
+     230.0
+    ],
+    [
+     305.5,
+     305.5
+    ]
+   ],
+   "waited_for_a_worker": 130.5,
+   "seconds_to_the_end": 226.2,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2107,
+   "sent": 84.5,
+   "phase": "during",
+   "attempts": [
+    [
+     224.9,
+     244.9
+    ],
+    [
+     305.5,
+     305.5
+    ]
+   ],
+   "waited_for_a_worker": 140.4,
+   "seconds_to_the_end": 221.2,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2108,
+   "sent": 89.5,
+   "phase": "during",
+   "attempts": [
+    [
+     245.0,
+     265.0
+    ],
+    [
+     305.6,
+     305.6
+    ]
+   ],
+   "waited_for_a_worker": 155.5,
+   "seconds_to_the_end": 216.3,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2109,
+   "sent": 94.5,
+   "phase": "during",
+   "attempts": [
+    [
+     265.0,
+     285.0
+    ],
+    [
+     305.7,
+     305.7
+    ]
+   ],
+   "waited_for_a_worker": 170.5,
+   "seconds_to_the_end": 211.4,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2110,
+   "sent": 99.5,
+   "phase": "during",
+   "attempts": [
+    [
+     270.1,
+     290.1
+    ],
+    [
+     305.7,
+     305.7
+    ]
+   ],
+   "waited_for_a_worker": 170.6,
+   "seconds_to_the_end": 206.4,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2111,
+   "sent": 104.5,
+   "phase": "during",
+   "attempts": [
+    [
+     285.0,
+     305.1
+    ],
+    [
+     311.1,
+     311.1
+    ]
+   ],
+   "waited_for_a_worker": 180.5,
+   "seconds_to_the_end": 206.6,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2112,
+   "sent": 109.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.1,
+     305.1
+    ]
+   ],
+   "waited_for_a_worker": 195.6,
+   "seconds_to_the_end": 195.6,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2113,
+   "sent": 114.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.1,
+     305.1
+    ]
+   ],
+   "waited_for_a_worker": 190.6,
+   "seconds_to_the_end": 190.6,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2114,
+   "sent": 119.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.1,
+     305.1
+    ]
+   ],
+   "waited_for_a_worker": 185.6,
+   "seconds_to_the_end": 185.7,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2115,
+   "sent": 124.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.1,
+     305.1
+    ]
+   ],
+   "waited_for_a_worker": 180.6,
+   "seconds_to_the_end": 180.7,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2116,
+   "sent": 129.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.1,
+     305.2
+    ]
+   ],
+   "waited_for_a_worker": 175.6,
+   "seconds_to_the_end": 175.7,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2117,
+   "sent": 134.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.2,
+     305.2
+    ]
+   ],
+   "waited_for_a_worker": 170.7,
+   "seconds_to_the_end": 170.7,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2118,
+   "sent": 139.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.2,
+     305.2
+    ]
+   ],
+   "waited_for_a_worker": 165.7,
+   "seconds_to_the_end": 165.7,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2119,
+   "sent": 144.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.2,
+     305.2
+    ]
+   ],
+   "waited_for_a_worker": 160.7,
+   "seconds_to_the_end": 160.8,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2120,
+   "sent": 149.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.2,
+     305.2
+    ]
+   ],
+   "waited_for_a_worker": 155.7,
+   "seconds_to_the_end": 155.8,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2121,
+   "sent": 154.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.2,
+     305.2
+    ]
+   ],
+   "waited_for_a_worker": 150.7,
+   "seconds_to_the_end": 150.8,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2122,
+   "sent": 159.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.2,
+     305.2
+    ]
+   ],
+   "waited_for_a_worker": 145.7,
+   "seconds_to_the_end": 145.9,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2123,
+   "sent": 164.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.3,
+     305.3
+    ]
+   ],
+   "waited_for_a_worker": 140.7,
+   "seconds_to_the_end": 140.9,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2124,
+   "sent": 169.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.3,
+     305.3
+    ]
+   ],
+   "waited_for_a_worker": 135.8,
+   "seconds_to_the_end": 135.9,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2125,
+   "sent": 174.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.3,
+     305.3
+    ]
+   ],
+   "waited_for_a_worker": 130.8,
+   "seconds_to_the_end": 130.9,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2126,
+   "sent": 179.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.3,
+     305.3
+    ]
+   ],
+   "waited_for_a_worker": 125.8,
+   "seconds_to_the_end": 125.9,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2127,
+   "sent": 184.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.3,
+     305.3
+    ]
+   ],
+   "waited_for_a_worker": 120.8,
+   "seconds_to_the_end": 120.9,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2128,
+   "sent": 189.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.4,
+     305.4
+    ]
+   ],
+   "waited_for_a_worker": 115.8,
+   "seconds_to_the_end": 116.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2129,
+   "sent": 194.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.4,
+     305.4
+    ]
+   ],
+   "waited_for_a_worker": 110.9,
+   "seconds_to_the_end": 111.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2130,
+   "sent": 199.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.4,
+     305.4
+    ]
+   ],
+   "waited_for_a_worker": 105.9,
+   "seconds_to_the_end": 106.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2131,
+   "sent": 204.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.4,
+     305.4
+    ]
+   ],
+   "waited_for_a_worker": 100.9,
+   "seconds_to_the_end": 101.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2132,
+   "sent": 209.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.4,
+     305.4
+    ]
+   ],
+   "waited_for_a_worker": 95.9,
+   "seconds_to_the_end": 96.1,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2133,
+   "sent": 214.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.4,
+     305.5
+    ]
+   ],
+   "waited_for_a_worker": 90.9,
+   "seconds_to_the_end": 91.1,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2134,
+   "sent": 219.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.5,
+     305.5
+    ]
+   ],
+   "waited_for_a_worker": 86.0,
+   "seconds_to_the_end": 86.1,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2135,
+   "sent": 224.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.5,
+     305.5
+    ]
+   ],
+   "waited_for_a_worker": 81.0,
+   "seconds_to_the_end": 81.1,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2136,
+   "sent": 229.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.5,
+     305.5
+    ]
+   ],
+   "waited_for_a_worker": 76.0,
+   "seconds_to_the_end": 76.2,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2137,
+   "sent": 234.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.5,
+     305.5
+    ]
+   ],
+   "waited_for_a_worker": 71.0,
+   "seconds_to_the_end": 71.2,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2138,
+   "sent": 239.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.5,
+     305.5
+    ]
+   ],
+   "waited_for_a_worker": 66.0,
+   "seconds_to_the_end": 66.2,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2139,
+   "sent": 244.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.5,
+     305.5
+    ]
+   ],
+   "waited_for_a_worker": 61.0,
+   "seconds_to_the_end": 61.2,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2140,
+   "sent": 249.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.6,
+     305.6
+    ]
+   ],
+   "waited_for_a_worker": 56.1,
+   "seconds_to_the_end": 56.2,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2141,
+   "sent": 254.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.6,
+     305.6
+    ]
+   ],
+   "waited_for_a_worker": 51.1,
+   "seconds_to_the_end": 51.3,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2142,
+   "sent": 259.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.6,
+     305.6
+    ]
+   ],
+   "waited_for_a_worker": 46.1,
+   "seconds_to_the_end": 46.3,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2143,
+   "sent": 264.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.6,
+     305.6
+    ]
+   ],
+   "waited_for_a_worker": 41.1,
+   "seconds_to_the_end": 41.3,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2144,
+   "sent": 269.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.6,
+     305.6
+    ]
+   ],
+   "waited_for_a_worker": 36.1,
+   "seconds_to_the_end": 36.3,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2145,
+   "sent": 274.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.7,
+     305.7
+    ]
+   ],
+   "waited_for_a_worker": 31.2,
+   "seconds_to_the_end": 31.3,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2146,
+   "sent": 279.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.7,
+     305.7
+    ]
+   ],
+   "waited_for_a_worker": 26.2,
+   "seconds_to_the_end": 26.4,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2147,
+   "sent": 284.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.7,
+     305.7
+    ]
+   ],
+   "waited_for_a_worker": 21.2,
+   "seconds_to_the_end": 21.4,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2148,
+   "sent": 289.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.7,
+     305.7
+    ]
+   ],
+   "waited_for_a_worker": 16.2,
+   "seconds_to_the_end": 16.4,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2149,
+   "sent": 294.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.7,
+     305.7
+    ]
+   ],
+   "waited_for_a_worker": 11.2,
+   "seconds_to_the_end": 11.4,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2150,
+   "sent": 299.5,
+   "phase": "during",
+   "attempts": [
+    [
+     305.7,
+     305.7
+    ]
+   ],
+   "waited_for_a_worker": 6.2,
+   "seconds_to_the_end": 6.4,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2151,
+   "sent": 304.5,
+   "phase": "after",
+   "attempts": [
+    [
+     305.7,
+     305.7
+    ]
+   ],
+   "waited_for_a_worker": 1.2,
+   "seconds_to_the_end": 1.4,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2152,
+   "sent": 309.5,
+   "phase": "after",
+   "attempts": [
+    [
+     309.5,
+     309.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2153,
+   "sent": 314.5,
+   "phase": "after",
+   "attempts": [
+    [
+     314.5,
+     314.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2154,
+   "sent": 319.5,
+   "phase": "after",
+   "attempts": [
+    [
+     319.5,
+     319.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.1,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2155,
+   "sent": 324.5,
+   "phase": "after",
+   "attempts": [
+    [
+     324.5,
+     324.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2156,
+   "sent": 329.5,
+   "phase": "after",
+   "attempts": [
+    [
+     329.5,
+     329.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2157,
+   "sent": 334.5,
+   "phase": "after",
+   "attempts": [
+    [
+     334.5,
+     334.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2158,
+   "sent": 339.5,
+   "phase": "after",
+   "attempts": [
+    [
+     339.5,
+     339.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2159,
+   "sent": 344.5,
+   "phase": "after",
+   "attempts": [
+    [
+     344.5,
+     344.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2160,
+   "sent": 349.5,
+   "phase": "after",
+   "attempts": [
+    [
+     349.5,
+     349.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2161,
+   "sent": 354.5,
+   "phase": "after",
+   "attempts": [
+    [
+     354.5,
+     354.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2162,
+   "sent": 359.5,
+   "phase": "after",
+   "attempts": [
+    [
+     359.5,
+     359.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2163,
+   "sent": 364.5,
+   "phase": "after",
+   "attempts": [
+    [
+     364.5,
+     364.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2164,
+   "sent": 369.5,
+   "phase": "after",
+   "attempts": [
+    [
+     369.5,
+     369.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2165,
+   "sent": 374.5,
+   "phase": "after",
+   "attempts": [
+    [
+     374.5,
+     374.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2166,
+   "sent": 379.5,
+   "phase": "after",
+   "attempts": [
+    [
+     379.5,
+     379.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2167,
+   "sent": 384.5,
+   "phase": "after",
+   "attempts": [
+    [
+     384.5,
+     384.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2168,
+   "sent": 389.5,
+   "phase": "after",
+   "attempts": [
+    [
+     389.5,
+     389.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2169,
+   "sent": 394.5,
+   "phase": "after",
+   "attempts": [
+    [
+     394.5,
+     394.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2170,
+   "sent": 399.5,
+   "phase": "after",
+   "attempts": [
+    [
+     399.5,
+     399.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2171,
+   "sent": 404.5,
+   "phase": "after",
+   "attempts": [
+    [
+     404.5,
+     404.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2172,
+   "sent": 409.5,
+   "phase": "after",
+   "attempts": [
+    [
+     409.5,
+     409.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  },
+  {
+   "order": 2173,
+   "sent": 414.5,
+   "phase": "after",
+   "attempts": [
+    [
+     414.5,
+     414.5
+    ]
+   ],
+   "waited_for_a_worker": 0.0,
+   "seconds_to_the_end": 0.0,
+   "order_status": "paid",
+   "payment_status": "done",
+   "approved_by_toss": true
+  }
+ ]
+}
