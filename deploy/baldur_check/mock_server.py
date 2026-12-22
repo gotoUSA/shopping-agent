@@ -10,7 +10,9 @@
 - Toss: ``POST /v1/payments/confirm`` and ``GET /v1/payments/{key}``, the two calls
   the shop makes for a confirmation. ``toss`` is ``ok``, ``reject`` (card refused, 400)
   or ``error`` (500), after ``toss_delay`` seconds. A payment counts as approved even
-  if the shop stopped waiting, as with the real one. For drill B6.
+  if the shop stopped waiting, and asking again for an approved one is refused as already
+  processed. ``GET /toss/calls`` and ``GET /toss/payments`` return the calls and the
+  approved payments. For drill B6.
 
 It replays shapes only: what runs against it says nothing about the real Toss.
 """
@@ -63,6 +65,9 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/toss/calls":
             with lock:
                 self.answer(200, list(toss_calls))
+        elif self.path == "/toss/payments":
+            with lock:
+                self.answer(200, dict(payments))
         elif self.path.startswith("/v1/payments/"):
             payment = payments.get(self.path.rsplit("/", 1)[-1])
             missing = {"code": "NOT_FOUND_PAYMENT", "message": "존재하지 않는 결제 정보 입니다."}
@@ -112,8 +117,12 @@ class Handler(BaseHTTPRequestHandler):
             "method": "카드",
             "approvedAt": datetime.now(timezone.utc).isoformat(),
         }
-        payments[body["paymentKey"]] = payment
-        self.answer(200, payment)
+        with lock:
+            repeated = payments.setdefault(body["paymentKey"], payment) is not payment
+        if repeated:
+            self.answer(400, {"code": "ALREADY_PROCESSED_PAYMENT", "message": "이미 처리된 결제 입니다."})
+        else:
+            self.answer(200, payment)
 
     def log_message(self, *args: Any) -> None:
         return None

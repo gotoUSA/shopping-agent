@@ -1,0 +1,14 @@
+# Drill B6 only (slow_toss.py): the shop's workers talk to the fake Toss in
+# baldur_check/, never to the real one, with the shop's breaker off or on.
+x-toss: &toss
+  TOSS_BASE_URL: http://mock:8400
+  TOSS_CONFIRM_CIRCUIT_BREAKER_ENABLED: ${TOSS_BREAKER:-false}
+  # Baldur's default; lowered only to try the script out in a minute.
+  BALDUR_CB_FAILURE_THRESHOLD: ${TOSS_BREAKER_FAILURES:-5}
+  # The shop uses 0 and 1, the agent 2, the other drills 3 to 5.
+  BALDUR_REDIS_URL: redis://redis:6379/6
+
+services:
+  shop: {environment: *toss}
+  worker: {environment: *toss}
+  worker_external: {environment: *toss}
