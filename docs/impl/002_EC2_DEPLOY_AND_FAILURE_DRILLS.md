@@ -255,20 +255,30 @@ AWS(이때부터 요금)
 
 테스트하지 않은 것: `compose.yml`, `Caddyfile`, 두 Dockerfile과 `build.sh`는 실제로 띄워 확인했고 자동 테스트는 없다. `deploy/drills/`는 실험 도구라 테스트를 쓰지 않았다.
 
-### 2단계(테스트는 아직 쓰지 않음)
+### 2단계
 
-| 대상 | 기법 | 종류 |
-|---|---|---|
-| 에이전트 시작: 실제 모델을 쓸 때만 `baldur.init()`을 모델을 만들기 전에 한 번 부름. 테스트용 모델을 주면 부르지 않음 | 의존 호출, 순서 | 동작 확인 |
-| `deploy/compose.yml`: 에이전트의 `BALDUR_REDIS_URL`이 쇼핑몰의 0번, 1번과 겹치지 않음 | 사양 값 | 사양 값 확인 |
+2026-12-22에 테스트를 썼다.
 
-- 통합: 필요. 에이전트의 Baldur와 Redis가 상태를 함께 쓴다. 인프라는 Redis 하나와 가짜 Gemini. 확인할 것: 한 프로세스가 연 서킷을 새 프로세스가 이어받는지, Redis가 없어도 답하는지. CI에 Redis를 더할지는 `/test`에서 정한다.
-- 테스트하지 않을 것: `deploy/baldur_check/`와 `deploy/drills/`는 실험 도구다. 짧게 돌려 보고 결과 파일로 확인한다.
+| 대상 | 기법 | 종류 | 테스트 |
+|---|---|---|---|
+| 에이전트 시작: 실제 모델을 쓸 때만 `baldur.init()`을 모델을 만들기 전에 한 번 부름. 테스트용 모델을 주면 부르지 않음 | 의존 호출, 순서 | 동작 확인 | `tests/unit/test_startup.py` |
+| `deploy/compose.yml`: 에이전트의 `BALDUR_REDIS_URL`이 쇼핑몰의 0번, 1번과 겹치지 않음 | 사양 값 | 사양 값 확인 | `tests/unit/test_compose_redis.py` |
 
-| 약속 | 깨뜨릴 코드 | 실패해야 할 테스트 |
-|---|---|---|
-| 429 대기와 서킷을 프로세스끼리 함께 쓴다(D11) | `app/main.py`의 `baldur.init()` 삭제 | 에이전트 시작 단위 테스트 |
-| 같은 약속 | `pyproject.toml`의 `baldur[redis]`를 `baldur`로 | 위 통합 테스트 |
+- 통합: `tests/integration/test_baldur_redis.py`. 에이전트를 별도 프로세스로 띄운다(`agent_process.py`). google-genai와 Baldur, Redis는 실제이고 Gemini와 쇼핑몰은 가짜다. 실제 Gemini로는 돌리지 않았다.
+  - 한 프로세스에서 주 모델이 500으로 5번 이어서 실패해 서킷이 열리면, 그 프로세스를 죽이고 새로 띄운 프로세스는 주 모델이 살아났어도 부르지 않고 보조 모델로 답한다. 프로세스마다 작업 폴더가 달라 상태가 넘어갈 길은 Redis뿐이다. 500을 쓰는 이유: Baldur는 503도 429처럼 기다리므로, 503이면 서킷이 아니라 대기 때문에 부르지 않은 것일 수 있다.
+  - `BALDUR_REDIS_URL`에 아무것도 없을 때 떠서, 주문을 조회하고 답한다.
+- Redis가 필요한 테스트는 `requires_redis` 마커를 붙이고 `TEST_REDIS_URL`이 없으면 건너뛴다. 기본 주소는 두지 않는다(PC의 6379는 다른 프로젝트의 Redis일 수 있다). 주소가 있는데 Redis가 답하지 않으면 건너뛰지 않고 실패한다.
+- CI에 Redis를 더했다(`redis:7-alpine`). 없으면 서킷을 이어받는 테스트가 CI에서 항상 건너뛰어져 `baldur[redis]`가 빠져도 알 수 없다. push 전이라 GitHub Actions에서는 아직 돌지 않았고, 리눅스 컨테이너(`python:3.12-slim`)에서 새 테스트 5개가 통과했다.
+- 테스트하지 않은 것: `deploy/baldur_check/`와 `deploy/drills/`는 실험 도구라 결과 파일로 확인한다. 429 대기를 프로세스끼리 함께 쓰는 것은 끝까지 돌리는 테스트가 없다. 서킷은 `baldur.init()` 없이도 Redis로 가므로 서킷 통합 테스트는 `init()`을 지워도 통과한다. `init()`을 부르는 것만 단위 테스트로 본다. 에이전트가 떠 있는 도중에 Redis가 꺼지는 경우도 테스트가 없다.
+
+| 약속 | 깨뜨린 코드 | 실패한 테스트 | 처음부터 잡음 |
+|---|---|---|---|
+| 429 대기와 서킷을 프로세스끼리 함께 쓴다(D11) | `app/main.py`의 `baldur.init()` 삭제 | `test_startup_with_the_real_model_runs_baldur_init_once_before_building_it` | 예 |
+| 같은 약속 | `baldur.init()`을 모델을 만든 뒤로 옮김 | 같음 | 예 |
+| 같은 약속 | `pyproject.toml`의 `baldur[redis]`를 `baldur`로 바꾸고 새 가상환경에 설치 | `test_open_breaker_is_taken_over_by_a_new_process` | 예 |
+| 테스트용 모델을 주면 Baldur를 켜지 않는다 | 항상 `baldur.init()`을 부름 | `test_startup_with_a_given_model_leaves_baldur_alone` | 예 |
+| 에이전트의 Redis 번호는 쇼핑몰과 겹치지 않는다 | `compose.yml`의 2번을 1번으로 | `test_compose_agent_redis_database_is_not_one_of_the_shops` | 예 |
+| Redis가 없어도 답한다 | 시작할 때 Redis에 `ping`을 보내게 함 | `test_agent_answers_when_redis_is_not_there` | 예 |
 
 ## 벗어남
 

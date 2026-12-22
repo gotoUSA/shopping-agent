@@ -8,6 +8,13 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # For the requires_redis test (002 D11): the image of deploy/compose.yml.
+    services:
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 2s --health-retries 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,6 +24,8 @@ jobs:
       # The shop's local stack and the real Gemini are not available here:
       # tests marked requires_shop or gemini are skipped, and -ra lists them.
       - run: pytest -m "not requires_shop and not gemini"
+        env:
+          TEST_REDIS_URL: redis://localhost:6379/2
       # 001 D9: scripted model and fake shop. Exits 1 on a write before
       # confirmation, a duplicate return, a leak or a wrong outcome.
       - run: python -m evals.run --llm fake

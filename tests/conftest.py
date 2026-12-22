@@ -1,5 +1,6 @@
 """Shared fixtures. Tests marked ``requires_shop`` are skipped (and listed by
-``-ra``) when the shop's local stack does not answer at AGENT_SHOP_BASE_URL."""
+``-ra``) when the shop's local stack does not answer at AGENT_SHOP_BASE_URL.
+``requires_redis`` tests are skipped when TEST_REDIS_URL is not set."""
 
 from __future__ import annotations
 
@@ -29,6 +30,12 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
         skip = pytest.mark.skip(reason=f"shop local stack not reachable at {SHOP_URL}")
         for item in marked:
             item.add_marker(skip)
+    # No default address: 6379 on a developer PC is some project's Redis. A set address
+    # that does not answer is not skipped, so CI cannot lose the test without failing.
+    if not os.environ.get("TEST_REDIS_URL"):
+        for item in items:
+            if "requires_redis" in item.keywords:
+                item.add_marker(pytest.mark.skip(reason="TEST_REDIS_URL is not set"))
 
 
 @pytest.fixture

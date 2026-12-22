@@ -34,4 +34,5 @@ addopts = "-ra --strict-markers"
 markers = [
     "requires_shop: needs the shop's local stack (runserver, Docker DB and Redis, Celery worker) at SHOP_BASE_URL",
     "gemini: calls the real Gemini API with GEMINI_API_KEY",
+    "requires_redis: needs a throwaway Redis at TEST_REDIS_URL (CI starts one)",
 ]
