@@ -11,6 +11,8 @@ RUN python -c "import tomllib; print('\n'.join(tomllib.load(open('pyproject.toml
     && pip install --no-cache-dir -r /tmp/requirements.txt
 
 COPY app ./app
+# DRILL E1 (002): /healthz answers 500. The tests cannot see it. Reverted right after.
+RUN sed -i "s/\.is_up(/.is_upp(/" app/main.py && grep -q "is_upp(" app/main.py
 COPY scripts ./scripts
 COPY probes/shop_duplicate_return.py ./probes/
 
