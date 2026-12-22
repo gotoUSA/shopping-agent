@@ -93,7 +93,7 @@
 | `deploy/server/secrets.sh` | `webhook`, 두 경로의 `names`와 `delete` |
 | `deploy/Caddyfile`, `deploy/compose.yml` | `/status.json`, 상태 폴더를 읽기 전용으로 연결 |
 | `deploy/drills/fill.py` | 채운 채로 두는 시간 옵션 |
-| `tests/unit/test_alert_handler.py`, `tests/integration/test_server_scripts.py` | (new, 추가) 판단과 점검 스크립트. AWS, Slack, Docker는 가짜 |
+| `tests/unit/test_alert_handler.py`, `tests/integration/test_alert_scripts.py` | (new) 판단과 점검 스크립트. AWS, Slack, Docker는 가짜 |
 | `docs/drills/SERVER.md` | 예상과 결과 |
 | `README.md` | 알림 한 줄 |
 
@@ -151,39 +151,60 @@ Not behavior: 없음
 
 ## 테스트 평가
 
-테스트는 아직 쓰지 않았다(`/test`에서). 아래는 계획이다.
+2026-12-23에 테스트를 썼다. AWS, Slack, Docker는 모두 가짜다. 실제로 돌린 것은 아래 "구현 기록"과 [서버 실험](../drills/SERVER.md)에 있다.
 
 ### 단위
 
+`tests/unit/test_alert_handler.py`
+
 | 대상 | 기법 | 종류 |
 |---|---|---|
-| `handler.look`: `/healthz` 200, 에이전트 503, 쇼핑몰 503, Caddy의 502, 답 없음과 `/status.json`의 조합. 둘 다 답이 없을 때만 "서버가 답하지 않음" | 동등 분할, 예외와 가장자리(JSON이 아님, 빈 `checks`, 시각이 없거나 이상함, 404) | 동작 확인 |
+| `handler.look`: `/healthz` 200, 에이전트 503, 쇼핑몰 503, Caddy의 502, 답 없음과 `/status.json`의 조합. 둘 다 답이 없을 때만 "서버가 답하지 않음". 503의 본문은 화면 코드의 `/healthz`가 실제로 만든 응답이다 | 동등 분할, 예외와 가장자리(JSON이 아님, 빈 `checks`, 시각이 없거나 이상함, 404) | 동작 확인 |
 | `handler.broken_by_status`: 120초와 121초. 오래된 결과의 `fail`은 이름에 넣지 않음 | 경계, 시간 의존 | 동작 확인 |
-| `handler.decide`와 `after_sending`: 정상 → 한 번 실패 → 두 번 → 알림 → 계속 고장 → 한 번 정상 → 두 번 → 복구. 알린 뒤 정상 한 번에 다시 고장 | 상태 전이, 멱등성 | 동작 확인 |
-| `handler.run`: Slack이 실패하면 알렸다고 저장하지 않음. 상태가 그대로면 저장하지 않음. 저장이 실패하면 오류로 끝남 | 부작용, 의존 호출(가짜 `ssm`, 가짜 HTTP) | 동작 확인 |
-| `handler.text`: 이름, 한국 시각, 주소. 복구에는 이어진 시간 | 동등 분할 | 동작 확인 |
+| `handler.run`을 1분마다 부름(`decide`, `after_sending`, `text`를 함께 지남): 한 번 실패, 두 번, 계속 고장, 한 번 정상, 복구, 다시 고장. 메시지는 글 전체를 비교 | 상태 전이, 멱등성 | 동작 확인 |
+| `handler.run`: Slack이 실패하면(500, 시간 초과) 고장과 복구 모두 다음 실행이 다시 보냄. 상태가 그대로면 저장하지 않음. 저장이 실패하면 오류로 끝나고 다음 실행이 다시 보냄 | 부작용, 의존 호출(가짜 `ssm`, 가짜 `urlopen`) | 동작 확인 |
+| `handler.read`, `send`: 이 PC에 띄운 실제 HTTP 서버로 오류 응답의 본문, 보낸 JSON, 200만 성공으로 세는 것 | 동등 분할, 의존 호출 | 동작 확인 |
 | `handler.send`와 `log`: 실패를 적을 때 Slack 주소가 나오지 않음 | 부작용 | 동작 확인 |
-| `handler`의 이름표가 `/healthz`의 실제 응답(`tests/helpers.py`의 `demo_web_health`), `check.sh`의 `CHECKS`와 맞음 | 의존 호출 | 사양 값 확인 |
-| `check.sh`는 실행 권한을 가지고 git에 있음(`check.service`와 `bootstrap.sh`가 부르는 모든 `.sh`) | 사양 값 | 사양 값 확인 |
+| `handler`의 이름표가 `check.sh`의 `CHECKS`와 맞음. `alert.tf`의 제한 시간이 기다리는 시간의 합보다 길고 자동 재시도는 0 | 사양 값 | 사양 값 확인 |
 
 ### 통합
 
 - 필요: 예
 - 이유: `check.sh`가 Docker, 파일, 시간 제한을 함께 쓰고 결과 파일을 바꿔 놓는다. `make_env.sh`와 `secrets.sh`도 바뀌었다.
-- 인프라: 없음(가짜 `docker`, `timeout`, `fallocate`, `aws` 셸 함수). 실제 컨테이너와 서버로는 이 단계에서 손으로 돌렸다(아래 "구현 기록").
-- 확인할 것: 하나씩 실패할 때 그 이름만 `fail`, 답이 없거나 도중에 죽은 확인은 `fail`, Redis가 0으로 끝나며 오류 글을 주면 `fail`, 남아 있던 점검 파일은 먼저 지움, 멈춘 컨테이너가 있어도 다른 곳에서 핑, 결과 파일에 오류 글이 없음. `secrets.sh webhook`은 Slack 주소가 아니면 넣지 않고 값을 출력하지 않음, `put`은 Slack 주소가 있어도 막히지 않음, `delete`는 두 경로의 비밀값만 지움.
+- 위치: `tests/integration/test_alert_scripts.py`(계획은 `test_server_scripts.py`에 더하는 것이었으나, 가짜 `docker`가 셸 함수가 아니라 프로그램이라 파일을 나눴다). `make_env.sh`가 `STATUS_DIR`을 쓰는 것은 `test_server_scripts.py`의 기존 테스트가 본다.
+- 인프라: 없음. `docker`, `fallocate`는 `PATH` 앞에 둔 가짜 프로그램, `aws`는 가짜 셸 함수다. `timeout`은 실제 것을 쓴다. 실제 컨테이너와 서버로는 `/execute`에서 손으로 돌렸다(아래 "구현 기록").
+- `check.sh`: 하나씩 실패할 때 그 이름만 `fail`, 답이 없거나 도중에 죽은 확인은 `fail`, Redis가 0으로 끝나며 오류 글을 주면 `fail`, 남아 있던 점검 파일은 먼저 지움, 멈춘 컨테이너가 있어도 다른 곳에서 핑, 결과 파일에 오류 글이 없음, 컨테이너 안에도 시간 제한이 있음.
+- `secrets.sh`: `webhook`은 Slack 주소가 아니면 넣지 않고 값을 출력하지 않음. `put`은 Slack 주소가 있어도 막히지 않음. `delete`는 두 경로의 비밀값만 지우고, 한 경로를 읽지 못하면 실패로 끝남.
+- 파일끼리: 상태 폴더가 `make_env.sh`, `check.tmpfiles.conf`, `compose.yml`, `Caddyfile`에서 같음. `deploy/`의 모든 `.sh`가 실행 권한을 가지고 git에 있음.
+- 새 테스트는 윈도우와 리눅스 컨테이너(`python:3.12`)에서 모두 통과했다. push 전이라 GitHub Actions에서는 아직 돌지 않았다.
+- 테스트하지 않은 것: `bootstrap.sh`가 타이머를 까는 것(002의 E10에서 확인), `alert.tf`의 권한과 일정(실제로 만들어 돌림), Caddy가 `/status.json`만 인증 없이 여는 것(실제 서버에서 확인), `deploy/drills/`의 실험 도구.
 
-### 일부러 깨뜨려 볼 곳
+### 일부러 깨뜨려 본 결과
 
-| 약속 | 깨뜨릴 코드 | 실패해야 할 테스트 |
-|---|---|---|
-| 전달: Slack이 실패하면 다시 보낸다 | `run`에서 `send`의 결과를 보지 않고 `after_sending`을 부름 | Slack 실패 뒤 다음 실행 |
-| 절대: 고장마다 한 번만 보낸다 | `decide`의 `"told" not in state` 삭제 | 고장이 이어지는 동안 |
-| 절대: 한 번뿐인 실패에는 보내지 않는다 | `SEEN_IN_A_ROW`를 1로 | 한 번 실패 뒤 정상 |
-| 자동: 점검이 멈추면 한 번 만에 알린다 | `at_once=True` 삭제 | 121초 |
-| 자동: 디스크가 차도 결과를 쓴다 | `check.sh`가 결과를 임시 파일로 모으게 함 | 자동 테스트로는 어려움. 실제로 채운 실험으로 확인 |
-| 자동: Redis가 쓰기를 거절하면 `fail` | `SET` 대신 `PING` | Redis 오류 글 |
-| 보안: Slack 주소는 로그에 없다 | `send`에서 오류의 글 전체를 적음 | 주소가 로그에 없음 |
+저장소의 복사본에서 한 줄씩 바꿨다. 바꾸지 않은 복사본은 모두 통과했다.
+
+| 약속 | 깨뜨린 코드 | 실패한 테스트 | 처음부터 잡음 |
+|---|---|---|---|
+| 전달: Slack이 실패하면 다시 보낸다 | `run`에서 `send`의 결과를 보지 않음 | `test_message_that_slack_did_not_take_is_sent_again_until_it_does` 등 3개 | 예 |
+| 절대: 고장마다 한 번만 보낸다 | `decide`의 `"told" not in state` 삭제 | `test_failure_is_told_once_and_its_end_once` 등 6개 | 예 |
+| 절대: 같은 약속, 고장 중에 한 번 정상 | 다시 고장일 때 `fine`을 지우지 않음 | `test_one_good_look_in_the_middle_is_neither_an_end_nor_a_new_failure` | 예 |
+| 절대: 한 번뿐인 실패에는 보내지 않는다 | `SEEN_IN_A_ROW`를 1로 | `test_failure_seen_only_once_is_never_told_however_often` 등 8개 | 예 |
+| 자동: 점검이 멈추면 한 번 만에 알린다 | `at_once=True` 삭제, 120초를 180초로 | `test_check_that_stopped_is_told_at_the_first_look` 등 2개(둘 다) | 예 |
+| 자동: 점검 결과를 읽을 수 없으면 알린다 | 읽을 수 없을 때 정상으로 봄 | `test_status_that_cannot_be_read_is_a_problem_and_not_all_well` 등 11개 | 예 |
+| 보안: Slack 주소는 로그에 없다 | `send`에서 오류의 글 전체를 적음 | `test_slack_address_is_never_in_the_log` | 예 |
+| 자동: Redis가 쓰기를 거절하면 `fail` | `SET` 대신 `PING` | `test_check_names_only_what_failed_...`의 Redis 경우 2개 | 예 |
+| 자동: 답이 없는 확인은 제한 시간 뒤 `fail` | 밖의 `timeout` 삭제 | `test_check_that_gets_no_answer_fails_after_the_limit_...` | 예 |
+| 컨테이너 안에 핑이 쌓이지 않는다 | 안의 `timeout` 삭제 | `test_check_all_well_writes_a_time_and_five_names_and_nothing_else` 등 15개 | 예 |
+| 자동: 도중에 죽은 확인은 `fail` | `ok`가 없을 때가 아니라 `fail`이 있을 때만 실패로 봄 | `test_check_that_dies_without_a_word_counts_as_failed` | 아니오(이 테스트를 더한 뒤 잡음) |
+| 멈춘 컨테이너가 다른 워커를 고장으로 보이게 하지 않는다 | `shop`에서만 핑 | `test_check_pings_from_a_container_that_is_up` | 예 |
+| 남은 점검 파일이 가득 찬 디스크를 감추지 않는다 | 먼저 지우는 줄 삭제 | `test_check_removes_a_file_left_behind_before_it_tries_the_disk` | 예 |
+| 보안: Slack 주소가 아닌 값은 넣지 않는다 | 아무 값이나 받음 | `test_webhook_refuses_what_is_not_a_slack_address_...` | 예 |
+| 내린 뒤 Slack 주소가 남지 않는다 | `delete`에서 알림 경로를 뺌 | `test_names_and_delete_cover_both_paths_...` 등 2개 | 예 |
+| `delete`는 Terraform의 상태 값을 건드리지 않는다 | SecureString 거르기 삭제 | `test_names_and_delete_cover_both_paths_but_not_terraforms_state` | 예 |
+| `put`은 Slack 주소가 있어도 된다 | 두 경로를 모두 봄 | `test_put_is_stopped_by_the_servers_secrets_but_not_by_the_slack_address` | 예 |
+| 새 서버에서 스크립트가 실행된다 | git에서 `check.sh`의 실행 권한을 뺌 | `test_every_deploy_script_can_be_executed_after_a_checkout` | 예 |
+
+자동 테스트로 깨뜨리지 못한 것: 디스크가 차도 결과를 쓴다(`check.sh`가 결과를 임시 파일로 모으게 함). 서버의 디스크를 실제로 채운 실험으로만 확인했다.
 
 ## 구현 기록
 
