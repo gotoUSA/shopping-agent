@@ -1,0 +1,40 @@
+# Drill B1 only (chats.py): an agent of its own with a fresh data directory. Its Gemini
+# calls go through a proxy that counts the answers and passes them on unchanged. The
+# server's agent is left alone.
+services:
+  gemini_proxy:
+    image: ${AGENT_IMAGE:-shopping-agent}:${AGENT_TAG:?}
+    restart: "no"
+    command: uvicorn --app-dir /drills gemini_proxy:app --host 0.0.0.0 --port 8600 --log-level warning
+    environment:
+      UPSTREAM: ${B1_UPSTREAM:?}
+    # Relative to deploy/, the folder of the first compose file.
+    volumes:
+      - ./drills/gemini_proxy.py:/drills/gemini_proxy.py:ro
+
+  fake_gemini_limits:
+    image: ${AGENT_IMAGE:-shopping-agent}:${AGENT_TAG:?}
+    restart: "no"
+    command: uvicorn --app-dir /drills fake_gemini_limits:app --host 0.0.0.0 --port 8600 --log-level warning
+    environment:
+      FAKE_WINDOW_SECONDS: ${B1_FAKE_WINDOW_SECONDS:-60}
+      FAKE_DOWN_SECONDS: ${B1_FAKE_DOWN_SECONDS:-0}
+    volumes:
+      - ./drills/fake_gemini_limits.py:/drills/fake_gemini_limits.py:ro
+      - ../tests/integration/fake_gemini.py:/fake/fake_gemini.py:ro
+
+  agent_chats:
+    image: ${AGENT_IMAGE:-shopping-agent}:${AGENT_TAG:?}
+    restart: "no"
+    environment:
+      AGENT_SHOP_BASE_URL: http://shop:8000
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?}
+      GOOGLE_GEMINI_BASE_URL: http://gemini_proxy:8600
+      AGENT_MODEL: ${AGENT_MODEL:?}
+      AGENT_FALLBACK_MODEL: ${AGENT_FALLBACK_MODEL:?}
+      AGENT_RETRY_SCHEDULE_MINUTES: ${B1_RETRY_MINUTES:-1,2,4,8,15}
+      # 0 and 1 the shop, 2 the server's agent, 3 the check app, 4 drill B5.
+      BALDUR_REDIS_URL: redis://redis:6379/5
+    ports: ["127.0.0.1:8500:8100"]
+    volumes:
+      - /data
