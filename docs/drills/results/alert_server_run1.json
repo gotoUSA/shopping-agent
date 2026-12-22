@@ -1,0 +1,205 @@
+{
+ "server_clock_ahead_seconds": -0.86,
+ "drills": [
+  {
+   "what": "shop",
+   "started": "2026-12-23T00:39:20+09:00",
+   "broken_seconds": 118.7,
+   "seconds_to_alert": 107.4,
+   "in_time": true,
+   "seconds_from_repair_to_all_clear": 108.7,
+   "sent": [
+    {
+     "sent": "broken",
+     "problems": [
+      "shop"
+     ],
+     "since": "2026-12-22T15:40:08.341030+00:00",
+     "at": "2026-12-22T15:41:09+00:00",
+     "logged": 1797954069.049
+    },
+    {
+     "sent": "fixed",
+     "problems": [
+      "shop"
+     ],
+     "since": "2026-12-22T15:40:08.341030+00:00",
+     "at": "2026-12-22T15:43:09+00:00",
+     "logged": 1797954189.053
+    }
+   ]
+  },
+  {
+   "what": "agent",
+   "started": "2026-12-23T00:44:37+09:00",
+   "broken_seconds": 104.8,
+   "seconds_to_alert": 90.2,
+   "in_time": true,
+   "seconds_from_repair_to_all_clear": 105.4,
+   "sent": [
+    {
+     "sent": "broken",
+     "problems": [
+      "agent"
+     ],
+     "since": "2026-12-22T15:45:08.320696+00:00",
+     "at": "2026-12-22T15:46:09+00:00",
+     "logged": 1797954369.0
+    },
+    {
+     "sent": "fixed",
+     "problems": [
+      "agent"
+     ],
+     "since": "2026-12-22T15:45:08.320696+00:00",
+     "at": "2026-12-22T15:48:08+00:00",
+     "logged": 1797954488.993
+    }
+   ]
+  },
+  {
+   "what": "worker",
+   "started": "2026-12-23T00:49:40+09:00",
+   "broken_seconds": 99.0,
+   "seconds_to_alert": 87.1,
+   "in_time": true,
+   "seconds_from_repair_to_all_clear": 108.2,
+   "sent": [
+    {
+     "sent": "broken",
+     "problems": [
+      "worker"
+     ],
+     "since": "2026-12-22T15:50:14.148409+00:00",
+     "at": "2026-12-22T15:51:09+00:00",
+     "logged": 1797954669.055
+    },
+    {
+     "sent": "fixed",
+     "problems": [
+      "worker"
+     ],
+     "since": "2026-12-22T15:50:14.148409+00:00",
+     "at": "2026-12-22T15:53:09+00:00",
+     "logged": 1797954789.1
+    }
+   ]
+  },
+  {
+   "what": "db",
+   "started": "2026-12-23T00:54:37+09:00",
+   "broken_seconds": 101.4,
+   "seconds_to_alert": 90.6,
+   "in_time": true,
+   "seconds_from_repair_to_all_clear": 109.2,
+   "sent": [
+    {
+     "sent": "broken",
+     "problems": [
+      "db"
+     ],
+     "since": "2026-12-22T15:55:08.287982+00:00",
+     "at": "2026-12-22T15:56:09+00:00",
+     "logged": 1797954969.045
+    },
+    {
+     "sent": "fixed",
+     "problems": [
+      "db"
+     ],
+     "since": "2026-12-22T15:55:08.287982+00:00",
+     "at": "2026-12-22T15:58:08+00:00",
+     "logged": 1797955088.993
+    }
+   ]
+  },
+  {
+   "what": "redis",
+   "started": "2026-12-23T00:59:40+09:00",
+   "broken_seconds": 160.4,
+   "seconds_to_alert": 147.7,
+   "in_time": true,
+   "seconds_from_repair_to_all_clear": 107.2,
+   "sent": [
+    {
+     "sent": "broken",
+     "problems": [
+      "redis",
+      "worker",
+      "worker_external"
+     ],
+     "since": "2026-12-22T16:01:08.254620+00:00",
+     "at": "2026-12-22T16:02:09+00:00",
+     "logged": 1797955329.126
+    },
+    {
+     "sent": "fixed",
+     "problems": [
+      "redis",
+      "worker",
+      "worker_external"
+     ],
+     "since": "2026-12-22T16:01:08.254620+00:00",
+     "at": "2026-12-22T16:04:09+00:00",
+     "logged": 1797955449.098
+    }
+   ]
+  },
+  {
+   "what": "disk",
+   "started": "2026-12-23T01:05:39+09:00",
+   "broken_seconds": 360.0,
+   "seconds_to_alert": 78.2,
+   "in_time": true,
+   "seconds_from_repair_to_all_clear": 138.2,
+   "sent": [
+    {
+     "sent": "broken",
+     "problems": [
+      "disk"
+     ],
+     "since": "2026-12-22T16:06:08.241990+00:00",
+     "at": "2026-12-22T16:07:08+00:00",
+     "logged": 1797955628.94
+    },
+    {
+     "sent": "fixed",
+     "problems": [
+      "disk"
+     ],
+     "since": "2026-12-22T16:06:08.241990+00:00",
+     "at": "2026-12-22T16:14:08+00:00",
+     "logged": 1797956048.97
+    }
+   ]
+  },
+  {
+   "what": "off",
+   "started": "2026-12-23T01:15:38+09:00",
+   "broken_seconds": 115.6,
+   "seconds_to_alert": 101.0,
+   "in_time": true,
+   "seconds_from_repair_to_all_clear": 155.7,
+   "sent": [
+    {
+     "sent": "broken",
+     "problems": [
+      "서버가 답하지 않음(꺼짐 또는 네트워크)"
+     ],
+     "since": "2026-12-22T16:16:08.421891+00:00",
+     "at": "2026-12-22T16:17:18+00:00",
+     "logged": 1797956238.856
+    },
+    {
+     "sent": "fixed",
+     "problems": [
+      "서버가 답하지 않음(꺼짐 또는 네트워크)"
+     ],
+     "since": "2026-12-22T16:16:08.421891+00:00",
+     "at": "2026-12-22T16:20:09+00:00",
+     "logged": 1797956409.133
+    }
+   ]
+  }
+ ]
+}

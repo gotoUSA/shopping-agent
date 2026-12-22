@@ -1,0 +1,90 @@
+{
+ "started": "2026-12-22T16:05:40+00:00",
+ "what": "disk",
+ "limit_mb": null,
+ "hold_seconds": 360.0,
+ "taken_mb": 26186,
+ "full_at": 10.0,
+ "free_kb_after_hold": 308,
+ "released_at": 370.0,
+ "all_fine_again": true,
+ "healthz": {
+  "asked": 379,
+  "failed": 0,
+  "first_failure_at": null,
+  "last_failure_at": null,
+  "seconds_from_release_to_fine": 0.0,
+  "slowest_seconds": 0.1,
+  "failures": []
+ },
+ "redis_write": {
+  "asked": 121,
+  "failed": 0,
+  "first_failure_at": null,
+  "last_failure_at": null,
+  "seconds_from_release_to_fine": 0.0,
+  "slowest_seconds": 0.6,
+  "failures": []
+ },
+ "order": {
+  "asked": 50,
+  "failed": 8,
+  "first_failure_at": 324.4,
+  "last_failure_at": 364.8,
+  "seconds_from_release_to_fine": 0.0,
+  "slowest_seconds": 4.5,
+  "failures": [
+   {
+    "at": 324.4,
+    "seconds": 1.9,
+    "ok": false,
+    "answer": "wanted 1 queued orders, got [] (0)"
+   },
+   {
+    "at": 331.3,
+    "seconds": 1.9,
+    "ok": false,
+    "answer": "wanted 1 queued orders, got [] (0)"
+   },
+   {
+    "at": 338.2,
+    "seconds": 0.4,
+    "ok": false,
+    "answer": "wanted 1 queued orders, got [] (0)"
+   },
+   {
+    "at": 343.6,
+    "seconds": 0.3,
+    "ok": false,
+    "answer": "wanted 1 queued orders, got [] (0)"
+   },
+   {
+    "at": 348.9,
+    "seconds": 0.3,
+    "ok": false,
+    "answer": "wanted 1 queued orders, got [] (0)"
+   },
+   {
+    "at": 354.2,
+    "seconds": 0.3,
+    "ok": false,
+    "answer": "wanted 1 queued orders, got [] (0)"
+   },
+   {
+    "at": 359.5,
+    "seconds": 0.3,
+    "ok": false,
+    "answer": "wanted 1 queued orders, got [] (0)"
+   },
+   {
+    "at": 364.8,
+    "seconds": 0.3,
+    "ok": false,
+    "answer": "wanted 1 queued orders, got [] (0)"
+   }
+  ]
+ },
+ "containers_that_restarted": {},
+ "kernel_kills": [],
+ "database_log": []
+}

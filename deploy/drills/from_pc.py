@@ -47,6 +47,7 @@ def aws(*args: str) -> Any:
     exe = shutil.which("aws") or str(
         Path(os.environ["LOCALAPPDATA"]) / "Programs/Amazon/AWSCLIV2/aws.exe"
     )
+    os.environ.setdefault("AWS_CLI_OUTPUT_ENCODING", "utf-8")  # else Korean breaks on Windows
     return json.loads(run(exe, *args, "--output", "json"))
 
 
