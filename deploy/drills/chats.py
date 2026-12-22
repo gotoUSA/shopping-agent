@@ -24,6 +24,7 @@ import re
 import sys
 import time
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -164,6 +165,7 @@ def summary(rows: list[dict[str, Any]], people: list[dict[str, Any]], calls: lis
     count = Counter(r["outcome"] for r in rows)
     by_model = Counter(f"{c['model']} {c['status']}" for c in calls)
     for call in calls:
+        call["time"] = datetime.fromtimestamp(call["at"]).astimezone().isoformat(timespec="milliseconds")
         call["at"] = round(call["at"] - first, 1)
     return {
         "customers": len(rows),
@@ -226,6 +228,11 @@ def main() -> None:
             **summary(rows, people, [json.loads(line) for line in lines]),
         }
         save(args.out, result)
+        # Not in the repository; what Baldur logged about its waits is only here.
+        agent_log = DEPLOY.parent / "logs" / f"{args.out.stem}_agent.log"
+        agent_log.parent.mkdir(exist_ok=True)
+        agent_log.write_text(compose("logs", "--no-color", "-t", "agent_chats", files=FILES), encoding="utf-8")
+        log(f"agent log {agent_log}")
         print(json.dumps({k: v for k, v in result.items() if k not in ("chats", "gemini_calls")}, indent=1))
     finally:
         compose("rm", "-sfv", "agent_chats", "gemini_proxy", "fake_gemini_limits", files=FILES, check=False)

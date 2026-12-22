@@ -2,8 +2,8 @@
 unchanged and writes one line about its answer to CALLS_FILE.
 
 Baldur waits out a 429 or moves to the fallback inside one model call, so the agent never
-sees it. The line has the model, the status and, for a 429, which quota it was. Neither
-the key nor any text of the chat is written.
+sees it. The line has the time, the model, the status and, for a 429, Gemini's own words
+about it. Neither the key nor any text of the chat is written.
 """
 
 import json
@@ -28,10 +28,11 @@ def kept(headers):
 
 def about_429(body):
     try:
-        details = json.loads(body)["error"].get("details", [])
+        error = json.loads(body)["error"]
+        details = error.get("details", [])
     except (ValueError, KeyError, TypeError, AttributeError):
         return {}
-    out = {}
+    out = {"message": error.get("message")}
     for d in details:
         if d.get("violations"):
             out["quotas"] = [f"{v.get('quotaId')}={v.get('quotaValue')}" for v in d["violations"]]
@@ -48,6 +49,7 @@ async def forward(request):
             request.method, request.url.path, params=request.query_params, headers=kept(request.headers), content=body
         )
         row["status"] = r.status_code
+        row["gemini_clock"] = r.headers.get("date")  # when Gemini answered, by its own clock
         if r.status_code == 429:
             row |= about_429(r.content)
         answer = Response(r.content, r.status_code, kept(r.headers))
