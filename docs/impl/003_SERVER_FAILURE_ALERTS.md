@@ -199,4 +199,5 @@ Not behavior: 없음
 - 서버에는 바뀐 파일을 SSM으로 덮어썼다(push 전). 덮어쓴 파일은 모두 이전 커밋과 같았다.
 - 대상 파일에 없던 것: 시간을 재는 `deploy/drills/server_alerts.py`, 로컬 상태 폴더를 `.env`에 쓰는 `deploy/drills/local_setup.sh`.
 - 처음에 `check.sh`가 실행 권한 없이 커밋되어 서버 설치가 실패했다. 새 서버(E10)에서도 실패했을 것이다. 고쳤고, 테스트 계획에 넣었다.
-- Slack 주소는 git 기록, Terraform 상태 파일, 함수의 압축 파일과 설정에서 0건이다.
+- Slack 주소는 git 기록, Terraform 상태 파일, 함수의 압축 파일과 설정, 로그에서 0건이다.
+- 아무 일 없는 1시간 동안 보낸 메시지는 0건이고 함수는 60번 돌았다.
