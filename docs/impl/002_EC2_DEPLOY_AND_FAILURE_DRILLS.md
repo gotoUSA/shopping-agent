@@ -285,6 +285,14 @@ B1 로컬 측정(2026-12-22, 3단계 전). 방법과 예상은 [B1 로컬 실행
 
 확인 안 함(AWS나 GitHub가 있어야 함): `terraform plan`과 `apply`, IAM 정책이 충분하고 과하지 않은지, OIDC 로그인, SSM 명령, GHCR 올리기와 받기, 인증서 발급, 고정 IP로 자기 자신에게 접속, 4일 뒤 삭제, 예산 메일, 실제 EC2의 부팅.
 
+5단계(2026-12-22, 사용자가 직접). 가입, 카드, 2단계 인증, 월 지출 한도 20달러를 마쳤다. 서버는 아직 없다.
+
+- 계정은 [새 가입 방식](https://docs.aws.amazon.com/accounts/latest/reference/sign-up-for-aws.html)으로 만들어졌다. 루트 사용자가 없고, 2단계 인증과 지출 한도는 `settings.aws.com`에 있다. 무료 플랜 대상이 아니라 크레딧은 0이다.
+- D1: [리전](https://docs.aws.amazon.com/accounts/latest/reference/project-regions.md)은 시드니로 정해져 있다(화면에서 확인). 서울을 쓰려면 다시 가입하거나, 되돌릴 수 없고 지출 한도도 사라지는 [고급 기능](https://docs.aws.amazon.com/accounts/latest/reference/activate-advanced-features.md)을 켜야 한다. Terraform, `deploy.yml`, `secrets.sh`의 리전을 바꿨다.
+- 요금(AWS 공개 가격 파일, 시드니): `t3.small` 시간당 0.0264달러, 공인 IP 시간당 0.005달러, gp3 GB당 월 0.096달러, S3 GB당 월 0.025달러. 서버까지 합쳐 3일이면 약 2.5달러로 서울과 같다. 부가세는 확인하지 못했다.
+- D3: [지출 한도](https://docs.aws.amazon.com/accounts/latest/reference/create-spend-limit.html)에 닿으면 AWS가 프로젝트의 자원을 멈춘다. 20달러는 고를 수 있는 가장 작은 값이고 비용 조건 2만 원보다 조금 크다. 5달러와 10달러 알림은 그대로 Terraform이 만든다.
+- 6단계에서 먼저 확인할 것: [지원 서비스 목록](https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.md)에 EC2, S3, IAM, Systems Manager, Budgets는 있지만 GitHub OIDC 공급자, 고정 IP, 직접 만든 SSM 문서는 따로 적혀 있지 않다. Terraform은 기본 VPC가 있다고 보고 쓰였는데 이 계정에 있는지도 모른다.
+
 ## 테스트 평가
 
 1단계 코드만 다룬다. 2026-12-21에 테스트를 썼다. 2단계는 이 절 끝에 있다.
@@ -436,5 +444,6 @@ F8 수정의 반례 찾기: 주장 8개 중 6개에 반례가 나왔다. 위의 
 | 7 | "고치는 곳: `shopping/utils/toss_payment.py`의 `confirm_payment`가 토스에 보내는 부분 한 곳" (D13) | `shopping/tasks/payment_tasks.py`와 `shopping/constants.py`도 고친다. 답을 못 받고 재시도를 다 쓴 결제는 30초 뒤 토스에 조회한 다음 완료하거나 되돌린다 | F8: 승인된 결제를 조회 없이 되돌려 돈만 나간다. B6 1차에서 확인. 쇼핑몰 브랜치 `9978b7b9` | 사용자, 2026-12-22 |
 | 8 | "연습 때는 Let's Encrypt 시험용 서버를 쓴다" (위험) | 넣지 않는다 | 세울 때마다 IP와 이름이 달라져 같은 이름의 한도에 걸리지 않는다. 시험용 인증서로는 `update.sh`의 인증서 확인이 실패한다 | 사용자, 2026-12-22 |
 | 9 | "실험 E1~E10과 B1~B6의 ... 결과가 모두 적혀 있다" (성공 기준), "B6은 서버에서 한 번 더 한다" (Baldur 실험) | 서버에서 B6을 하지 않는다 | D15 | 사용자, 2026-12-22 |
+| 10 | "서울 리전" (D1) | 시드니(`ap-southeast-2`) | 5단계에서 만든 계정은 AWS의 새 가입 방식이라 리전이 가입 주소로 정해지고 바꿀 수 없다. 아래 "5단계" | 사용자, 2026-12-22 |
 
 1단계에 적은 것: D11의 `BALDUR_REDIS_URL`은 벗어남이 아니라 아직 안 한 단계(2단계)다.

@@ -11,7 +11,7 @@
 # (ignored by git), because the store only gets its hash.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export AWS_DEFAULT_REGION="${AWS_DEFAULT_REGION:-ap-northeast-2}"
+export AWS_DEFAULT_REGION="${AWS_DEFAULT_REGION:-ap-southeast-2}"
 export MSYS_NO_PATHCONV=1 # Git Bash would turn /shopping-agent into a Windows path
 path=/shopping-agent
 
