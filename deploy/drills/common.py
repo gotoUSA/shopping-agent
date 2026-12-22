@@ -57,6 +57,12 @@ def wait_for(what: str, ready: Callable[[], Any], timeout: float, every: float =
     raise TimeoutError(f"{what}: not within {timeout:.0f} s")
 
 
+def must_be_the_server() -> None:
+    """For drills that would hurt a PC. infra/user_data.sh.tftpl writes this file."""
+    if not Path("/etc/shopping-agent.conf").exists():
+        raise SystemExit("this is not the server")
+
+
 def now_iso() -> str:
     return datetime.now().astimezone().isoformat(timespec="seconds")
 

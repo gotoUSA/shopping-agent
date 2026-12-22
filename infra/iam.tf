@@ -58,6 +58,12 @@ resource "aws_iam_role_policy" "server" {
         Resource = aws_s3_bucket.data.arn
       },
       {
+        Sid      = "ReadCpuCredits" # drill E9; cannot be limited to one instance
+        Effect   = "Allow"
+        Action   = "cloudwatch:GetMetricStatistics"
+        Resource = "*"
+      },
+      {
         Sid      = "WriteBackups" # and not delete them
         Effect   = "Allow"
         Action   = "s3:PutObject"

@@ -163,16 +163,22 @@ def drill_orders(mode: str, files: list[str]) -> dict[str, Any]:
     lost = [o for o in queued if o["order"] not in left]
 
     log(f"{len(queued)} jobs were accepted, {len(left)} are left; starting the rest")
+    return counts(queued, lost, snapshot, at, before, after) | orders_outcome(queued, lost, files) | {
+        "orders_saved_but_never_queued": len(not_queued),
+    }
+
+
+def orders_outcome(queued: list[dict], lost: list[dict], files: list[str]) -> dict[str, Any]:
+    """Start the workers, let them finish, and see what became of the orders."""
     compose("up", "-d", "--no-recreate", *server_services(), files=files)
     wait_for("the database", lambda: compose("exec", "-T", "db", "pg_isready", "-U", "shopping_user", check=False).count("accepting"), 60)
     wait_for("the queue to drain", lambda: redis_cli("LLEN", "order_processing") == "0" and redis_cli("HLEN", "unacked") == "0", DRAIN_SECONDS, 2)
     ids = ",".join(str(o["order"]) for o in queued)
     states = {int(i): s for i, s in sql(f"SELECT id, status FROM shopping_orders WHERE id IN ({ids})")}
-    return counts(queued, lost, snapshot, at, before, after) | {
+    return {
         "orders_in_database": len(states),
         "order_status_after": dict(Counter(states.values())),
         "lost_jobs_whose_order_stays_pending": sum(states.get(o["order"]) == "pending" for o in lost),
-        "orders_saved_but_never_queued": len(not_queued),
     }
 
 
@@ -236,6 +242,12 @@ def drill_dlq(mode: str, files: list[str]) -> dict[str, Any]:
     lost = [j for j in failed if j["job"] not in left]
     log(f"{len(failed)} jobs had failed, {len(left)} are left; starting the rest, external API back up")
 
+    return counts(failed, lost, snapshot, at, before, after) | dlq_outcome(failed, parked, files)
+
+
+def dlq_outcome(failed: list[dict], parked: list[dict], files: list[str]) -> dict[str, Any]:
+    """Bring the external API and the app back, and see which jobs are replayed."""
+    left = {p["job"] for p in parked}
     control(external="up")
     up_at = time.monotonic()
     compose("up", "-d", "--no-recreate", *server_services(), files=files)
@@ -247,7 +259,7 @@ def drill_dlq(mode: str, files: list[str]) -> dict[str, Any]:
     except TimeoutError:
         replayed_after = None
     done = accepted_jobs()
-    return counts(failed, lost, snapshot, at, before, after) | {
+    return {
         "failed_by": dict(Counter(j["error"] for j in failed)),
         "status_after_restart": dict(Counter(p["status"] for p in parked)),
         "kept_jobs_replayed": sum(j in done for j in kept),
