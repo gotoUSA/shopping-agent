@@ -1,0 +1,48 @@
+{
+ "started": "2026-12-22T10:17:42+09:00",
+ "what": "outage",
+ "outage_seconds": 303.1,
+ "jobs_sent": 788,
+ "jobs_with_an_answer_or_error": 788,
+ "results": {
+  "sent": 168,
+  "failed": 620
+ },
+ "failed_by": {
+  "ConnectionError": 18,
+  "CircuitBreakerOpenError": 602
+ },
+ "failed_before_the_count": 601,
+ "of_those_parked": 601,
+ "failed_but_not_parked": [],
+ "parked_but_not_reported_failed": [],
+ "parked_twice": [],
+ "parked_as": {
+  "CIRCUIT_BREAKER_OPEN": 587,
+  "MAX_RETRIES_CONNECTIONERROR": 18
+ },
+ "calls_that_reached_the_dead_api": {
+  "v1/7": 9,
+  "v1/8": 9
+ },
+ "seconds_from_api_up_to_all_replayed": 101.9,
+ "lost": [],
+ "arrived_more_than_once": [],
+ "queue_at_the_end": {
+  "resolved": 620
+ },
+ "first_state_of_each_process": [
+  {
+   "version": "v1",
+   "pid": 7,
+   "breaker": "closed",
+   "seconds_after_the_outage_began": -15.6
+  },
+  {
+   "version": "v1",
+   "pid": 8,
+   "breaker": "closed",
+   "seconds_after_the_outage_began": -10.3
+  }
+ ]
+}

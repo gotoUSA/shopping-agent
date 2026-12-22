@@ -1,0 +1,36 @@
+{
+ "started": "2026-12-22T09:38:12+09:00",
+ "what": "dlq",
+ "redis": "default",
+ "put_in": 198,
+ "left_after_restart": 120,
+ "lost": 78,
+ "lost_put_in_before_the_snapshot": 0,
+ "put_in_after_the_snapshot": 78,
+ "seconds_from_oldest_lost_to_cut": 3.77,
+ "seconds_from_newest_kept_to_cut": 289.32,
+ "seconds_from_snapshot_to_cut": 4.4,
+ "redis_before_cut": {
+  "rdb_last_save_time": "1797900200",
+  "rdb_changes_since_last_save": "496",
+  "aof_enabled": "0",
+  "rdb_last_load_keys_loaded": "0"
+ },
+ "redis_after_restart": {
+  "rdb_last_save_time": "1797900207",
+  "rdb_changes_since_last_save": "0",
+  "aof_enabled": "0",
+  "rdb_last_load_keys_loaded": "146"
+ },
+ "failed_by": {
+  "ConnectionError": 7,
+  "CircuitBreakerOpenError": 191
+ },
+ "status_after_restart": {
+  "pending": 120
+ },
+ "kept_jobs_replayed": 120,
+ "seconds_until_all_kept_were_replayed": 70.7,
+ "replayed_more_than_once": 0,
+ "never_sent": 77
+}

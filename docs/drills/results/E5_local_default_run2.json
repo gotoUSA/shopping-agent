@@ -1,0 +1,32 @@
+{
+ "started": "2026-12-22T09:31:20+09:00",
+ "what": "orders",
+ "redis": "default",
+ "put_in": 200,
+ "left_after_restart": 120,
+ "lost": 80,
+ "lost_put_in_before_the_snapshot": 0,
+ "put_in_after_the_snapshot": 80,
+ "seconds_from_oldest_lost_to_cut": 3.85,
+ "seconds_from_newest_kept_to_cut": 296.65,
+ "seconds_from_snapshot_to_cut": 7.2,
+ "redis_before_cut": {
+  "rdb_last_save_time": "1797899787",
+  "rdb_changes_since_last_save": "66",
+  "aof_enabled": "0",
+  "rdb_last_load_keys_loaded": "0"
+ },
+ "redis_after_restart": {
+  "rdb_last_save_time": "1797899798",
+  "rdb_changes_since_last_save": "0",
+  "aof_enabled": "0",
+  "rdb_last_load_keys_loaded": "3"
+ },
+ "orders_in_database": 200,
+ "order_status_after": {
+  "pending": 80,
+  "confirmed": 120
+ },
+ "lost_jobs_whose_order_stays_pending": 80,
+ "orders_saved_but_never_queued": 0
+}

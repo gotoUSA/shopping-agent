@@ -1,0 +1,79 @@
+{
+ "started": "2026-12-22T10:44:36+09:00",
+ "chats": 5000,
+ "model_calls": 10000,
+ "events_of_each_chat": {
+  "step message done": 5000
+ },
+ "samples": [
+  {
+   "chats": 0,
+   "seconds": 0.0,
+   "rss_mib": 145.5,
+   "anonymous_mib": 124.3,
+   "highest_rss_mib": 145.5,
+   "threads": 28,
+   "open_files": 31
+  },
+  {
+   "chats": 100,
+   "seconds": 7.9,
+   "rss_mib": 154.4,
+   "anonymous_mib": 133.0,
+   "highest_rss_mib": 154.4,
+   "threads": 37,
+   "open_files": 36
+  },
+  {
+   "chats": 1000,
+   "seconds": 63.4,
+   "rss_mib": 158.4,
+   "anonymous_mib": 137.0,
+   "highest_rss_mib": 158.4,
+   "threads": 36,
+   "open_files": 36
+  },
+  {
+   "chats": 2000,
+   "seconds": 122.9,
+   "rss_mib": 158.9,
+   "anonymous_mib": 137.5,
+   "highest_rss_mib": 158.9,
+   "threads": 36,
+   "open_files": 36
+  },
+  {
+   "chats": 3000,
+   "seconds": 179.4,
+   "rss_mib": 160.5,
+   "anonymous_mib": 139.1,
+   "highest_rss_mib": 160.5,
+   "threads": 36,
+   "open_files": 36
+  },
+  {
+   "chats": 4000,
+   "seconds": 237.0,
+   "rss_mib": 161.4,
+   "anonymous_mib": 140.0,
+   "highest_rss_mib": 161.4,
+   "threads": 36,
+   "open_files": 36
+  },
+  {
+   "chats": 5000,
+   "seconds": 293.6,
+   "rss_mib": 162.1,
+   "anonymous_mib": 140.7,
+   "highest_rss_mib": 162.1,
+   "threads": 36,
+   "open_files": 36
+  }
+ ],
+ "mib_per_1000_chats_after_the_first": [
+  0.5,
+  1.6,
+  0.9,
+  0.7
+ ]
+}
