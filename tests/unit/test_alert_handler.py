@@ -228,6 +228,41 @@ def test_message_that_slack_did_not_take_is_sent_again_until_it_does(world, refu
     assert len(world.tried) == 6
 
 
+@pytest.mark.parametrize("fine_before_slack_is_back", [1, 3])
+def test_message_that_slack_did_not_take_still_comes_when_the_failure_is_over(world, fine_before_slack_is_back):
+    world.minute(**FAIL)
+    world.slack = 500
+    world.minute(**FAIL)
+    for _ in range(fine_before_slack_is_back - 1):
+        world.minute()
+    world.slack = 200
+    assert [world.minute(), world.minute(), world.minute()] == [1, 1, 0]
+    assert world.told[0].startswith("[고장] db (PostgreSQL)\n처음 본 시각: 2026-12-23 10:00:00")
+    assert world.told[1].startswith("[복구] db (PostgreSQL)\n")
+    assert "이어진 시간: 2분 0초" in world.told[1]
+    assert json.loads(world.ssm.values[STATE]) == {}
+
+
+def test_failure_that_slack_did_not_take_is_still_named_after_another_one(world):
+    world.slack = 500
+    for checks in ({"redis": "fail"}, {"redis": "fail"}, {}, {}, FAIL):
+        world.minute(**checks)
+    world.slack = 200
+    assert [world.minute(**FAIL), world.minute(), world.minute()] == [1, 0, 1]
+    assert world.told[0].startswith("[고장] redis (Redis), db (PostgreSQL)\n처음 본 시각: 2026-12-23 10:00:00")
+
+
+def test_end_that_slack_did_not_take_still_comes_and_then_the_next_failure(world):
+    for checks in ({"redis": "fail"}, {"redis": "fail"}, {}):
+        world.minute(**checks)
+    world.slack = 500
+    world.minute()
+    world.slack = 200
+    assert [world.minute(**FAIL) for _ in range(4)] == [1, 0, 1, 0]
+    assert [m.split("\n")[0] for m in world.told] == ["[고장] redis (Redis)", "[복구] redis (Redis)", "[고장] db (PostgreSQL)"]
+    assert "이어진 시간: 2분 0초" in world.told[1]
+
+
 def test_state_that_cannot_be_saved_ends_in_an_error_and_the_message_comes_again(world):
     world.minute(**FAIL)
     world.ssm.refuses_writes = True
@@ -273,6 +308,8 @@ def server():
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             self.send_response(self.server.code)
+            if self.server.promised:
+                self.send_header("Content-Length", str(self.server.promised))
             self.end_headers()
             self.wfile.write("본문".encode())
 
@@ -285,7 +322,7 @@ def server():
             pass
 
     http = HTTPServer(("127.0.0.1", 0), Handler)
-    http.code, http.posted = 200, []
+    http.code, http.posted, http.promised = 200, [], None
     http.url = f"http://127.0.0.1:{http.server_port}/"
     thread = threading.Thread(target=http.serve_forever, kwargs={"poll_interval": 0.01})
     thread.start()
@@ -299,6 +336,12 @@ def server():
 def test_read_gives_the_body_of_an_error_answer_too(server, code):
     server.code = code
     assert handler.read(server.url) == Answer(code, "본문")
+
+
+@pytest.mark.parametrize("code", [200, 502])
+def test_read_gives_none_when_the_answer_breaks_off(server, code):
+    server.code, server.promised = code, 100  # more bytes than come
+    assert handler.read(server.url) is None
 
 
 def test_read_gives_none_when_nothing_answers(monkeypatch):

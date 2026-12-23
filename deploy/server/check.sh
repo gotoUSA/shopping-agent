@@ -22,43 +22,45 @@ dir="$(sed -n 's/^STATUS_DIR=//p' .env | tr -d "\"'")"
 [ -n "$dir" ] || { echo "STATUS_DIR is empty in deploy/.env" >&2; exit 1; }
 checked_at="$(date -u +%Y-%m-%dT%H:%M:%S+00:00)"
 
-in_container() {
-  local service="$1"
-  shift
-  timeout -k 2 "$LIMIT_SECONDS" docker compose exec -T "$service" timeout "$LIMIT_INSIDE_SECONDS" "$@" </dev/null
+in_container() { # <service> <seconds already used> <command...>
+  local service="$1" used="$2"
+  shift 2
+  [ "$used" -lt "$LIMIT_INSIDE_SECONDS" ] || { echo "$service: no time left to ask" >&2; return 1; }
+  timeout -k 2 "$((LIMIT_SECONDS - used))" docker compose exec -T "$service" \
+    timeout "$((LIMIT_INSIDE_SECONDS - used))" "$@" </dev/null
 }
 
 check_disk() {
   local code=0
   rm -f "$DISK_FILE" # one left behind already has its space and would always pass
-  fallocate -l "$DISK_BYTES" "$DISK_FILE" || code=1
+  timeout -k 2 "$LIMIT_SECONDS" fallocate -l "$DISK_BYTES" "$DISK_FILE" || code=1
   rm -f "$DISK_FILE"
   return "$code"
 }
 
 # Writes to the WAL and waits for the disk, without touching a table of the shop.
 check_db() {
-  in_container db psql -U shopping_user -d shopping_db -qAtc \
+  in_container db 0 psql -U shopping_user -d shopping_db -qAtc \
     "select pg_logical_emit_message(true, 'check', '')" >/dev/null
 }
 
 # A Redis that cannot save still answers PING, and refuses this with an error text.
 check_redis() {
   local answer
-  answer="$(in_container redis redis-cli -n "$REDIS_DB" SET check:write 1 EX 60)" && [ "$answer" = OK ] ||
+  answer="$(in_container redis 0 redis-cli -n "$REDIS_DB" SET check:write 1 EX 60)" && [ "$answer" = OK ] ||
     { echo "redis: ${answer:-no answer}" >&2; return 1; }
 }
 
 # One ping for both: starting Python is what costs. From any container with the shop's
 # code that is up, so that a stopped one does not make the others look broken.
 ping_workers() {
-  local up from=""
+  local up from="" start="$SECONDS"
   up=" $(timeout -k 2 "$LIMIT_SECONDS" docker compose ps --status running --services | tr '\n' ' ')"
   for service in shop worker worker_external; do
     [[ "$up" != *" $service "* ]] || { from="$service"; break; }
   done
   [ -n "$from" ] || { echo "workers: no container to ask from" >&2; return 1; }
-  in_container "$from" celery -A myproject inspect ping --timeout "$PING_WAIT_SECONDS"
+  in_container "$from" "$((SECONDS - start))" celery -A myproject inspect ping --timeout "$PING_WAIT_SECONDS"
 }
 
 report() { # <name> <command...>

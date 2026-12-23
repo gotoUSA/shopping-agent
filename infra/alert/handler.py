@@ -98,6 +98,7 @@ def look(healthz: Answer | None, status: Answer | None, now: datetime) -> Seen:
 # The state: {} while all is well, otherwise
 #   since     when the trouble was first seen
 #   seen      how often in a row
+#   due       what Slack is to be told and has not taken yet
 #   told      what Slack was told, once it was
 #   fine      how often in a row all was well after that
 #   fine_at   when that began
@@ -107,21 +108,30 @@ def decide(state: dict[str, Any], seen: Seen, now: datetime) -> tuple[dict[str, 
     """The new state, and which message is due: "broken", "fixed" or none.
 
     The state still says that the message is due. Only ``after_sending`` changes that, so
-    if Slack does not take it, the next run tries again (D5).
+    if Slack does not take it, the next run tries again (D5), also when all is well by then.
     """
+    if "told" in state and state.get("fine", 0) >= SEEN_IN_A_ROW:
+        return state, "fixed"  # Slack has not taken it yet; a new failure counts from the next run
     if seen.problems:
         state = {k: v for k, v in state.items() if k not in ("fine", "fine_at")}
         state = {"since": now.isoformat(), **state, "seen": state.get("seen", 0) + 1}
-        due = "told" not in state and (seen.at_once or state["seen"] >= SEEN_IN_A_ROW)
-        return ({**state, "seen": min(state["seen"], SEEN_IN_A_ROW)}, "broken" if due else None)
-    if "told" not in state:
+        if "told" not in state and (seen.at_once or state["seen"] >= SEEN_IN_A_ROW):
+            due = state.get("due", [])  # with what Slack has not taken yet
+            state["due"] = due + [p for p in seen.problems if p not in due]
+        state["seen"] = min(state["seen"], SEEN_IN_A_ROW)
+        return state, "broken" if "due" in state else None
+    if "told" not in state and "due" not in state:
         return {}, None
     state = {"fine_at": now.isoformat(), **state, "fine": state.get("fine", 0) + 1}
+    if "due" in state:
+        return state, "broken"
     return state, "fixed" if state["fine"] >= SEEN_IN_A_ROW else None
 
 
-def after_sending(state: dict[str, Any], message: str, seen: Seen) -> dict[str, Any]:
-    return {} if message == "fixed" else {**state, "told": seen.problems}
+def after_sending(state: dict[str, Any], message: str) -> dict[str, Any]:
+    if message == "fixed":
+        return {}
+    return {**{k: v for k, v in state.items() if k != "due"}, "told": state["due"]}
 
 
 def named(problems: list[str]) -> str:
@@ -132,11 +142,11 @@ def korean_time(moment: str) -> str:
     return datetime.fromisoformat(moment).astimezone(KOREA).strftime("%Y-%m-%d %H:%M:%S")
 
 
-def text(message: str, state: dict[str, Any], seen: Seen, site: str) -> str:
+def text(message: str, state: dict[str, Any], site: str) -> str:
     first_seen = f"처음 본 시각: {korean_time(state['since'])} (한국 시각)"
     if message == "broken":
         return "\n".join([
-            f"[고장] {named(seen.problems)}",
+            f"[고장] {named(state['due'])}",
             first_seen,
             f"서버: https://{site}",
             f"지금 상태: https://{site}/healthz , https://{site}/status.json",
@@ -160,11 +170,12 @@ def log(**what: Any) -> None:
 
 def read(url: str) -> Answer | None:
     try:
-        with urllib.request.urlopen(url, timeout=READ_TIMEOUT_SECONDS) as r:
+        try:
+            answer = urllib.request.urlopen(url, timeout=READ_TIMEOUT_SECONDS)
+        except urllib.error.HTTPError as exc:
+            answer = exc  # has a body too, and reading that can fail as well
+        with answer as r:
             return Answer(r.status, r.read().decode("utf-8", "replace"))
-    except urllib.error.HTTPError as exc:
-        with exc:
-            return Answer(exc.code, exc.read().decode("utf-8", "replace"))
     except Exception as exc:  # any way of not answering is a result here
         log(no_answer=url, why=f"{type(exc).__name__}: {exc}"[:200])
         return None
@@ -195,10 +206,10 @@ def run(ssm: Any, site: str, state_name: str, webhook_name: str, now: datetime) 
     state, message = decide(old, seen, now)
     if message:
         webhook = ssm.get_parameter(Name=webhook_name, WithDecryption=True)["Parameter"]["Value"]
-        if send(webhook, text(message, state, seen, site)):
-            log(sent=message, problems=seen.problems or state["told"], since=state["since"],
+        if send(webhook, text(message, state, site)):
+            log(sent=message, problems=state["due" if message == "broken" else "told"], since=state["since"],
                 at=datetime.now(timezone.utc).isoformat(timespec="seconds"))  # fmt: skip
-            state = after_sending(state, message, seen)
+            state = after_sending(state, message)
     if state != old:
         ssm.put_parameter(Name=state_name, Value=json.dumps(state, ensure_ascii=False), Overwrite=True)
 

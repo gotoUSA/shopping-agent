@@ -108,6 +108,8 @@ services:
   # data starts empty with this option unless `CONFIG SET appendonly yes` came first.
   redis:
     image: redis:7-alpine
+    # Clears away what `timeout` leaves behind in this image at every run of server/check.sh.
+    init: true
     command: redis-server --appendonly yes
     restart: unless-stopped
     volumes:

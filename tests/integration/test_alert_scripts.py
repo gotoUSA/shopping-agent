@@ -13,6 +13,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
@@ -35,10 +36,13 @@ EXTERNAL_ANSWERS = "->  external@9a2b: OK\n        pong\n"
 
 FAKE_DOCKER = r"""#!/usr/bin/env bash
 echo "docker $*" >>"$STATE/calls"
-if [ "$1 $2" = "compose ps" ]; then printf '%s\n' $UP; exit; fi
+if [ "$1 $2" = "compose ps" ]; then
+  [ "$HANGS" != docker ] || sleep 8 # slow, and then the ping hangs
+  printf '%s\n' $UP; exit
+fi
 service="$4" # compose exec -T <service> timeout <seconds> <command...>
 [[ " $UP " == *" $service "* ]] || { echo "service \"$service\" is not running" >&2; exit 1; }
-[ "$HANGS" != "$service" ] || exec sleep 60
+[[ "$HANGS" != "$service" && "$HANGS:$service" != docker:shop ]] || exec sleep 60
 case "$7" in
 psql) [ "$DB" = ok ] || { echo "PANIC: could not write to file s3cret" >&2; exit 2; } ;;
 redis-cli) printf '%s\n' "$REDIS" ;; # ends with 0 also when Redis refuses
@@ -48,6 +52,7 @@ esac
 FAKE_FALLOCATE = r"""#!/usr/bin/env bash
 [ ! -e "$3" ] || echo "left behind" >>"$STATE/calls"
 echo "fallocate $1 $2" >>"$STATE/calls"
+[ "$HANGS" != disk ] || exec sleep 60
 [ "$DISK" = ok ] || { : >"$3"; echo "fallocate: No space left on device" >&2; exit 1; }
 : >"$3"
 """
@@ -74,6 +79,7 @@ def check(tmp_path):
             assert n == 1
         (tmp_path / "server/check.sh").write_text(source, newline="\n")
         (state / "calls").write_text("")
+        started = time.monotonic()
         done = subprocess.run(
             [BASH, "-c", 'PATH="$(cd "$1" && pwd):$PATH"; exec bash "$2"', "-",
              programs.as_posix(), (tmp_path / "server/check.sh").as_posix()],
@@ -90,6 +96,7 @@ def check(tmp_path):
             },
             capture_output=True, text=True, encoding="utf-8", timeout=50,
         )  # fmt: skip
+        seconds = time.monotonic() - started
         file = tmp_path / "status/status.json"
         text = file.read_text("utf-8") if file.exists() else ""
         said = json.loads(text) if text else {}
@@ -97,6 +104,7 @@ def check(tmp_path):
             code=done.returncode, journal=done.stderr, text=text, said=said,
             failed=[k for k, v in said.get("checks", {}).items() if v != "ok"],
             calls=(state / "calls").read_text().splitlines(), folder=tmp_path, disk_file=disk_file,
+            seconds=seconds,
         )  # fmt: skip
 
     return run
@@ -115,7 +123,9 @@ def test_check_all_well_writes_a_time_and_five_names_and_nothing_else(check):
     # every command in a container also has a limit in there, shorter than the one outside
     inside = [c for c in r.calls if " exec " in c]
     assert len(inside) == 3
-    assert all(re.search(r"exec -T \w+ timeout 25 ", c) for c in inside)
+    # (the ping's is less by what the question before it took)
+    limits = [int(re.search(r"exec -T \w+ timeout (\d+) ", c)[1]) for c in inside]
+    assert max(limits) == 25 and min(limits) >= 15
 
 
 @needs_bash
@@ -159,14 +169,19 @@ def test_check_pings_from_a_container_that_is_up(check, up, asked):
 
 
 @needs_bash
-def test_check_that_gets_no_answer_fails_after_the_limit_and_the_others_still_count(check):
-    r = check(limit=2, HANGS="db")
-    assert r.failed == ["db"]
+@pytest.mark.parametrize(
+    ("hangs", "failed"),
+    [("db", ["db"]), ("disk", ["disk"]), ("docker", ["worker", "worker_external"])],
+)
+def test_check_that_gets_no_answer_fails_after_the_limit_and_the_others_still_count(check, hangs, failed):
+    r = check(limit=10, HANGS=hangs)
+    assert r.failed == failed
+    assert r.seconds < 16  # one limit for all of a check, also when it asks Docker twice
 
 
 @needs_bash
 def test_check_that_dies_without_a_word_counts_as_failed(check, tmp_path):
-    (tmp_path / "dies.sh").write_text("fallocate() { exit 0; }\n", newline="\n")  # ends the whole check
+    (tmp_path / "dies.sh").write_text("rm() { exit 0; }\n", newline="\n")  # ends the whole check
     r = check(BASH_ENV=(tmp_path / "dies.sh").as_posix())
     assert r.failed == ["disk"]
 
@@ -310,6 +325,13 @@ def test_status_folder_is_the_same_for_the_check_the_boot_and_caddy():
     [mount] = [v for v in caddy["volumes"] if v.startswith("${STATUS_DIR")]
     assert mount.endswith("}:/srv/status:ro")
     assert "root * /srv/status\n" in (DEPLOY / "Caddyfile").read_text("utf-8")
+
+
+def test_redis_container_clears_away_what_the_check_leaves_in_it():
+    # Alpine's timeout leaves a finished process at every run, and Redis as process 1 keeps them
+    redis = yaml.safe_load((DEPLOY / "compose.yml").read_text("utf-8"))["services"]["redis"]
+    assert "alpine" in redis["image"]
+    assert redis["init"] is True
 
 
 def test_every_deploy_script_can_be_executed_after_a_checkout():

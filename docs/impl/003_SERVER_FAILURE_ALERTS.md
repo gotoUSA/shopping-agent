@@ -99,23 +99,25 @@
 
 ## 성공 기준
 
+> 확인 2026-12-23 @ 83bbc2b와 이 확인에서 고친 것: 7/8 통과(직접 확인 3, 건너뜀 1). "실제" 고장과 조용한 1시간은 고치기 전 코드로 `/execute`에서 돌린 것이고, 이번에는 그 로그를 다시 읽어 확인했다. 고친 코드는 아직 AWS와 서버에 없다.
+
 "실제"는 켜져 있는 EC2, 실제 Lambda, 실제 Slack이라는 뜻이다. `$HOST`는 배포한 주소다.
 
-- [ ] (실제) 서버를 끄면 5분 안에 "서버가 답하지 않음" 메시지가 1건 오고, 켜면 복구 메시지가 1건 온다 (covers D1, D4, D6, D10)
+- [x] (실제) 서버를 끄면 5분 안에 "서버가 답하지 않음" 메시지가 1건 오고, 켜면 복구 메시지가 1건 온다 (covers D1, D4, D6, D10)
   Verify: `aws ec2 stop-instances`, 알림 뒤 `start-instances` → Lambda 로그의 보낸 시각 − 멈춘 시각 ≤ 300초, 보낸 기록 2건. [직접: Slack 채널에 2건]
-- [ ] (실제) 디스크를 6분 채우면 `/healthz`가 200이어도 5분 안에 `disk`가 적힌 메시지가 오고, 비우면 복구 메시지가 온다 (covers D2, D3, D4, D10)
+- [x] (실제) 디스크를 6분 채우면 `/healthz`가 200이어도 5분 안에 `disk`가 적힌 메시지가 오고, 비우면 복구 메시지가 온다 (covers D2, D3, D4, D10)
   Verify: 늘린 유지 시간으로 `fill.py disk` → 로그의 보낸 시각 − 채운 시각 ≤ 300초. [직접: Slack 채널]
-- [ ] (실제) DB, Redis, 쇼핑몰, 에이전트, 워커를 하나씩 멈추면 5분 안에 멈춘 것의 이름이 적힌 메시지가 1건, 다시 켜면 복구 메시지가 1건 온다 (covers D2, D4, D6, D10)
+- [x] (실제) DB, Redis, 쇼핑몰, 에이전트, 워커를 하나씩 멈추면 5분 안에 멈춘 것의 이름이 적힌 메시지가 1건, 다시 켜면 복구 메시지가 1건 온다 (covers D2, D4, D6, D10)
   Verify: `docker compose stop <이름>`을 5번 → 매번 로그의 보낸 기록 2건, 이름이 맞고 ≤ 300초. [직접: Slack 채널]
-- [ ] (실제) 정상 버전을 배포하는 동안과 아무 일 없는 1시간 동안 메시지가 0건이다 (covers D4)
+- [x] (실제) 정상 버전을 배포하는 동안과 아무 일 없는 1시간 동안 메시지가 0건이다 (covers D4)
   Verify: Lambda 로그에서 그 구간의 보낸 기록 → 0건, 실행 기록은 1시간에 58번 이상
-- [ ] (가짜 Slack과 상태) Slack이 실패하면 다음 실행이 다시 보내고, 고장이 이어지는 동안에는 더 보내지 않으며, 한 번뿐인 실패에는 보내지 않는다. 점검 시각이 120초를 넘기면 한 번 만에 보낸다 (covers D4, D5)
+- [x] (가짜 Slack과 상태) Slack이 실패하면 다음 실행이 다시 보내고, 고장이 이어지는 동안에는 더 보내지 않으며, 한 번뿐인 실패에는 보내지 않는다. 점검 시각이 120초를 넘기면 한 번 만에 보낸다 (covers D4, D5)
   Verify: `.venv/Scripts/python -m pytest tests/unit/test_alert_handler.py` → 모두 통과
-- [ ] (실제) `/status.json`은 인증 없이 열리고 시각과 이름별 `ok`/`fail`만 있다. 데모 화면은 여전히 401이다 (covers D3)
+- [x] (실제) `/status.json`은 인증 없이 열리고 시각과 이름별 `ok`/`fail`만 있다. 데모 화면은 여전히 401이다 (covers D3)
   Verify: `curl -s https://$HOST/status.json`, `curl -s -o /dev/null -w '%{http_code}' https://$HOST/` → 401
-- [ ] Slack 주소가 저장소, Terraform 상태 파일, Lambda 설정과 로그에 없다 (covers D7)
+- [x] Slack 주소가 저장소, Terraform 상태 파일, Lambda 설정과 로그에 없다 (covers D7)
   Verify: 주소의 비밀 부분을 `git log -p`, `infra/terraform.tfstate`, `aws lambda get-function-configuration`, `aws logs filter-log-events`에서 검색 → 0건
-- [ ] (실제) 새로 세운 서버에서 손대지 않아도 점검이 돌고, 내린 뒤에는 알림 자원이 0개다 (covers D8, D9)
+- [ ] (실제) 새로 세운 서버에서 손대지 않아도 점검이 돌고, 내린 뒤에는 알림 자원이 0개다 (covers D8, D9) (건너뜀: 새 서버와 삭제는 002의 8단계에서 한다)
   Verify: 002의 E10 뒤 `/status.json`의 시각이 120초 이내. 마지막 `terraform destroy`와 `secrets.sh delete` 뒤 `aws lambda list-functions`, `aws scheduler list-schedules`, `aws logs describe-log-groups`, `/shopping-agent-alert`의 값 → 0개
 
 Not behavior: 없음
@@ -148,6 +150,10 @@ Not behavior: 없음
   빠진 결정: 감시하는 쪽을 무엇으로 감시할지(CloudWatch 경보와 메일 등)
   고치면 얻는 것 / 두면 생기는 일: 알림이 조용히 끊긴 것을 안다 / 며칠 켜는 서버라 그사이 끊기면 모르고 지나간다
 - [다른 곳] 서버 부하와 CPU 크레딧에 따른 느려짐: 002의 E9
+- [보류] 점검 결과 하나를 두 번 세는 것
+  빠진 결정: 점검은 매분 7~8초쯤 끝나고 함수도 8초쯤 읽으므로, 같은 결과를 두 번 읽으면 한 번뿐인 점검 실패에도 메시지가 올 수 있다. 서로 다른 결과 두 개를 요구하면 가장 늦을 때가 295초에서 약 355초가 되어 5분을 넘긴다
+  고치면 얻는 것 / 두면 생기는 일: 헛된 알림이 준다 / 점검이 한 번 실패했을 때 고장과 복구 메시지가 올 수 있다(관측한 적 없음)
+- [닫힘] 읽은 코드로만 찾았고 관측한 적 없는 것: 지금의 `check.sh`와 화면이 만들지 않는 응답(아주 깊은 JSON, 몇 초에 1바이트씩 오는 본문, 미래의 시각), 디스크가 응답 없이 멈춰 점검 전체가 끝나지 않는 경우(120초 뒤 "서버 안 점검이 멈춤"으로 알린다)
 
 ## 테스트 평가
 
@@ -204,6 +210,15 @@ Not behavior: 없음
 | `put`은 Slack 주소가 있어도 된다 | 두 경로를 모두 봄 | `test_put_is_stopped_by_the_servers_secrets_but_not_by_the_slack_address` | 예 |
 | 새 서버에서 스크립트가 실행된다 | git에서 `check.sh`의 실행 권한을 뺌 | `test_every_deploy_script_can_be_executed_after_a_checkout` | 예 |
 
+`/verify`에서 고친 것(2026-12-23). 새 테스트는 고치기 전 코드에서 모두 실패했다.
+
+| 약속 | 깨뜨린 코드 | 실패한 테스트 | 처음부터 잡음 |
+|---|---|---|---|
+| 전달: Slack이 실패한 사이 고장이 끝나도 메시지가 온다 | `due`가 있어도 정상이면 상태를 비움 | `test_message_that_slack_did_not_take_still_comes_when_the_failure_is_over` 등 3개 | 아니오(이 테스트를 더한 뒤 잡음) |
+| 전달: 보내지 못한 고장의 이름이 다음 고장에 덮이지 않는다 | `due`를 새 이름으로 바꿈 | `test_failure_that_slack_did_not_take_is_still_named_after_another_one` | 아니오(같음) |
+| 전달: 보내지 못한 복구가 다음 고장에 사라지지 않는다 | `fine`이 2인 상태를 먼저 보지 않음 | `test_end_that_slack_did_not_take_still_comes_and_then_the_next_failure` | 아니오(같음) |
+| 자동: 확인 하나는 30초를 넘기지 않는다 | 핑에서 앞서 쓴 시간을 빼지 않음, `fallocate`의 제한 삭제 | `test_check_that_gets_no_answer_fails_after_the_limit_...`의 `docker`, `disk` | 아니오(같음) |
+
 자동 테스트로 깨뜨리지 못한 것: 디스크가 차도 결과를 쓴다(`check.sh`가 결과를 임시 파일로 모으게 함). 서버의 디스크를 실제로 채운 실험으로만 확인했다.
 
 ## 구현 기록
@@ -222,3 +237,21 @@ Not behavior: 없음
 - 처음에 `check.sh`가 실행 권한 없이 커밋되어 서버 설치가 실패했다. 새 서버(E10)에서도 실패했을 것이다. 고쳤고, 테스트 계획에 넣었다.
 - Slack 주소는 git 기록, Terraform 상태 파일, 함수의 압축 파일과 설정, 로그에서 0건이다.
 - 아무 일 없는 1시간 동안 보낸 메시지는 0건이고 함수는 60번 돌았다.
+
+## 확인 기록
+
+2026-12-23 `/verify`. 고친 것:
+
+- `handler.py`(D5): Slack이 실패한 뒤 고장이 풀리거나 다른 고장이 겹치면 메시지가 사라졌다. 보내지 못한 이름을 상태의 `due`에 두고, Slack이 받을 때까지 다시 보낸다.
+- `handler.py`: 오류 응답의 본문이 도중에 끊기면 그 실행이 오류로 끝났다. 답이 없는 것으로 본다.
+- `check.sh`(D2): Docker가 느리면 워커 확인이 60초까지 걸릴 수 있었고 디스크 확인에는 제한이 없었다. 이제 확인 하나의 제한이 모두 합쳐 30초다.
+- `compose.yml`: Redis 컨테이너에 점검마다 끝난 `timeout` 프로세스가 하나씩 남았다(로컬에서 10번에 10개). `init: true`를 더한 뒤 0개다. PostgreSQL 컨테이너에는 남지 않는다.
+
+반례 가운데 고치지 않은 것: 고장 도중 다른 것이 더 고장 나도 알리지 않는 것은 "위험" 표에 있는 선택이다. "2번 이어서"는 이름이 달라도 센다(D4). Slack이 받았는데 답이 늦으면 같은 메시지가 두 번 올 수 있다(D5).
+
+## 벗어남
+
+| # | 문서 문장(위치) | 코드가 대신 하는 것 | 이유(근거 파일:줄) | 승인 |
+|---|---|---|---|---|
+| 1 | "`/status.json`의 시각이 120초보다 오래되면"(D4) | `/status.json`을 읽을 수 없을 때도(404, 이상한 내용) 2번 이어서 보면 "서버 안 점검 결과를 읽을 수 없음"으로 알린다 | 문서가 정하지 않은 경우이고, 정상으로 보면 고장을 놓친다(`infra/alert/handler.py`의 `broken_by_status`) | 사용자 확인 전 |
+| 2 | "Redis를 얼려(`SIGSTOP`) 돌려 보니 26초에 끝났고 남은 프로세스는 없었다(로컬)"(구현 기록) | 끝난 `timeout` 프로세스가 Redis 컨테이너에 남았다. `init: true`로 고쳤다 | Alpine의 `timeout`이 만든 프로세스를 1번 프로세스인 Redis가 거두지 않는다(`deploy/compose.yml`의 `redis`) | 해당 없음, 동작 변화 없음 |
