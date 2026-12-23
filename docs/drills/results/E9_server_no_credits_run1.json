@@ -1,0 +1,240 @@
+{
+ "started": "2026-12-23T00:53:44+00:00",
+ "cpu_credits_before": 2.5833333333333333e-06,
+ "cpu_credits_after": 2.3433333333333335e-05,
+ "seconds": 600,
+ "requests": 7649,
+ "per_second": 12.7,
+ "p50_ms": 719,
+ "p95_ms": 1432,
+ "outcomes": {
+  "200": 7649
+ },
+ "by_minute": [
+  {
+   "per_second": 12.8,
+   "p50_ms": 718,
+   "p95_ms": 1517,
+   "outcomes": {
+    "200": 771
+   }
+  },
+  {
+   "per_second": 12.8,
+   "p50_ms": 722,
+   "p95_ms": 1360,
+   "outcomes": {
+    "200": 766
+   }
+  },
+  {
+   "per_second": 12.6,
+   "p50_ms": 721,
+   "p95_ms": 1436,
+   "outcomes": {
+    "200": 757
+   }
+  },
+  {
+   "per_second": 12.8,
+   "p50_ms": 716,
+   "p95_ms": 1435,
+   "outcomes": {
+    "200": 770
+   }
+  },
+  {
+   "per_second": 12.9,
+   "p50_ms": 718,
+   "p95_ms": 1364,
+   "outcomes": {
+    "200": 773
+   }
+  },
+  {
+   "per_second": 12.8,
+   "p50_ms": 717,
+   "p95_ms": 1362,
+   "outcomes": {
+    "200": 770
+   }
+  },
+  {
+   "per_second": 12.3,
+   "p50_ms": 731,
+   "p95_ms": 1450,
+   "outcomes": {
+    "200": 737
+   }
+  },
+  {
+   "per_second": 12.9,
+   "p50_ms": 714,
+   "p95_ms": 1445,
+   "outcomes": {
+    "200": 774
+   }
+  },
+  {
+   "per_second": 12.6,
+   "p50_ms": 722,
+   "p95_ms": 1444,
+   "outcomes": {
+    "200": 755
+   }
+  },
+  {
+   "per_second": 12.9,
+   "p50_ms": 718,
+   "p95_ms": 1354,
+   "outcomes": {
+    "200": 776
+   }
+  }
+ ],
+ "container_cpu_percent_average": {
+  "shopping-agent-agent-1": 1.0,
+  "shopping-agent-agent-run-bb6ba1704a81": 5.9,
+  "shopping-agent-caddy-1": 0.1,
+  "shopping-agent-db-1": 27.2,
+  "shopping-agent-redis-1": 9.0,
+  "shopping-agent-shop-1": 87.1,
+  "shopping-agent-web-1": 0.4,
+  "shopping-agent-worker-1": 0.6,
+  "shopping-agent-worker_external-1": 0.7
+ },
+ "machine_percent": [
+  {
+   "idle": 8.7,
+   "stolen": 67.6
+  },
+  {
+   "idle": 2.2,
+   "stolen": 74.5
+  },
+  {
+   "idle": 1.1,
+   "stolen": 75.6
+  },
+  {
+   "idle": 3.2,
+   "stolen": 74.0
+  },
+  {
+   "idle": 6.0,
+   "stolen": 72.3
+  },
+  {
+   "idle": 6.4,
+   "stolen": 72.2
+  },
+  {
+   "idle": 6.4,
+   "stolen": 72.0
+  },
+  {
+   "idle": 6.2,
+   "stolen": 72.2
+  },
+  {
+   "idle": 5.9,
+   "stolen": 72.3
+  },
+  {
+   "idle": 7.5,
+   "stolen": 71.0
+  },
+  {
+   "idle": 7.0,
+   "stolen": 71.5
+  },
+  {
+   "idle": 5.4,
+   "stolen": 72.8
+  },
+  {
+   "idle": 5.1,
+   "stolen": 72.8
+  },
+  {
+   "idle": 3.6,
+   "stolen": 73.6
+  },
+  {
+   "idle": 2.7,
+   "stolen": 74.6
+  },
+  {
+   "idle": 3.8,
+   "stolen": 73.9
+  },
+  {
+   "idle": 5.5,
+   "stolen": 72.6
+  },
+  {
+   "idle": 6.7,
+   "stolen": 71.8
+  },
+  {
+   "idle": 6.2,
+   "stolen": 72.0
+  },
+  {
+   "idle": 3.5,
+   "stolen": 74.0
+  },
+  {
+   "idle": 4.6,
+   "stolen": 72.8
+  },
+  {
+   "idle": 4.2,
+   "stolen": 73.4
+  },
+  {
+   "idle": 3.4,
+   "stolen": 74.1
+  },
+  {
+   "idle": 4.7,
+   "stolen": 73.3
+  },
+  {
+   "idle": 5.8,
+   "stolen": 72.1
+  },
+  {
+   "idle": 4.5,
+   "stolen": 73.1
+  },
+  {
+   "idle": 5.9,
+   "stolen": 72.3
+  },
+  {
+   "idle": 4.7,
+   "stolen": 73.3
+  },
+  {
+   "idle": 4.6,
+   "stolen": 73.3
+  },
+  {
+   "idle": 5.2,
+   "stolen": 72.8
+  },
+  {
+   "idle": 5.5,
+   "stolen": 72.4
+  },
+  {
+   "idle": 2.7,
+   "stolen": 74.4
+  },
+  {
+   "idle": 4.1,
+   "stolen": 73.5
+  }
+ ]
+}

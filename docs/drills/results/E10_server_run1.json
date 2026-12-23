@@ -1,0 +1,6 @@
+{
+ "started": "2026-12-23T00:44:41Z", "instance": "i-02546b396a90c82a2", "left_in_state_after_destroy": 0,
+ "seconds": {"destroyed": 28, "applied": 87, "healthz_200": 484, "first_status_json": 485},
+ "healthz": {"status":"ok","version":"325e0635ba67","agent":"ok","agent_version":"325e0635ba67","shop":"ok"},
+ "first_status": {"checked_at":"2026-12-23T00:52:00+00:00","checks":{"disk":"ok","db":"ok","redis":"ok","worker":"fail","worker_external":"fail"}}, "first_status_read_at": "2026-12-23T00:52:47Z"
+}
