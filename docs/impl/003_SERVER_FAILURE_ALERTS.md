@@ -99,7 +99,7 @@
 
 ## 성공 기준
 
-> 확인 2026-12-23 @ 83bbc2b와 이 확인에서 고친 것: 7/8 통과(직접 확인 3, 건너뜀 1). "실제" 고장과 조용한 1시간은 고치기 전 코드로 `/execute`에서 돌린 것이고, 이번에는 그 로그를 다시 읽어 확인했다. 고친 `handler.py`는 그 뒤 AWS에 반영했고, 서버를 재부팅했을 때 실제 Slack이 고장과 복구 메시지를 한 번씩 받았다(함수의 로그). `check.sh`와 `compose.yml`도 서버에 반영해 점검 다섯 가지가 모두 `ok`인 것을 봤다. 고친 뒤의 코드로 고장 7가지를 다시 내지는 않았다.
+> 확인 2026-12-23 @ 83bbc2b와 이 확인에서 고친 것: 7/8 통과(직접 확인 3, 건너뜀 1). 건너뛴 하나는 같은 날 002의 8단계에서 통과했다(8/8). "실제" 고장과 조용한 1시간은 고치기 전 코드로 `/execute`에서 돌린 것이고, 이번에는 그 로그를 다시 읽어 확인했다. 고친 `handler.py`는 그 뒤 AWS에 반영했고, 서버를 재부팅했을 때 실제 Slack이 고장과 복구 메시지를 한 번씩 받았다(함수의 로그). `check.sh`와 `compose.yml`도 서버에 반영해 점검 다섯 가지가 모두 `ok`인 것을 봤다. 고친 뒤의 코드로 고장 7가지를 다시 내지는 않았다.
 
 "실제"는 켜져 있는 EC2, 실제 Lambda, 실제 Slack이라는 뜻이다. `$HOST`는 배포한 주소다.
 
@@ -117,7 +117,7 @@
   Verify: `curl -s https://$HOST/status.json`, `curl -s -o /dev/null -w '%{http_code}' https://$HOST/` → 401
 - [x] Slack 주소가 저장소, Terraform 상태 파일, Lambda 설정과 로그에 없다 (covers D7)
   Verify: 주소의 비밀 부분을 `git log -p`, `infra/terraform.tfstate`, `aws lambda get-function-configuration`, `aws logs filter-log-events`에서 검색 → 0건
-- [ ] (실제) 새로 세운 서버에서 손대지 않아도 점검이 돌고, 내린 뒤에는 알림 자원이 0개다 (covers D8, D9) (건너뜀: 새 서버와 삭제는 002의 8단계에서 한다)
+- [x] (실제) 새로 세운 서버에서 손대지 않아도 점검이 돌고, 내린 뒤에는 알림 자원이 0개다 (covers D8, D9) (2026-12-23 확인. 새 서버의 첫 점검은 워커 둘이 `fail`이었고 다음 점검부터 모두 `ok`)
   Verify: 002의 E10 뒤 `/status.json`의 시각이 120초 이내. 마지막 `terraform destroy`와 `secrets.sh delete` 뒤 `aws lambda list-functions`, `aws scheduler list-schedules`, `aws logs describe-log-groups`, `/shopping-agent-alert`의 값 → 0개
 
 Not behavior: 없음
@@ -137,7 +137,7 @@ Not behavior: 없음
 |---|---|---|
 | `terraform apply`가 켜져 있는 서버를 바꾸거나 다시 만듦 | 높음 | `plan`에 `aws_instance`의 변경이 있으면 멈춘다. `user_data`는 이미 무시한다(`infra/server.tf`) |
 | 핑이 CPU를 써서 E9의 숫자가 달라짐 | 중간 | E9 동안 점검 타이머를 멈추고 기록에 적는다. 그동안 "점검이 멈춤" 메시지가 오는 것은 정상이다 |
-| CPU 크레딧이 떨어진 서버에서 핑이 30초를 넘겨 워커가 멈췄다고 알림 | 중간 | 막 세운 서버(E10)에서 핑 시간을 잰다. 넘으면 핑의 간격을 다시 정한다 |
+| CPU 크레딧이 떨어진 서버에서 핑이 30초를 넘겨 워커가 멈췄다고 알림 | 중간 | 막 세운 서버(E10)에서 핑 시간을 잰다. 넘으면 핑의 간격을 다시 정한다. 결과: 6.5~6.6초. 컨테이너들이 함께 뜨던 첫 점검 한 번만 제한을 넘었고 메시지는 없었다. 간격은 그대로 둔다 |
 | 고장 도중 다른 것이 더 고장 나도 메시지가 더 오지 않음 | 낮음 | 첫 메시지에 `/status.json` 주소를 적어 지금 상태를 보게 한다 |
 | Lambda가 멈추면 아무도 모름 | 중간 | 약속하지 않는 것. 조용한 1시간의 실행 수로 한 번 확인한다 |
 | 디스크를 6분 채우는 동안 PostgreSQL이 멈춤 | 중간 | 먼저 덤프를 만들고, 돌아오지 않으면 `restore.sh latest`(E7에서 34초) |

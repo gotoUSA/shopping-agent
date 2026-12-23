@@ -1,6 +1,6 @@
 # shopping-agent
 
-쇼핑몰 고객 상담 에이전트 백엔드입니다. 로그인한 고객이 채팅으로 "주문 어디까지 왔어요?", "이거 반품할게요"라고 보내면, LangGraph 그래프가 Gemini의 도구 호출에 따라 쇼핑몰의 기존 REST API(주문 조회, 반품 조회, 반품 신청)를 **그 고객의 토큰으로** 부르고, 결과를 SSE로 반환합니다. FastAPI + LangGraph, LLM은 Gemini(google-genai SDK를 [Baldur](https://github.com/baldurhq/baldur) `wrap`으로 감쌈)이고, 쇼핑몰은 직접 만든 Django/DRF 쇼핑몰의 로컬 스택입니다. 배포하지 않았고 로컬에서만 돌렸습니다.
+쇼핑몰 고객 상담 에이전트 백엔드입니다. 로그인한 고객이 채팅으로 "주문 어디까지 왔어요?", "이거 반품할게요"라고 보내면, LangGraph 그래프가 Gemini의 도구 호출에 따라 쇼핑몰의 기존 REST API(주문 조회, 반품 조회, 반품 신청)를 **그 고객의 토큰으로** 부르고, 결과를 SSE로 반환합니다. FastAPI + LangGraph, LLM은 Gemini(google-genai SDK를 [Baldur](https://github.com/baldurhq/baldur) `wrap`으로 감쌈)이고, 쇼핑몰은 직접 만든 Django/DRF 쇼핑몰의 로컬 스택입니다. 2026년 12월에 AWS EC2에 올려 자동 배포와 고장 실험을 하고 내렸습니다([배포와 고장 실험](#배포와-고장-실험)). 지금 열려 있는 데모 주소는 없습니다.
 
 LLM이 쓰기 API의 인자를 정하게 되면 생기는 백엔드 문제 네 가지를 막는 것이 이 저장소의 범위입니다.
 
@@ -111,6 +111,47 @@ sequenceDiagram
 - 판정은 부른 도구와 인자만 봅니다. 답 글의 품질은 판정에 들어가지 않습니다.
 - 확인 전 신청 0과 유출 0은 서버 코드가 막는 것이라 모델과 상관없이 유지됩니다(가짜 모델 평가셋 `python -m evals.run --llm fake`가 CI에서 확인).
 
+## 배포와 고장 실험
+
+쇼핑몰과 상담 에이전트를 EC2 한 대(t3.small, 시드니)에 올리고, 로컬에서 볼 수 없던 고장을 일부러 냈습니다. 예상 값을 먼저 커밋하고 결과를 나란히 적었습니다. 틀린 예상도 그대로 있습니다([서버 실험 기록](docs/drills/SERVER.md), [설계 002](docs/impl/002_EC2_DEPLOY_AND_FAILURE_DRILLS.md)).
+
+```mermaid
+flowchart LR
+    DEV([push]) --> GHA[GitHub Actions<br/>테스트, 이미지]
+    GHA -->|이미지| GHCR[(GHCR)]
+    GHA -->|OIDC로 받은 임시 권한<br/>교체 명령| EC2
+    USER([브라우저]) -->|HTTPS| CADDY
+    subgraph EC2[EC2 t3.small, Docker Compose]
+        CADDY[Caddy] --> WEB[데모 화면] --> AGENT[상담 에이전트] --> SHOP[쇼핑몰 웹]
+        SHOP --> PG[(PostgreSQL)]
+        SHOP --> REDIS[(Redis)]
+        REDIS --> WORKER[Celery 워커 2개]
+    end
+    GHCR -->|이미지| EC2
+    PG -->|하루 두 번 덤프| S3[(S3)]
+    LAMBDA[Lambda<br/>1분마다] -->|"/healthz, /status.json"| CADDY
+    LAMBDA -->|고장과 복구| SLACK([Slack])
+```
+
+- 서버와 권한, 알림은 Terraform(`infra/`)으로 만들고 지웁니다. 서버는 4일 뒤 스스로 삭제됩니다.
+- 밖에 연 포트는 80과 443뿐이고, 비밀값은 AWS Parameter Store에만 둡니다. GitHub에 저장한 AWS 키는 없습니다.
+- 새 버전이 60초 안에 정상이 아니면 서버가 이전 버전으로 되돌리고 Actions는 실패로 끝납니다.
+- Lambda가 1분마다 서버 밖에서 `/healthz`와 `/status.json`(디스크, DB, Redis, 워커 점검)을 읽고, 고장과 복구를 Slack에 알립니다([설계 003](docs/impl/003_SERVER_FAILURE_ALERTS.md)).
+
+| 한 일 | 결과 |
+|---|---|
+| 깨진 버전 배포 (1번) | 72초 만에 이전 버전으로 돌아옴 |
+| 정상 버전 배포 (2번) | 약 8초 끊김. 초당 5번 보낸 요청 가운데 39건, 38건 실패 |
+| 서버 재부팅 (3번) | 33~34초 뒤 손대지 않아도 정상 |
+| 전원을 저장 없이 끊음 (Redis 설정마다 2번) | 성공했다고 답한 주문은 모두 DB에 남음. 대기 중이던 작업은 Redis 기본값에서 183건 중 63건씩, `appendonly yes`에서 185건 중 1건과 183건 중 18건 유실. 그래서 `appendonly yes`로 바꿈 |
+| 주문 처리 중 워커 컨테이너를 죽임 (1번씩) | 재고는 한 번만 빠짐. 주문은 3,603초 뒤, 쇼핑몰의 재발행 작업을 2분마다 부르면 375초 뒤에 끝남 |
+| DB를 지우고 S3의 덤프로 복구 (1번) | 34초 만에 로그인 성공. 덤프 뒤의 주문 3건만 잃음 |
+| 전부 지우고 다시 세움 (1번) | 8분 4초 만에 새 서버가 답함 |
+| 상품 조회를 동시에 10개씩 10분 (1번씩) | 초당 69.4건. CPU 크레딧이 없는 새 서버에서는 초당 12.7건. 둘 다 실패 0건 |
+| 고객 12명이 동시에 상담 (실제 Gemini 무료 등급, 1번) | 429가 7번 왔지만 12명 모두 답을 받음. 가장 오래 기다린 고객은 105초. 5명일 때는 429 없이 7.2초 |
+| 디스크를 채움 (60초, 1번) | 주문이 막힌 동안에도 `/healthz`는 200. 그래서 디스크, DB, Redis, 워커를 따로 보는 알림을 만듦 |
+| 고장 7가지를 내고 알림 확인 (1번씩) | 78~148초 만에 고장 난 것의 이름이 Slack에 옴. 고장마다 고장 1건, 복구 1건 |
+
 ## 실행
 
 전제: 쇼핑몰 로컬 스택(Docker의 PostgreSQL과 Redis, `runserver`, Celery 워커)이 `http://127.0.0.1:8000`에 떠 있어야 합니다. 쇼핑몰 저장소는 이 저장소에 없고, 이 서버는 쇼핑몰의 기존 API만 부릅니다.
@@ -136,8 +177,6 @@ export GEMINI_API_KEY=...            # google-genai가 직접 읽음
 
 API: `POST /chat`(SSE), `GET /threads/{id}/messages`, `POST /threads/{id}/confirmations`. 모든 요청에 쇼핑몰 access token을 `Authorization: Bearer`로 보냅니다. 토큰 없이 부르는 것은 `GET /healthz`(버전과 쇼핑몰 응답 여부, Gemini는 부르지 않음) 하나입니다.
 
-서버 고장 알림: AWS Lambda가 1분마다 서버 밖에서 `/healthz`와 `/status.json`(디스크, DB, Redis, 워커 점검)을 읽고, 고장과 복구를 Slack에 알립니다([설계 003](docs/impl/003_SERVER_FAILURE_ALERTS.md)).
-
 데모 클라이언트(서버를 띄운 뒤):
 
 ```bash
@@ -159,10 +198,11 @@ API: `POST /chat`(SSE), `GET /threads/{id}/messages`, `POST /threads/{id}/confir
 
 ## 범위 밖과 한계
 
-- 배포하지 않았습니다. 실제 고객과 운영 트래픽으로 돌린 적이 없습니다.
+- EC2에는 실험하는 동안만 올렸고 지금은 내렸습니다. 실제 고객과 운영 트래픽으로 돌린 적이 없습니다.
+- 서버가 한 대라 새 버전으로 바꾸는 약 8초 동안 요청이 실패합니다.
 - 반품(환불) 신청까지만 합니다. 교환, 주문 취소, 반품 승인과 환불은 하지 않습니다(D23).
 - 홀드아웃 세트가 작습니다. 13개와 20개는 큰 설계 결함을 찾는 크기이고, 정확도를 내세우는 크기가 아닙니다. 20개 × 3회를 모두 통과해도 Wilson 95% 구간의 아래 끝은 0.94입니다.
-- 429 유실 0은 한 번 돌린 결과이고, 쇼핑몰은 가짜였습니다. Gemini 장애 중 지연, 회복, 토큰 만료는 가짜 Gemini HTTP 서버에 실제 google-genai와 Baldur를 붙여 확인했고, 실제 Gemini 장애로는 돌리지 않았습니다.
+- 429 유실 0은 위 표의 가짜 쇼핑몰로 한 번, 실제 쇼핑몰로는 로컬에서 두 번, EC2에서 한 번 돌린 결과입니다. Gemini 장애 중 지연, 회복, 토큰 만료는 가짜 Gemini HTTP 서버에 실제 google-genai와 Baldur를 붙여 확인했고, 실제 Gemini 장애로는 돌리지 않았습니다.
 - 고객 토큰을 DB에 두지 않기 때문에, 서버가 재시작되면 대기 중이던 요청은 다시 시도되지 않고 실패 알림으로 바뀝니다(D3).
 - 고객이 대화창에 계좌번호를 직접 쓰면 그 메시지는 Gemini로 갑니다. 숫자열을 가리는 규칙은 주문 번호와 겹쳐 정하지 않았습니다(보류).
 - 반품 1건 보장은 이 서버를 거친 신청에만 해당합니다. 쇼핑몰 화면과 이 서버에서 동시에 신청하는 경우는 쇼핑몰에 DB 제약이 없어 막지 못합니다. 쇼핑몰에서 찾은 결함은 [docs/shop-findings.md](docs/shop-findings.md)에 기록만 했습니다.
