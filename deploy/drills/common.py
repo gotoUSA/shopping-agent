@@ -57,6 +57,17 @@ def wait_for(what: str, ready: Callable[[], Any], timeout: float, every: float =
     raise TimeoutError(f"{what}: not within {timeout:.0f} s")
 
 
+# The shop's Beat runs this every two minutes. The whole of Beat would also cancel old
+# unpaid orders (002 D4), so the drills call this one task by hand.
+REPUBLISH, REPUBLISH_EVERY_SECONDS = "shopping.tasks.order_tasks.republish_stalled_orders", 120
+
+
+def republish_stalled_orders() -> None:
+    compose("exec", "-T", "shop", "celery", "-A", "myproject", "call", REPUBLISH,
+            "--queue", "order_processing", check=False)
+    log("asked for the stalled orders to be sent again")
+
+
 def must_be_the_server() -> None:
     """For drills that would hurt a PC. infra/user_data.sh.tftpl writes this file."""
     if not Path("/etc/shopping-agent.conf").exists():

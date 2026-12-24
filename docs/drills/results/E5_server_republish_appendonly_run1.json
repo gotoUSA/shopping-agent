@@ -1,0 +1,99 @@
+{
+ "started": "2026-12-24T15:31:14+00:00",
+ "what": "orders",
+ "redis": "appendonly",
+ "pretend": false,
+ "put_in": 183,
+ "left_after_restart": 165,
+ "lost": 18,
+ "lost_put_in_before_the_snapshot": null,
+ "put_in_after_the_snapshot": null,
+ "seconds_from_oldest_lost_to_cut": 0.87,
+ "seconds_from_newest_kept_to_cut": 0.93,
+ "seconds_from_snapshot_to_cut": null,
+ "redis_before_cut": {
+  "rdb_last_save_time": "1798126271",
+  "rdb_changes_since_last_save": "189",
+  "aof_enabled": "1",
+  "rdb_last_load_keys_loaded": "0"
+ },
+ "redis_after_restart": {
+  "rdb_last_save_time": "1798126308",
+  "rdb_changes_since_last_save": "180",
+  "aof_enabled": "1",
+  "rdb_last_load_keys_loaded": "0"
+ },
+ "orders_in_database": 183,
+ "order_status_after": {
+  "confirmed": 165,
+  "pending": 18
+ },
+ "lost_jobs_whose_order_stays_pending": 18,
+ "recovery": {
+  "orders_of_this_run_in_database": 184,
+  "order_status_in_the_end": {
+   "confirmed": 184
+  },
+  "lost_jobs_whose_order_was_confirmed": 18,
+  "orders_not_with_exactly_one_item": 0,
+  "stock_taken": 184,
+  "times_asked_to_republish": 3,
+  "seconds_from_cut_to_last_order_done": 305.7
+ },
+ "accepted_orders_missing_in_database": 0,
+ "orders_saved_but_never_queued": 0,
+ "server_down": {
+  "server_clock_ahead_seconds": -0.39,
+  "seconds_from_going_down_to_healthz_200": 22.3,
+  "seconds_healthz_failed": 23.0,
+  "answers_meanwhile": {
+   "ReadTimeout": 1,
+   "ConnectTimeout": 4,
+   "502": 4,
+   "503": 15
+  },
+  "boot_seconds_after_going_down": 2.7,
+  "containers": {
+   "shopping-agent-agent-1": {
+    "running": true,
+    "started": "2026-12-24T15:31:49.364408628Z",
+    "restarts": 0
+   },
+   "shopping-agent-caddy-1": {
+    "running": true,
+    "started": "2026-12-24T15:31:49.120898104Z",
+    "restarts": 0
+   },
+   "shopping-agent-db-1": {
+    "running": true,
+    "started": "2026-12-24T15:31:49.177005813Z",
+    "restarts": 0
+   },
+   "shopping-agent-redis-1": {
+    "running": true,
+    "started": "2026-12-24T15:31:48.793989965Z",
+    "restarts": 0
+   },
+   "shopping-agent-shop-1": {
+    "running": true,
+    "started": "2026-12-24T15:31:49.503639362Z",
+    "restarts": 0
+   },
+   "shopping-agent-web-1": {
+    "running": true,
+    "started": "2026-12-24T15:31:48.872118983Z",
+    "restarts": 0
+   },
+   "shopping-agent-worker-1": {
+    "running": false,
+    "started": "2026-12-24T15:26:09.928324141Z",
+    "restarts": 0
+   },
+   "shopping-agent-worker_external-1": {
+    "running": false,
+    "started": "2026-12-24T15:26:09.562604068Z",
+    "restarts": 0
+   }
+  }
+ }
+}

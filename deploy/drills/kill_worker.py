@@ -29,13 +29,15 @@ import threading
 import time
 from pathlib import Path
 
-from common import SERVER, compose, create_orders, log, now_iso, redis_cli, save, sql, wait_for
+from common import (
+    REPUBLISH_EVERY_SECONDS, SERVER, compose, create_orders, log, now_iso, redis_cli, republish_stalled_orders, save, sql,
+    wait_for,
+)
 
 FIRST, SECOND = 52, 53  # the worker takes products in id order
 LOCK_NAME = "drill_lock"
 # E4 waits for the shop's visibility_timeout, 3600 s; the margin shows a miss as one.
 GIVE_UP_SECONDS = {"child": 300, "container": 4500}
-REPUBLISH, REPUBLISH_EVERY_SECONDS = "shopping.tasks.order_tasks.republish_stalled_orders", 120
 
 
 def stock() -> dict[str, int]:
@@ -71,9 +73,7 @@ def active_jobs() -> list[dict]:
 
 def republish_like_beat(stop: threading.Event) -> None:
     while not stop.wait(REPUBLISH_EVERY_SECONDS):
-        compose("exec", "-T", "shop", "celery", "-A", "myproject", "call", REPUBLISH,
-                "--queue", "order_processing", check=False)
-        log("asked for the stalled orders to be sent again")
+        republish_stalled_orders()
 
 
 def main() -> None:

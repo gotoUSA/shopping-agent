@@ -1,0 +1,43 @@
+{
+ "started": "2026-12-24T23:54:03+09:00",
+ "what": "orders",
+ "redis": "default",
+ "put_in": 203,
+ "left_after_restart": 120,
+ "lost": 83,
+ "lost_put_in_before_the_snapshot": 0,
+ "put_in_after_the_snapshot": 83,
+ "seconds_from_oldest_lost_to_cut": 3.99,
+ "seconds_from_newest_kept_to_cut": 295.77,
+ "seconds_from_snapshot_to_cut": 6.8,
+ "redis_before_cut": {
+  "rdb_last_save_time": "1798124352",
+  "rdb_changes_since_last_save": "64",
+  "aof_enabled": "0",
+  "rdb_last_load_keys_loaded": "0"
+ },
+ "redis_after_restart": {
+  "rdb_last_save_time": "1798124362",
+  "rdb_changes_since_last_save": "0",
+  "aof_enabled": "0",
+  "rdb_last_load_keys_loaded": "5"
+ },
+ "orders_in_database": 203,
+ "order_status_after": {
+  "confirmed": 120,
+  "pending": 83
+ },
+ "lost_jobs_whose_order_stays_pending": 83,
+ "recovery": {
+  "orders_of_this_run_in_database": 203,
+  "order_status_in_the_end": {
+   "confirmed": 203
+  },
+  "lost_jobs_whose_order_was_confirmed": 83,
+  "orders_not_with_exactly_one_item": 0,
+  "stock_taken": 203,
+  "times_asked_to_republish": 4,
+  "seconds_from_cut_to_last_order_done": 385.6
+ },
+ "orders_saved_but_never_queued": 0
+}

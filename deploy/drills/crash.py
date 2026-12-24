@@ -17,6 +17,9 @@ killed too, but its disk is not cut.
 
 ``orders``: the shop's order jobs, with its workers stopped so that they pile up.
 ``dlq``: jobs of the check app that failed because the external API is down.
+
+``--republish`` (orders only): afterwards run the shop's own republish_stalled_orders every
+two minutes, as its Beat would, until no order of this run is left waiting.
 """
 
 from __future__ import annotations
@@ -33,7 +36,10 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-from common import CHECK, DRILLS, PROJECT, SERVER, compose, create_orders, log, now_iso, order_lines, orders, redis_cli, run, save, sql, wait_for
+from common import (
+    CHECK, DRILLS, PROJECT, REPUBLISH_EVERY_SECONDS, SERVER, compose, create_orders, log, now_iso, order_lines, orders,
+    redis_cli, republish_stalled_orders, run, save, sql, wait_for,
+)
 
 MODES = {"default": "", "appendonly": "--appendonly yes"}
 FIRST_BATCH = 120
@@ -46,6 +52,7 @@ CRASH = ["-f", str(DRILLS / "compose.crash.yml")]
 APP, MOCK = "http://127.0.0.1:8300", "http://127.0.0.1:8400"
 CHECK_SERVICES = ("mock", "check", "check_worker")
 DRAIN_SECONDS = 900
+REPUBLISH_GIVE_UP_SECONDS = 1200  # the shop sends an order again after 5 minutes and fails it after 30
 
 
 # --- the disk ---------------------------------------------------------------
@@ -143,7 +150,7 @@ def wait_for_snapshot(mode: str) -> float | None:
 # --- E5: the shop's order jobs ----------------------------------------------
 
 
-def drill_orders(mode: str, files: list[str]) -> dict[str, Any]:
+def drill_orders(mode: str, files: list[str], republish: bool = False) -> dict[str, Any]:
     first = create_orders([PRODUCT], FIRST_BATCH, PER_SECOND)
     snapshot = wait_for_snapshot(mode)
     second: list[dict[str, Any]] = []
@@ -163,23 +170,62 @@ def drill_orders(mode: str, files: list[str]) -> dict[str, Any]:
     lost = [o for o in queued if o["order"] not in left]
 
     log(f"{len(queued)} jobs were accepted, {len(left)} are left; starting the rest")
-    return counts(queued, lost, snapshot, at, before, after) | orders_outcome(queued, lost, files) | {
+    return counts(queued, lost, snapshot, at, before, after) | orders_outcome(queued, lost, files, republish, at) | {
         "orders_saved_but_never_queued": len(not_queued),
     }
 
 
-def orders_outcome(queued: list[dict], lost: list[dict], files: list[str]) -> dict[str, Any]:
+def stock_left() -> int:
+    return int(sql(f"SELECT stock FROM shopping_product WHERE id={PRODUCT}")[0][0])
+
+
+def recover(first_order: int, lost: list[dict], stock_before: int, cut_at: float) -> dict[str, Any]:
+    """Send the stalled orders again until none of this run waits, and check each was done once.
+
+    Counts every order the database has from this run, also one whose line was not noted."""
+    this_run = f"id >= {first_order}"
+    deadline, asked = time.monotonic() + REPUBLISH_GIVE_UP_SECONDS, 0
+    next_ask = time.monotonic()
+    while waiting := int(sql(f"SELECT count(*) FROM shopping_orders WHERE {this_run} AND status='pending'")[0][0]):
+        if time.monotonic() > deadline:
+            log(f"gave up: {waiting} orders still wait")
+            break
+        if time.monotonic() >= next_ask:
+            republish_stalled_orders()
+            asked, next_ask = asked + 1, time.monotonic() + REPUBLISH_EVERY_SECONDS
+        time.sleep(2)
+    done_at = time.time()
+    wait_for("the queue to drain", lambda: redis_cli("LLEN", "order_processing") == "0" and redis_cli("HLEN", "unacked") == "0", DRAIN_SECONDS, 2)
+    states = {int(i): s for i, s in sql(f"SELECT id, status FROM shopping_orders WHERE {this_run}")}
+    items = {int(o): int(n) for o, n in sql(f"SELECT order_id, sum(quantity) FROM shopping_order_items WHERE order_id >= {first_order} GROUP BY 1")}
+    return {
+        "orders_of_this_run_in_database": len(states),
+        "order_status_in_the_end": dict(Counter(states.values())),
+        "lost_jobs_whose_order_was_confirmed": sum(states.get(o["order"]) == "confirmed" for o in lost),
+        "orders_not_with_exactly_one_item": sum(items.get(o) != 1 for o in states),
+        "stock_taken": stock_before - stock_left(),
+        "times_asked_to_republish": asked,
+        "seconds_from_cut_to_last_order_done": None if waiting else round(done_at - cut_at, 1),
+    }
+
+
+def orders_outcome(queued: list[dict], lost: list[dict], files: list[str], republish: bool, cut_at: float) -> dict[str, Any]:
     """Start the workers, let them finish, and see what became of the orders."""
-    compose("up", "-d", "--no-recreate", *server_services(), files=files)
+    compose("up", "-d", "--no-recreate", "db", files=files)
     wait_for("the database", lambda: compose("exec", "-T", "db", "pg_isready", "-U", "shopping_user", check=False).count("accepting"), 60)
+    stock_before = stock_left()  # the workers have been off since before the first order
+    compose("up", "-d", "--no-recreate", *server_services(), files=files)
     wait_for("the queue to drain", lambda: redis_cli("LLEN", "order_processing") == "0" and redis_cli("HLEN", "unacked") == "0", DRAIN_SECONDS, 2)
     ids = ",".join(str(o["order"]) for o in queued)
     states = {int(i): s for i, s in sql(f"SELECT id, status FROM shopping_orders WHERE id IN ({ids})")}
-    return {
+    outcome = {
         "orders_in_database": len(states),
         "order_status_after": dict(Counter(states.values())),
         "lost_jobs_whose_order_stays_pending": sum(states.get(o["order"]) == "pending" for o in lost),
     }
+    if republish:
+        outcome["recovery"] = recover(min(o["order"] for o in queued), lost, stock_before, cut_at)
+    return outcome
 
 
 # --- B3: Baldur's dead letter queue -----------------------------------------
@@ -311,7 +357,10 @@ def main() -> None:
     parser.add_argument("what", choices=("orders", "dlq"))
     parser.add_argument("mode", choices=MODES)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--republish", action="store_true")
     args = parser.parse_args()
+    if args.republish and args.what != "orders":
+        parser.error("--republish is for orders")
     os.environ["REDIS_ARGS"] = MODES[args.mode]
     base = SERVER if args.what == "orders" else CHECK
     files = [*base, *CRASH]
@@ -323,7 +372,7 @@ def main() -> None:
         set_up_disk()
         compose("up", "-d", "--no-deps", "--wait", "redis", files=files)
         log(f"Redis on an empty disk: {persistence()}")
-        result = drill_orders(args.mode, files) if args.what == "orders" else drill_dlq(args.mode, files)
+        result = drill_orders(args.mode, files, args.republish) if args.what == "orders" else drill_dlq(args.mode, files)
         save(args.out, {"started": started, "what": args.what, "redis": args.mode, **result})
         print(json.dumps(result, ensure_ascii=False, indent=1))
     finally:

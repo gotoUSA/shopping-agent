@@ -129,7 +129,7 @@ def count(args: argparse.Namespace) -> None:
         jobs, not_queued = [j for j in jobs if j["queued"] and j["at"] <= at], [j for j in jobs if not j["queued"]]
         left = set(crash.waiting_orders())
         lost = [j for j in jobs if j["order"] not in left]
-        outcome = crash.orders_outcome(jobs, lost, files)
+        outcome = crash.orders_outcome(jobs, lost, files, args.republish, at)
         outcome["accepted_orders_missing_in_database"] = len(jobs) - outcome["orders_in_database"]
         outcome["orders_saved_but_never_queued"] = len(not_queued)
     else:
@@ -176,6 +176,7 @@ def main() -> None:
     first.set_defaults(func=cut)
     second = sub.add_parser("count")
     second.add_argument("--out", type=Path, required=True)
+    second.add_argument("--republish", action="store_true", help="orders only: see crash.py")
     second.set_defaults(func=count)
     sub.add_parser("clean").set_defaults(func=clean)
     args = parser.parse_args()

@@ -155,6 +155,7 @@ def main() -> None:
         if how == "cut":
             one.add_argument("what", choices=("orders", "dlq"))
             one.add_argument("mode", choices=("default", "appendonly"))
+            one.add_argument("--republish", action="store_true", help="orders only: see crash.py")
         one.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
@@ -199,7 +200,9 @@ def main() -> None:
         gone = json.loads(cut)["cut"]
         result = json.loads(
             server.run(
-                f"{ON_SERVER}{PYTHON} count --out /tmp/drill-count.json >&2; cat /tmp/drill-count.json"
+                f"{ON_SERVER}{PYTHON} count {'--republish' if args.republish else ''} --out /tmp/drill-count.json >&2; "
+                "cat /tmp/drill-count.json",
+                2400,
             )
         )
     result["server_down"] = {
