@@ -18,10 +18,12 @@ import baldur
 from google import genai
 from google.genai import types
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
+from langchain_core.messages.ai import UsageMetadata
 from langchain_core.tools import BaseTool
 from langchain_core.utils.function_calling import convert_to_openai_tool
 
 from app.settings import Settings
+from app.tracing import on_http_request, on_http_response
 
 SIGNATURES_KEY = "gemini_thought_signatures"
 
@@ -116,6 +118,38 @@ def to_contents(messages: Sequence[BaseMessage]) -> list[types.Content]:
     return contents
 
 
+def to_usage_metadata(
+    usage: types.GenerateContentResponseUsageMetadata | None,
+) -> UsageMetadata | None:
+    """Gemini's token counts in LangChain's shape, where the input includes the
+    cached tokens and the output includes the thinking (004 D5)."""
+    if usage is None:
+        return None
+    cached = usage.cached_content_token_count or 0
+    thoughts = usage.thoughts_token_count or 0
+    input_tokens = (usage.prompt_token_count or 0) + (usage.tool_use_prompt_token_count or 0)
+    output_tokens = (usage.candidates_token_count or 0) + thoughts
+    return UsageMetadata(
+        input_tokens=input_tokens,
+        output_tokens=output_tokens,
+        total_tokens=input_tokens + output_tokens,
+        input_token_details={"cache_read": cached},
+        output_token_details={"reasoning": thoughts},
+    )
+
+
+def with_tracing_hooks(options: types.HttpOptions) -> types.HttpOptions:
+    """The same options, with each Gemini HTTP request recorded under its model call (004 D6)."""
+    args = dict(options.async_client_args or {})
+    hooks = args.get("event_hooks", {})
+    args["event_hooks"] = {
+        **hooks,
+        "request": [*hooks.get("request", []), on_http_request],
+        "response": [*hooks.get("response", []), on_http_response],
+    }
+    return options.model_copy(update={"async_client_args": args})
+
+
 def to_ai_message(response: types.GenerateContentResponse) -> AIMessage:
     """Gemini response → AIMessage with ``tool_calls``.
 
@@ -155,6 +189,7 @@ def to_ai_message(response: types.GenerateContentResponse) -> AIMessage:
         response_metadata=(
             {"model_version": response.model_version} if response.model_version else {}
         ),
+        usage_metadata=to_usage_metadata(response.usage_metadata),
     )
 
 
@@ -165,7 +200,7 @@ class GeminiChat:
         options = http_options or types.HttpOptions()
         if options.timeout is None:
             options.timeout = int(settings.gemini_timeout_seconds * 1000)
-        self._raw = genai.Client(http_options=options)
+        self._raw = genai.Client(http_options=with_tracing_hooks(options))
         aio = self._raw.aio
         self._client = baldur.llm.wrap(
             aio,

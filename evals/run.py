@@ -44,6 +44,7 @@ from app.agent.llm import ChatModel, GeminiChat
 from app.main import create_app
 from app.settings import Settings
 from app.shop_client import ShopClient
+from app.tracing import gemini_model
 from evals.shop_backends import backend_for
 from evals.fake_llm import ScriptedLLM, call, last_tool_json, say
 from evals.fake_shop import FakeShop, make_token
@@ -188,7 +189,8 @@ async def run_scenario(
     recorder = RecordingLLM(model)
     data_dir = Path(tempfile.mkdtemp(prefix="eval-"))
     app = create_app(
-        replace(settings, data_dir=data_dir),
+        # 004 D8: never traced, keys or not, or evaluations would mix with real chats.
+        replace(settings, data_dir=data_dir, langfuse_enabled=False),
         llm=recorder,
         shop=shop.client(settings.shop_timeout_seconds),
     )
@@ -312,9 +314,7 @@ def counting_http_options(counter: Counter[str], **options: Any) -> types.HttpOp
     """
 
     async def count_response(response: httpx.Response) -> None:
-        # .../models/gemini-3.6-flash:generateContent -> gemini-3.6-flash
-        model = response.request.url.path.rsplit("/", 1)[-1].split(":")[0]
-        counter[f"{model} {response.status_code}"] += 1
+        counter[f"{gemini_model(response.request)} {response.status_code}"] += 1
 
     return types.HttpOptions(
         async_client_args={"event_hooks": {"response": [count_response]}}, **options
@@ -328,6 +328,7 @@ async def run_rate_limit(requests: int, retry_minutes: float) -> dict[str, Any]:
         Settings.from_env(),
         data_dir=Path(tempfile.mkdtemp(prefix="eval-rl-")),
         retry_schedule_seconds=tuple(retry_minutes * 60 for _ in range(5)),
+        langfuse_enabled=False,  # 004 D8, as in run_scenario
     )
     shop = FakeShop.with_two_customers()
     gemini_http: Counter[str] = Counter()

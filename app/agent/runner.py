@@ -13,11 +13,13 @@ from typing import Any
 
 from langchain_core.messages import AIMessage
 from langgraph.graph.state import CompiledStateGraph
+from langgraph.types import Command
 
 from app.agent.llm import LLMUnavailable
 from app.agent.tools import STEP_LABELS, AgentContext
 from app.shop_client import ShopClient
 from app.store import Store
+from app.tracing import Tracer, TurnName
 
 
 @dataclass
@@ -38,6 +40,12 @@ async def discard(_: Event) -> None:
     return None
 
 
+def turn_name(graph_input: Any) -> TurnName:
+    if isinstance(graph_input, Command):
+        return "confirmation"
+    return "question" if "messages" in graph_input else "retry"
+
+
 def confirm_text(payload: dict[str, Any]) -> str:
     proposal = payload["proposal"]
     items = ", ".join(
@@ -51,11 +59,16 @@ def confirm_text(payload: dict[str, Any]) -> str:
 
 class TurnRunner:
     def __init__(
-        self, graph: CompiledStateGraph, store: Store, shop: ShopClient
+        self,
+        graph: CompiledStateGraph,
+        store: Store,
+        shop: ShopClient,
+        tracer: Tracer,
     ) -> None:
         self.graph = graph
         self._store = store
         self._shop = shop
+        self._tracer = tracer
 
     def config(self, thread_id: str) -> dict[str, Any]:
         # Only the thread id goes into config: config is written to the checkpoint file (001 D18).
@@ -83,6 +96,17 @@ class TurnRunner:
         checkpoint, and a confirmation arriving next would find nothing to
         resume (found by /test 4, 2026-12-20).
         """
+        with self._tracer.turn(turn_name(graph_input), thread_id):
+            return await self._run(graph_input, thread_id, token, customer_id, emit)
+
+    async def _run(
+        self,
+        graph_input: Any,
+        thread_id: str,
+        token: str,
+        customer_id: int,
+        emit: Emit,
+    ) -> str:
         outcome = "answered"
         said = False
         llm_failed = False

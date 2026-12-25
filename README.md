@@ -175,6 +175,7 @@ export GEMINI_API_KEY=...            # google-genai가 직접 읽음
 | `AGENT_RETRY_SCHEDULE_MINUTES` | `1,2,4,8,15` |
 | `AGENT_MAX_MODEL_CALLS_PER_MESSAGE` | `8` |
 | `AGENT_VERSION` | `dev` (이미지를 만들 때 커밋 SHA가 들어감, `/healthz`에 보임) |
+| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` | 없음. 셋이 모두 있을 때만 [단계별 기록](#단계별-시간과-토큰-비용)을 켬 |
 
 API: `POST /chat`(SSE), `GET /threads/{id}/messages`, `POST /threads/{id}/confirmations`. 모든 요청에 쇼핑몰 access token을 `Authorization: Bearer`로 보냅니다. 토큰 없이 부르는 것은 `GET /healthz`(버전과 쇼핑몰 응답 여부, Gemini는 부르지 않음) 하나입니다.
 
@@ -196,6 +197,21 @@ API: `POST /chat`(SSE), `GET /threads/{id}/messages`, `POST /threads/{id}/confir
 ```
 
 저장소의 비밀번호(`evals/real_shop_fixture.json`, `evals/seed_real_shop.py`, `probes/shop_duplicate_return.py`)는 로컬 쇼핑몰 DB에만 있는 시험 계정의 것이고, 계좌번호, 전화번호, 주소는 지어낸 값입니다.
+
+### 단계별 시간과 토큰 비용
+
+답이 느릴 때 어느 단계가 느린지 [Langfuse](https://langfuse.com)에서 봅니다([설계 004](docs/impl/004_LANGFUSE_STEP_TIME_AND_COST.md)). 위 환경변수 셋을 모두 넣고 서버를 띄우면 켜지고, 하나라도 없으면 아무것도 보내지 않습니다. 주소가 필수인 이유는 비워 두면 SDK가 유럽 서버로 보내기 때문입니다.
+
+질문 하나가 trace 하나입니다. 그 아래에 Gemini 호출(`model_call`)과 도구가 부른 순서대로 있고, Gemini 호출 아래에는 실제로 나간 HTTP 요청(`gemini_http`)이 모델과 상태 코드와 함께 있습니다. HTTP 요청 사이의 빈 시간은 Baldur가 다시 시도하기 전에 기다린 시간입니다.
+
+| 보내는 것 | 보내지 않는 것 |
+|---|---|
+| 단계, 도구, 모델 이름, 시작과 끝 시각, 토큰 수, HTTP 상태 코드, 실패한 오류의 클래스 이름, 대화 번호, 서버 버전 | 질문과 답, 도구 인자와 결과(주문, 상품, 반품 내용), 오류 메시지, 계좌번호, 고객 번호, 로그인 토큰 |
+
+- Langfuse가 멈춰도 상담은 그대로 답합니다. 이때 서버를 내리면 최대 4초를 기다리고, 보내지 못한 기록은 사라집니다.
+- 화면의 비용은 유료 단가로 계산한 값입니다. 무료 등급에서 실제로 낸 돈이 아닙니다.
+- 도구가 쇼핑몰 오류를 받아 고객에게 설명한 경우는 실패로 표시되지 않습니다. 걸린 시간만 보입니다.
+- 평가(`evals.run`)와 테스트는 키가 있어도 보내지 않습니다.
 
 ## 범위 밖과 한계
 

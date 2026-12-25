@@ -1,6 +1,7 @@
 """Shared fixtures. Tests marked ``requires_shop`` are skipped (and listed by
 ``-ra``) when the shop's local stack does not answer at AGENT_SHOP_BASE_URL.
-``requires_redis`` tests are skipped when TEST_REDIS_URL is not set."""
+``requires_redis`` tests are skipped when TEST_REDIS_URL is not set. The
+developer's Langfuse keys are dropped, so no test sends records there (004 D8)."""
 
 from __future__ import annotations
 
@@ -10,9 +11,14 @@ from collections.abc import AsyncIterator
 import httpx
 import pytest
 
+from app.settings import LANGFUSE_VARS
 from app.shop_client import ShopClient
 from app.store import Store
 from evals.fake_shop import FakeShop
+
+# Here and not in a fixture: the agent processes some tests start inherit it.
+for _name in LANGFUSE_VARS:
+    os.environ.pop(_name, None)
 
 SHOP_URL = os.environ.get("AGENT_SHOP_BASE_URL", "http://127.0.0.1:8000")
 

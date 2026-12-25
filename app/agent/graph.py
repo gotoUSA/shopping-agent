@@ -15,15 +15,19 @@ call does not count against the per-message limit (001 D15, D20).
 from __future__ import annotations
 
 import json
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from langchain_core.messages import AIMessage, ToolMessage
 from langgraph.graph import END, START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode
+from langgraph.prebuilt.tool_node import ToolCallRequest
 from langgraph.runtime import Runtime
+from langgraph.types import Command
 
 from app.agent.llm import ChatModel, LLMUnavailable
 from app.agent.tools import ALL_TOOLS, ONE_AT_A_TIME, PROPOSE_RETURN, AgentContext
+from app.tracing import model_call, tool_call
 
 LIMIT_MESSAGE = (
     "요청을 처리하지 못했습니다. 질문을 조금 더 구체적으로 다시 보내 주세요."
@@ -51,7 +55,11 @@ def build_graph(llm: ChatModel, max_model_calls: int) -> StateGraph:
         if calls >= max_model_calls:
             return {"messages": [AIMessage(content=LIMIT_MESSAGE)], "llm_failed": False}
         try:
-            reply = await llm.ainvoke(state["messages"], ALL_TOOLS)
+            with model_call() as step:
+                reply = await llm.ainvoke(state["messages"], ALL_TOOLS)
+                step.answered(
+                    reply.response_metadata.get("model_version"), reply.usage_metadata
+                )
         except LLMUnavailable:
             # Counted and saved, so retries cannot go past the limit (001 D31).
             return {"model_calls": calls + 1, "llm_failed": True}
@@ -76,13 +84,25 @@ def build_graph(llm: ChatModel, max_model_calls: int) -> StateGraph:
 
     graph = StateGraph(AgentState, context_schema=AgentContext)
     graph.add_node("agent", agent)
-    graph.add_node("tools", ToolNode(ALL_TOOLS))
+    graph.add_node("tools", ToolNode(ALL_TOOLS, awrap_tool_call=_traced_tool))
     graph.add_node("finish_return", finish_return)
     graph.add_edge(START, "agent")
     graph.add_conditional_edges("agent", after_agent, ["tools", END])
     graph.add_conditional_edges("tools", after_tools, ["finish_return", "agent"])
     graph.add_edge("finish_return", END)
     return graph
+
+
+async def _traced_tool(
+    request: ToolCallRequest,
+    execute: Callable[[ToolCallRequest], Awaitable[ToolMessage | Command]],
+) -> ToolMessage | Command:
+    with tool_call(request.tool.name if request.tool else None) as step:
+        result = await execute(request)
+        # ToolNode turns bad arguments into an error message instead of raising.
+        if isinstance(result, ToolMessage) and result.status == "error":
+            step.failed()
+        return result
 
 
 def _proposal_results(state: AgentState) -> list[dict[str, Any]]:

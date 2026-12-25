@@ -1,7 +1,8 @@
 """Operating values, read once from the environment.
 
 Every value here has an environment variable with the ``AGENT_`` prefix; the
-Gemini key is read by google-genai itself from ``GEMINI_API_KEY``.
+Gemini key is read by google-genai itself from ``GEMINI_API_KEY``, and the
+Langfuse keys and address by its SDK from ``LANGFUSE_VARS``.
 """
 
 from __future__ import annotations
@@ -23,6 +24,9 @@ DEFAULT_GEMINI_TIMEOUT_SECONDS = 60.0
 # 002 D9: how long /healthz waits for the shop. Shorter than the demo page's
 # wait for the agent (scripts/demo_web.py), so a slow shop is still reported as one.
 HEALTH_SHOP_TIMEOUT_SECONDS = 3.0
+# 004 D8: tracing is on when all three are set. The address is required because
+# the SDK sends to Langfuse's EU servers without one.
+LANGFUSE_VARS = ("LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "LANGFUSE_BASE_URL")
 
 
 def _float_list(raw: str) -> tuple[float, ...]:
@@ -44,6 +48,8 @@ class Settings:
     max_model_calls_per_message: int = DEFAULT_MAX_MODEL_CALLS_PER_MESSAGE
     # 002 D9: the commit SHA the image was built from, reported by /healthz.
     version: str = "dev"
+    # 004 D8: whether LANGFUSE_VARS are all set; the keys themselves are not kept here.
+    langfuse_enabled: bool = False
 
     @property
     def store_path(self) -> Path:
@@ -83,4 +89,5 @@ class Settings:
                 )
             ),
             version=env.get("AGENT_VERSION", default.version),
+            langfuse_enabled=all(env.get(name) for name in LANGFUSE_VARS),
         )

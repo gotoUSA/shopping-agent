@@ -13,6 +13,7 @@ dependencies = [
     "baldur[redis]>=1.18,<2",
     "httpx>=0.29,<1",
     "aiosqlite>=0.22,<1",
+    "langfuse>=5.3,<6",
 ]
 
 [project.optional-dependencies]

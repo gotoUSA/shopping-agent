@@ -34,9 +34,21 @@ DAILY_QUOTA = (
 )
 
 
+# The real Gemini sends token counts with every answer. The prompt count
+# includes the cached tokens; the total is prompt + candidates + thoughts.
+USAGE = {
+    "promptTokenCount": 1094,
+    "cachedContentTokenCount": 1000,
+    "candidatesTokenCount": 19,
+    "thoughtsTokenCount": 51,
+    "totalTokenCount": 1164,
+}
+
+
 def text_reply(text: str) -> tuple[int, dict[str, Any]]:
     return 200, {
-        "candidates": [{"content": {"role": "model", "parts": [{"text": text}]}, "finishReason": "STOP"}]
+        "candidates": [{"content": {"role": "model", "parts": [{"text": text}]}, "finishReason": "STOP"}],
+        "usageMetadata": USAGE,
     }
 
 
@@ -47,7 +59,8 @@ def call_reply(name: str, args: dict[str, Any] | None = None) -> tuple[int, dict
                 "content": {"role": "model", "parts": [{"functionCall": {"name": name, "args": args or {}}}]},
                 "finishReason": "STOP",
             }
-        ]
+        ],
+        "usageMetadata": USAGE,
     }
 
 
@@ -79,6 +92,8 @@ class FakeGemini:
                 with fake.lock:
                     fake.requests.append((model, body))
                 status, payload = fake.next_response(model)
+                if status == 200:  # Gemini names the model that answered
+                    payload = {"modelVersion": model, **payload}
                 data = json.dumps(payload).encode()
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json")

@@ -81,7 +81,7 @@
   Verify: `.venv/Scripts/python -m pytest tests/integration/test_tracing.py -k unavailable` → 통과
 - [ ] 환경변수 셋 중 하나라도 없으면 Langfuse 클라이언트가 만들어지지 않고, 셋이 다 있어도 평가 실행기는 아무것도 보내지 않는다. 키 값은 `repr(Settings)`에 없다 (covers D8)
   Verify: `.venv/Scripts/python -m pytest tests/unit/test_tracing.py -k enabled` → 통과
-- [ ] 기존 테스트와 가짜 평가가 그대로 통과한다 (covers D11)
+- [x] 기존 테스트와 가짜 평가가 그대로 통과한다 (covers D11)
   Verify: `.venv/Scripts/python -m pytest -m "not requires_shop and not gemini"`, `.venv/Scripts/python -m evals.run --llm fake` → 실패 0
 - [ ] 실제 Gemini, 로컬 쇼핑몰, 실제 Langfuse로 주문 상태 질문 하나를 보내면 화면에 단계별 시간, 토큰 수, 비용이 보이고, 내용은 보이지 않는다 (covers D5, D10)
   Verify: `[직접: Langfuse 화면에서 trace 하나를 열어 단계, 시간, 토큰, 비용을 보고 Input과 Output이 빈 것을 확인]`
@@ -122,3 +122,70 @@ Not behavior: 없음
 - [보류] 그래프 밖의 시간(고객 확인을 위한 쇼핑몰 호출, 반품 신청 POST)
   빠진 결정: 질문의 trace에 넣을지 따로 둘지
   고치면 얻는 것 / 두면 생기는 일: 고객이 기다린 시간 전체와 맞음 / 화면의 합이 고객이 기다린 시간보다 조금 짧음
+
+## 테스트 평가
+
+아직 쓰지 않았다. 새 테스트가 Langfuse를 켤 때는 `Settings(langfuse_enabled=True)`와 환경변수 셋을 직접 넣고, 공개 키는 테스트마다 다르게 한다. SDK가 공개 키마다 클라이언트를 하나만 만들어 두 번째 앱이 이미 닫힌 것을 받기 때문이다.
+
+### 단위
+
+| 대상 | 기법 | 종류 |
+|---|---|---|
+| `llm.to_usage_metadata`와 `tracing.usage_details`를 이어서: 캐시와 생각이 섞임, 없음, 도구 입력 토큰 있음. 네 칸의 합 = `total_token_count` | 동등 분할, 예외와 가장자리(빈 값) | 동작 확인 |
+| `Settings.from_env`: 셋 다 있음, 하나씩 없음, 하나씩 빈 글자. `repr`에 키가 없음 | 동등 분할 | 동작 확인 |
+| `Tracer.create(False, ...)`: Langfuse를 만들지 않음. 평가 실행기(`run_scenario`, `run_rate_limit`)는 셋이 다 있어도 끔 | 의존 호출 | 동작 확인 |
+| `runner.turn_name`: 질문, 다시 시도, 확인 | 동등 분할 | 동작 확인 |
+| `llm.with_tracing_hooks`: 부른 쪽이 넣은 훅이 남음(평가의 429 기록이 이것을 씀) | 부작용 | 동작 확인 |
+
+### 통합
+
+- 필요: 예
+- 이유: 기록이 `TurnRunner` → LangGraph 노드 → `GeminiChat` → Baldur → httpx 훅으로 이어지고, 부모를 찾는 것이 asyncio 문맥이라 함수 하나로는 확인할 수 없다. 멈춤(`interrupt`)과 재개도 거친다.
+- 인프라: 없음. 실제 Langfuse SDK가 이 PC에 띄운 수신 서버로 보내고, 테스트가 받은 OTLP를 풀어 본다. Gemini와 쇼핑몰은 가짜다.
+- `steps`: 순서, 부모, 시작과 끝 시각. 다시 시도와 확인은 따로 trace이고 대화 번호가 같음.
+- `content`: 반품 신청까지, 쇼핑몰 오류, 처리하지 못한 예외, 없는 도구 이름, 잘못된 도구 인자. 받은 바이트 전체에서 글, 상품 이름, 주문 번호, 계좌, 토큰을 찾고, 속성 이름을 허용 목록과 비교한다. 주문 번호는 짧은 숫자라 시각이나 토큰 수와 겹칠 수 있으니, 겹치지 않는 번호를 쓴다.
+- `fallback`: 429 → 대체 모델 200. Gemini가 답하지 않으면(시간 초과) 그 요청이 실제로 걸린 시간만큼만 기록됨.
+- `unavailable`: 받기만 하고 답하지 않는 서버. 전송이 진행 중일 때 서버를 내려도 5초 안에 끝남. SDK의 만들기, 시작, 갱신, 닫기, 종료가 각각 예외를 내도 답이 같음.
+
+### 일부러 깨뜨려 볼 곳
+
+| 약속 | 깨뜨릴 코드 | 실패해야 할 테스트 |
+|---|---|---|
+| 절대: 내용은 나가지 않는다 | `_running`에서 클래스 이름 대신 `str(exc)` | `content`의 예외 흐름 |
+| 절대: 같은 약속, 반품 제안 | `_running`의 `except GraphInterrupt`를 지우고 `str(exc)` | `content`의 반품 흐름 |
+| 절대: 같은 약속, Gemini가 지어낸 도구 이름 | `_traced_tool`에서 `request.tool_call["name"]`을 씀 | `content`의 없는 도구 |
+| 절대: 허용 목록에 없는 속성은 없다 | `_open`에 `input=` 하나를 더함 | `content`의 속성 이름 |
+| 절대: 다른 라이브러리의 기록은 나가지 않는다 | `Tracer.create`에서 `tracer_provider`를 뺌 | `content`에서 전역 provider로 만든 기록 |
+| 절대: 토큰을 두 번 세지 않는다 | `usage_details`에서 `- cached` 삭제 | `tokens` |
+| 자동: 기다린 시간과 Gemini의 시간이 나뉜다 | `on_transport_event`에서 시각을 남기지 않음 | `fallback`의 시간 초과 |
+| 자동: 기록이 실패해도 상담은 답한다 | `_never_raises`가 예외를 그대로 냄 | `unavailable`의 SDK 예외 |
+| 자동: 서버 종료가 Langfuse를 오래 기다리지 않는다 | `close`에서 `client.shutdown()`을 바로 부름 | `unavailable`의 종료 시간 |
+| 자동: 키가 없으면 보내지 않는다 | `all`을 `any`로 | `enabled` |
+| 절대: 평가는 보내지 않는다 | `evals/run.py`의 `langfuse_enabled=False` 삭제 | `enabled`의 평가 |
+
+## 구현 기록
+
+2026-12-26. 구현 순서 1~3을 했다. 4는 `/test`, 5(실제 Gemini와 Langfuse로 재기)는 그다음이다. 성공 기준은 기존 테스트와 가짜 평가만 체크했다(267개 통과, `TEST_REDIS_URL`이 필요한 1개는 건너뜀). 나머지는 확인할 테스트가 아직 없다.
+
+손으로 돌려 본 것. 실제 Langfuse SDK 5.3.0이 이 PC의 수신 서버로 보냈고, 모델과 쇼핑몰은 가짜다. 실제 Langfuse와 Gemini로는 돌리지 않았다.
+
+- 반품 신청까지, 없는 도구, 잘못된 인자, 처리하지 못한 예외를 한 대화에서 돌렸다. 받은 바이트에 질문과 답의 글, 상품 이름, 계좌, 예금주, 토큰이 0건이다. 속성 이름은 `session.id`와 `langfuse.`의 `internal.is_app_root`, `release`, `observation.type`, `observation.level`, `observation.status_message`, `observation.model.name`, `observation.usage_details`, `observation.metadata.model`, `observation.metadata.http_status`뿐이다.
+- 429 뒤 대체 모델: HTTP 단계 둘(429, 200), 모델 이름은 대체 모델, 토큰 94 + 1000 + 19 + 51 = 1164.
+- Gemini가 0.5초 제한을 세 번 넘긴 경우: 요청 셋이 0.51~0.52초씩, 전체는 5.2초로 기록됐다. 나머지가 Baldur가 기다린 시간이다.
+- 답하지 않는 Langfuse: 상담 10건이 0.15초, 전송이 진행 중일 때 종료 4.0초.
+- SDK의 만들기, 시작, 갱신, 닫기, 종료가 예외를 내도 고객이 받은 답은 같았다.
+
+문서에 없던 것:
+
+- D8: 테스트도 키를 지우고 시작한다(`tests/conftest.py`). 서버를 따로 띄우는 테스트가 PC의 키를 물려받아 실제 Langfuse로 보낼 수 있었다.
+- D4: 도구가 쇼핑몰 오류를 받아 글로 돌려준 것은 실패로 표시하지 않는다. 구별하려면 도구 결과를 읽어야 한다.
+- 꺼져 있으면 `langfuse`를 불러오지 않는다(불러오는 데 0.4초).
+- 가짜 Gemini가 실제처럼 `modelVersion`과 `usageMetadata`를 보낸다.
+
+## 벗어남
+
+| # | 문서 문장(위치) | 코드가 대신 하는 것 | 이유(근거 파일:줄) | 승인 |
+|---|---|---|---|---|
+| 1 | "`timeout`은 3초로 둔다"(D7) | `timeout`은 3초 그대로이고, 종료를 기다리는 시간을 4초로 따로 제한한다. 넘으면 남은 기록을 버린다 | 전송이 진행 중이면 `shutdown`의 `flush`가 그 전송을 먼저 기다린 뒤 다시 보내므로 3초를 넘는다(`opentelemetry/sdk/_shared_internal/__init__.py`의 `_export`). 성공 기준은 5초다 | 사용자, 2026-12-26 |
+| 2 | "방법은 평가에서 이미 쓰는 httpx 훅이다"(D6) | 훅에 더해 httpx의 `trace` 확장으로 실패한 시각을 받는다 | 응답 훅은 응답이 와야 불린다. 시간 초과한 요청이 모델 호출 끝까지 늘어나 Baldur가 기다린 시간을 가린다(`app/tracing.py`의 `_HttpRequest`) | 사용자, 2026-12-26 |
+| 3 | "도구 이름"을 보낸다(D2) | 등록된 도구의 이름만 보내고, 없는 도구는 `unknown_tool`로 적는다 | 이름은 Gemini가 쓴 글이라 내용이 섞일 수 있다(`app/agent/graph.py`의 `_traced_tool`) | 사용자, 2026-12-26 |

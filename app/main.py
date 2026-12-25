@@ -39,6 +39,7 @@ from app.service import ChatService, ProposalOpen, ThreadBusy
 from app.settings import HEALTH_SHOP_TIMEOUT_SECONDS, Settings
 from app.shop_client import ShopClient, ShopError
 from app.store import Store
+from app.tracing import Tracer
 
 logger = logging.getLogger(__name__)
 
@@ -113,7 +114,10 @@ def create_app(
             graph = build_graph(model, settings.max_model_calls_per_message).compile(
                 checkpointer=saver
             )
-            runner = TurnRunner(graph, store, shop_client)
+            # 004 D7: closed after service.stop has ended every turn.
+            tracer = Tracer.create(settings.langfuse_enabled, settings.version)
+            stack.push_async_callback(tracer.close)
+            runner = TurnRunner(graph, store, shop_client, tracer)
             submitter = ReturnSubmitter(
                 store, shop_client, settings.shop_timeout_seconds
             )
