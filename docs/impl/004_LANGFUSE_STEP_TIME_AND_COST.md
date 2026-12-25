@@ -48,8 +48,32 @@
 - D7 (G8): 전송은 SDK의 뒤쪽 스레드에 맡기고, 상담 코드는 전송을 기다리지 않는다. 기록하는 코드의 오류는 `tracing.py`가 잡아 로그 한 줄로 끝낸다. 서버를 내릴 때는 상담을 모두 멈춘 뒤 별도 스레드에서 `shutdown`을 부르고, `timeout`은 3초로 둔다. [전략, 원칙 P2] 응답 없는 주소로 상담 50건을 기록해도 부른 쪽은 0.017초였고, 종료는 `timeout`만큼(2초로 두었을 때 2.0초) 걸렸다.
 - D8 (G9): 켜는 조건은 `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL`이 모두 있는 것이다. 하나라도 없으면 Langfuse를 만들지 않는다. 키는 `Settings`에 담지 않고(SDK가 환경변수에서 읽음) 켜졌는지만 담는다. 평가 실행기는 항상 끈다. [전술] `GEMINI_API_KEY`와 같은 방식이다. 주소를 요구하는 이유: 비우면 SDK가 유럽 서버로 보낸다.
 - D9 (G5): 전용 `TracerProvider`를 만들어 Langfuse에 넘긴다. [전술] 전역 것을 쓰면 다른 라이브러리의 기록이 함께 나갈 수 있다. OpenTelemetry SDK가 있어도 Baldur의 기본 설정은 OpenTelemetry를 켜지 않는다(`baldur.init()` 뒤 전역 provider가 그대로인 것을 확인).
-- D10: Langfuse 무료 클라우드의 일본 지역을 쓴다. [전략, 사용자 결정 2026-12-26] 직접 띄우려면 PostgreSQL, Redis, ClickHouse, S3 호환 저장소가 필요하다.
+- D10: Langfuse 무료 클라우드의 일본 지역을 쓴다. [전략, 사용자 결정 2026-12-26] 직접 띄우려면 PostgreSQL, Redis, ClickHouse, S3 호환 저장소가 필요하다. LangSmith 대신 Langfuse인 이유는 요금제와 상관없이 직접 띄울 수 있는 것이다(P1, 2026-12-25에 정함). 아래 "LangSmith와 비교".
 - D11: `langfuse>=5.3,<6`을 기본 의존성에 넣는다. [전술] 선택 의존성으로 나누면 설치 상태마다 다른 길이 생긴다. 지금 환경에 충돌 없이 설치된다(`pip install --dry-run`).
+
+## LangSmith와 비교
+
+2026-12-26, 공식 문서와 요금표로만 비교했다. LangSmith는 써 보지 않았다. 고를 때의 기준은 첫 줄이고, 나머지는 만든 뒤에 확인한 것이다.
+
+| 기준 | Langfuse | LangSmith |
+|---|---|---|
+| 직접 띄우기 | 오픈소스(MIT), 무료([문서](https://langfuse.com/docs/administration/billable-units)) | Enterprise 요금제의 추가 기능([문서](https://docs.langchain.com/langsmith/self-hosted)) |
+| 클라우드에서 한국과 가까운 지역 | 도쿄([문서](https://langfuse.com/security/data-regions)) | 시드니([문서](https://docs.langchain.com/langsmith/cloud-regions)) |
+| 내용을 빼고 보내기 | 됨(이 문서에서 확인) | 됨. 입력과 출력을 숨기는 설정이 있음([문서](https://docs.langchain.com/langsmith/mask-inputs-outputs)), 안 돌려 봄 |
+| 오래된 기록 | 요금제마다 볼 수 있는 기간만 다르고(무료 30일) 지우지는 않음. 자동 삭제는 Pro부터([문서](https://langfuse.com/docs/administration/data-retention)) | 14일 또는 180일 뒤 자동 삭제([문서](https://docs.langchain.com/langsmith/usage-and-billing)) |
+| 직접 부르는 Gemini와 HTTP 단계 | 됨(이 문서에서 확인) | `RunTree`나 OpenTelemetry로 직접 기록할 수 있음([문서](https://docs.langchain.com/langsmith/annotate-code)), 안 돌려 봄 |
+| 세는 단위 | trace와 단계마다. 질문 하나가 7단위(실제 5개 = 35단위) | trace마다. 질문 하나가 1 |
+| 무료 한도 | 월 5만 단위 = 질문 약 7,100개, 2명([요금표](https://langfuse.com/pricing)) | 월 5,000 trace = 질문 5,000개, 1명([요금표](https://www.langchain.com/pricing)) |
+
+질문 하나가 7단위일 때 한 달 요금(30일, 한 명, 요금표로 계산, 할인 계약 제외):
+
+| 하루 질문 | Langfuse Core(90일 봄) | LangSmith Plus(14일 보관) | LangSmith Plus(180일 보관) |
+|---|---|---|---|
+| 100 | 29달러(무료 요금제로도 됨) | 39달러(무료 요금제로도 됨) | 47달러 |
+| 1만 | 178달러 | 1,489달러 | 2,239달러 |
+| 10만 | 1,446달러 | 14,989달러 | 22,489달러 |
+
+Langfuse가 싼 것은 질문 하나의 단계가 적기 때문이다. 질문 하나가 70단위쯤 되면(100만 단위를 넘은 구간의 단가 기준) 14일 보관과 비슷해진다.
 
 ## 대상 파일
 
