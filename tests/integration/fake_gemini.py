@@ -69,6 +69,9 @@ class FakeGemini:
         # Responses by model name; a model with an empty queue answers with its default.
         self.queues: dict[str, list[tuple[int, dict[str, Any]]]] = {}
         self.defaults: dict[str, tuple[int, dict[str, Any]]] = {}
+        # Models that take the request and never answer, until the server closes.
+        self.silent: set[str] = set()
+        self.closing = threading.Event()
         self.requests: list[tuple[str, dict[str, Any]]] = []
         self.lock = threading.Lock()
         self.url = ""
@@ -91,6 +94,9 @@ class FakeGemini:
                 model = self.path.split("/models/")[-1].split(":")[0]
                 with fake.lock:
                     fake.requests.append((model, body))
+                if model in fake.silent:
+                    fake.closing.wait()
+                    return
                 status, payload = fake.next_response(model)
                 if status == 200:  # Gemini names the model that answered
                     payload = {"modelVersion": model, **payload}
@@ -111,5 +117,6 @@ class FakeGemini:
         try:
             yield self
         finally:
+            self.closing.set()
             server.shutdown()
             server.server_close()

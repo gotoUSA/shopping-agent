@@ -63,8 +63,8 @@
 | `app/agent/llm.py` | 토큰 수 담기, HTTP 요청 훅 |
 | `evals/run.py` | 항상 끄기 |
 | `pyproject.toml` | `langfuse` |
-| `tests/integration/fake_gemini.py` | 응답에 `usageMetadata` |
-| `tests/unit/test_tracing.py`, `tests/integration/test_tracing.py` | (new) |
+| `tests/integration/fake_gemini.py` | 응답에 `usageMetadata`, 답하지 않는 모델 |
+| `tests/unit/test_tracing.py`, `tests/integration/test_tracing.py`, `tests/integration/fake_langfuse.py` | (new) |
 | `README.md` | 켜는 법, 보내는 것과 보내지 않는 것, 잰 결과 |
 
 ## 성공 기준
@@ -125,43 +125,56 @@ Not behavior: 없음
 
 ## 테스트 평가
 
-아직 쓰지 않았다. 새 테스트가 Langfuse를 켤 때는 `Settings(langfuse_enabled=True)`와 환경변수 셋을 직접 넣고, 공개 키는 테스트마다 다르게 한다. SDK가 공개 키마다 클라이언트를 하나만 만들어 두 번째 앱이 이미 닫힌 것을 받기 때문이다.
+2026-12-26에 테스트를 썼다. Langfuse SDK는 실제 것(5.3.0)이고, Langfuse 서버, Gemini, 쇼핑몰은 가짜다. 실제 Langfuse와 Gemini로는 보내지 않았다. Langfuse를 켤 때 공개 키는 테스트마다 다르게 한다. SDK가 공개 키마다 클라이언트를 하나만 만들어 두 번째 앱이 이미 닫힌 것을 받기 때문이다.
 
 ### 단위
 
+`tests/unit/test_tracing.py`
+
 | 대상 | 기법 | 종류 |
 |---|---|---|
-| `llm.to_usage_metadata`와 `tracing.usage_details`를 이어서: 캐시와 생각이 섞임, 없음, 도구 입력 토큰 있음. 네 칸의 합 = `total_token_count` | 동등 분할, 예외와 가장자리(빈 값) | 동작 확인 |
-| `Settings.from_env`: 셋 다 있음, 하나씩 없음, 하나씩 빈 글자. `repr`에 키가 없음 | 동등 분할 | 동작 확인 |
-| `Tracer.create(False, ...)`: Langfuse를 만들지 않음. 평가 실행기(`run_scenario`, `run_rate_limit`)는 셋이 다 있어도 끔 | 의존 호출 | 동작 확인 |
+| `llm.to_ai_message`와 `tracing.usage_details`를 이어서: 캐시와 생각이 섞임, 없음, 도구 입력 토큰 있음, 생각만 있고 답 없음. 네 칸의 합 = `total_token_count`. 응답에 토큰 수가 없으면 0이 아니라 비움 | 동등 분할, 예외와 가장자리(빈 값) | 동작 확인 |
+| `Settings.from_env`: 셋 다 있음, 하나씩 없음, 하나씩 빈 글자. 하나라도 없으면 서버를 띄웠다 내려도 Langfuse를 만들지 않음. `repr`에 키가 없음. 테스트는 PC의 키 없이 돎 | 동등 분할, 의존 호출 | 동작 확인 |
+| `Tracer.create(True, ...)`: 하나만 만들고 전역이 아닌 provider, 서버 판, 3초를 넘김 | 의존 호출 | 동작 확인 |
+| 평가 실행기(`run_scenario`, `run_rate_limit`)는 셋이 다 있어도 Langfuse를 만들지 않음 | 의존 호출 | 동작 확인 |
 | `runner.turn_name`: 질문, 다시 시도, 확인 | 동등 분할 | 동작 확인 |
-| `llm.with_tracing_hooks`: 부른 쪽이 넣은 훅이 남음(평가의 429 기록이 이것을 씀) | 부작용 | 동작 확인 |
+| `llm.with_tracing_hooks`: 부른 쪽이 넣은 훅과 다른 설정이 남고, 부른 쪽의 객체는 바뀌지 않음(평가의 429 기록이 이것을 씀) | 부작용 | 동작 확인 |
 
 ### 통합
 
 - 필요: 예
 - 이유: 기록이 `TurnRunner` → LangGraph 노드 → `GeminiChat` → Baldur → httpx 훅으로 이어지고, 부모를 찾는 것이 asyncio 문맥이라 함수 하나로는 확인할 수 없다. 멈춤(`interrupt`)과 재개도 거친다.
-- 인프라: 없음. 실제 Langfuse SDK가 이 PC에 띄운 수신 서버로 보내고, 테스트가 받은 OTLP를 풀어 본다. Gemini와 쇼핑몰은 가짜다.
-- `steps`: 순서, 부모, 시작과 끝 시각. 다시 시도와 확인은 따로 trace이고 대화 번호가 같음.
-- `content`: 반품 신청까지, 쇼핑몰 오류, 처리하지 못한 예외, 없는 도구 이름, 잘못된 도구 인자. 받은 바이트 전체에서 글, 상품 이름, 주문 번호, 계좌, 토큰을 찾고, 속성 이름을 허용 목록과 비교한다. 주문 번호는 짧은 숫자라 시각이나 토큰 수와 겹칠 수 있으니, 겹치지 않는 번호를 쓴다.
-- `fallback`: 429 → 대체 모델 200. Gemini가 답하지 않으면(시간 초과) 그 요청이 실제로 걸린 시간만큼만 기록됨.
-- `unavailable`: 받기만 하고 답하지 않는 서버. 전송이 진행 중일 때 서버를 내려도 5초 안에 끝남. SDK의 만들기, 시작, 갱신, 닫기, 종료가 각각 예외를 내도 답이 같음.
+- 위치: `tests/integration/test_tracing.py`. 수신 서버는 `tests/integration/fake_langfuse.py`(받은 OTLP를 풀어 봄), 답하지 않는 Gemini는 `fake_gemini.py`의 `silent`.
+- 인프라: 없음.
+- `steps`: 순서, 부모, 시작과 끝 시각, 대화 번호와 서버 판. 쇼핑몰이 0.3초 걸리면 그 도구가 가장 긺. 한 답의 도구 둘은 나란히. 동시에 온 고객 둘은 섞이지 않음. 다시 시도와 확인은 따로 trace이고 대화 번호가 같음. 확인을 기다리는 것은 실패가 아님. 상담 도중에 서버를 내려도 그 기록이 닫혀서 감.
+- `content`: 모든 조회 도구와 반품 신청까지, 처리하지 못한 예외(도구, 모델 호출), 없는 도구 이름, 잘못된 도구 인자, 다른 라이브러리의 기록. 받은 바이트 전체와 속성 값에서 글, 상품 이름, 고객, 주문, 항목, 반품 번호, 계좌, 주소, 전화번호, 토큰을 찾고, 속성 이름과 단계 이름을 허용 목록과 비교한다. 이벤트는 0개이고 상태 설명은 `waiting`이나 클래스 이름 하나다. 번호는 시각이나 토큰 수와 겹치지 않게 8자리를 쓴다.
+- `content`의 쇼핑몰 오류(`/execute`에서 돌려 보지 않았던 것): 조회가 401, 404, 400, 500, 시간 초과, 연결 실패일 때와, 반품 신청을 쇼핑몰이 거절하거나 답하지 않을 때. 가짜 쇼핑몰의 오류 글에 상품 이름과 주문 번호를 넣었다. 쇼핑몰이 200으로 JSON이 아닌 것을 주면 처리하지 못한 예외가 된다(`JSONDecodeError`).
+- `fallback`: 429 → 대체 모델 200, 토큰과 모델 이름. Gemini가 답하지 않으면(시간 초과) 그 요청이 실제로 걸린 시간만큼만 기록되고 다음 요청과 겹치지 않음.
+- `unavailable`: 받기만 하고 답하지 않는 서버(전송이 진행 중이고 뒤에 기록이 더 쌓인 채로 내림), 아무도 듣지 않는 주소. SDK의 만들기, trace 시작, 단계 시작, 갱신, 닫기, 종료가 각각 예외를 냄. 모두 Langfuse를 끈 상담과 답이 같고, 앞의 둘은 종료가 5초 안이다.
+- 윈도우에서만 돌렸다. push 전이라 GitHub Actions(리눅스)에서는 아직 돌지 않았다.
+- 테스트하지 않은 것: 실제 Langfuse가 받은 기록을 화면에 어떻게 보이는지와 비용 계산(구현 순서 5에서 확인).
 
-### 일부러 깨뜨려 볼 곳
+### 일부러 깨뜨려 본 결과
 
-| 약속 | 깨뜨릴 코드 | 실패해야 할 테스트 |
-|---|---|---|
-| 절대: 내용은 나가지 않는다 | `_running`에서 클래스 이름 대신 `str(exc)` | `content`의 예외 흐름 |
-| 절대: 같은 약속, 반품 제안 | `_running`의 `except GraphInterrupt`를 지우고 `str(exc)` | `content`의 반품 흐름 |
-| 절대: 같은 약속, Gemini가 지어낸 도구 이름 | `_traced_tool`에서 `request.tool_call["name"]`을 씀 | `content`의 없는 도구 |
-| 절대: 허용 목록에 없는 속성은 없다 | `_open`에 `input=` 하나를 더함 | `content`의 속성 이름 |
-| 절대: 다른 라이브러리의 기록은 나가지 않는다 | `Tracer.create`에서 `tracer_provider`를 뺌 | `content`에서 전역 provider로 만든 기록 |
-| 절대: 토큰을 두 번 세지 않는다 | `usage_details`에서 `- cached` 삭제 | `tokens` |
-| 자동: 기다린 시간과 Gemini의 시간이 나뉜다 | `on_transport_event`에서 시각을 남기지 않음 | `fallback`의 시간 초과 |
-| 자동: 기록이 실패해도 상담은 답한다 | `_never_raises`가 예외를 그대로 냄 | `unavailable`의 SDK 예외 |
-| 자동: 서버 종료가 Langfuse를 오래 기다리지 않는다 | `close`에서 `client.shutdown()`을 바로 부름 | `unavailable`의 종료 시간 |
-| 자동: 키가 없으면 보내지 않는다 | `all`을 `any`로 | `enabled` |
-| 절대: 평가는 보내지 않는다 | `evals/run.py`의 `langfuse_enabled=False` 삭제 | `enabled`의 평가 |
+한 줄씩 바꿔 돌리고 되돌렸다.
+
+| 약속 | 깨뜨린 코드 | 실패한 테스트 | 처음부터 잡음 |
+|---|---|---|---|
+| 절대: 내용은 나가지 않는다 | `_running`에서 클래스 이름 대신 `str(exc)` | `test_content_of_an_unhandled_error_in_a_tool_is_not_sent` 등 4개 | 예 |
+| 절대: 같은 약속, 반품 제안 | `_running`의 `except GraphInterrupt`를 지우고 `str(exc)` | `test_content_of_a_whole_return_is_not_sent` 등 8개 | 예 |
+| 절대: 같은 약속, Gemini가 지어낸 도구 이름 | `_traced_tool`에서 `request.tool_call["name"]`을 씀 | `test_content_in_a_tool_name_gemini_made_up_is_not_sent` | 예 |
+| 절대: 같은 약속, 쇼핑몰 오류 | `_traced_tool`에서 오류 결과의 글을 상태 설명으로 보냄 | `test_content_of_a_shop_error_is_not_sent` 6개 등 8개 | 예 |
+| 절대: 허용 목록에 없는 속성은 없다 | `_open`에 `input=` 하나를 더함 | `content` 14개 모두 | 예 |
+| 절대: 다른 라이브러리의 기록은 나가지 않는다 | `Tracer.create`에서 `tracer_provider`를 뺌 | `test_content_other_libraries_record_is_not_sent` 등 15개 | 예 |
+| 절대: 서버 환경의 설명은 나가지 않는다 | `Resource()` 대신 `Resource.create()` | `content` 14개 모두 | 예 |
+| 절대: 토큰을 두 번 세지 않는다 | `usage_details`에서 `- cached` 삭제 | `test_tokens_are_in_one_field_each_and_add_up_to_the_total`, `test_fallback_shows_both_requests_and_the_model_that_answered` | 예 |
+| 자동: 기다린 시간과 Gemini의 시간이 나뉜다 | `on_transport_event`에서 시각을 남기지 않음 | `test_fallback_after_timeouts_shows_only_the_time_each_request_took` | 예 |
+| 자동: 기록이 실패해도 상담은 답한다 | `_never_raises`가 예외를 그대로 냄 | `test_unavailable_sdk_that_raises_changes_no_answer` 5개(종료는 다른 스레드라 답에 닿지 않음) | 예 |
+| 자동: 서버 종료가 Langfuse를 오래 기다리지 않는다 | `close`에서 `client.shutdown()`을 바로 부름 | `test_unavailable_langfuse_changes_no_answer_and_holds_the_stop_under_5_seconds` | 아니오. 기록이 전송 하나에 다 들어가면 3초로 끝났다. 전송이 멈춘 동안 상담을 하나 더 하게 고친 뒤 세 번 모두 잡음 |
+| 전달: 상담 도중에 서버를 내려도 그 기록이 간다 | `main.py`에서 상담을 멈추기 전에 `close`를 부름 | `test_steps_of_a_question_cut_off_by_the_servers_stop_are_still_sent` | 예 |
+| 자동: 키가 없으면 보내지 않는다 | `all`을 `any`로 | `test_not_enabled_without_one_variable_and_the_server_makes_no_client` 6개 | 예 |
+| 절대: 평가는 보내지 않는다 | `evals/run.py`의 `langfuse_enabled=False` 삭제(두 곳 따로) | `test_enabled_variables_do_not_turn_on_an_evaluation_scenario`, `test_enabled_variables_do_not_turn_on_the_rate_limit_evaluation` | 예 |
+| 평가의 429 기록이 남는다 | `with_tracing_hooks`에서 부른 쪽의 응답 훅을 뺌 | `test_with_tracing_hooks_keeps_the_callers_hooks_and_options` | 예 |
 
 ## 구현 기록
 
