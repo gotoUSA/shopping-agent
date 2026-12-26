@@ -115,32 +115,39 @@ class Step:
 class _HttpRequest:
     """One HTTP request to Gemini.
 
-    httpx calls the response hook only when a response came, so a timeout or a
-    broken connection is taken from the transport's own events. A failure is
-    kept, not closed at once: the server may answer before it has read the
-    whole request, which fails the send and still brings a response.
+    httpx calls the response hook only when a response came, and before its body
+    is read, so the end, a timeout or a broken connection is taken from the
+    transport's own events. A failure is kept, not closed at once: the server may
+    answer before it has read the whole request, which fails the send and still
+    brings a response.
     """
 
     def __init__(self, step: Step) -> None:
         self._step = step
         self._open = True
+        self._responded = False
         self._failed_at: int | None = None
         self._error: str | None = None
 
     async def on_transport_event(self, event: str, info: dict[str, Any]) -> None:
-        if self._open and event.endswith(".failed"):
+        if not self._open:
+            return
+        if event.endswith(".failed"):
             self._failed_at = time.time_ns()
             self._error = type(info.get("exception")).__name__
+        elif event.endswith(".receive_response_body.complete"):
+            self.close()
 
     def responded(self, status: int) -> None:
-        self._open = False
+        self._responded = True
+        self._failed_at = self._error = None  # of the send, which the answer makes up for
         self._step.http_status(status)
-        self._step.end()
 
     def close(self) -> None:
         if self._open:
             self._open = False
-            self._step.failed(self._error)
+            if self._error or not self._responded:
+                self._step.failed(self._error)
             self._step.end(self._failed_at)
 
 

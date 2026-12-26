@@ -93,23 +93,25 @@ Langfuse가 싼 것은 질문 하나의 단계가 적기 때문이다. 질문 �
 
 ## 성공 기준
 
-- [ ] 가짜 모델과 가짜 쇼핑몰로 질문 하나를 처리하면 trace 하나에 모델 호출과 도구가 부른 순서대로 있고, 각각 시작과 끝 시각이 있다 (covers D1, D4)
+> 확인 2026-12-26 @ 04bac95(+ 이 `/verify` 커밋의 수정): 9/9 통과(직접 확인 1, 건너뜀 0). 마지막 기준은 저장한 기록으로 확인했다.
+
+- [x] 가짜 모델과 가짜 쇼핑몰로 질문 하나를 처리하면 trace 하나에 모델 호출과 도구가 부른 순서대로 있고, 각각 시작과 끝 시각이 있다 (covers D1, D4)
   Verify: `.venv/Scripts/python -m pytest tests/integration/test_tracing.py -k steps` → 통과
-- [ ] 반품 신청까지 끝낸 흐름에서 내보낸 기록 전체(속성, 이벤트, 상태 설명)에 질문과 답의 글, 상품 이름, 주문 번호, 계좌번호, 예금주, 주소, 전화번호, 로그인 토큰이 없고, 허용 목록에 없는 속성 이름이 하나도 없다. 쇼핑몰 오류와 처리하지 못한 예외가 난 흐름도 같다 (covers D2, D3, D9)
+- [x] 반품 신청까지 끝낸 흐름에서 내보낸 기록 전체(속성, 이벤트, 상태 설명)에 질문과 답의 글, 상품 이름, 주문 번호, 계좌번호, 예금주, 주소, 전화번호, 로그인 토큰이 없고, 허용 목록에 없는 속성 이름이 하나도 없다. 쇼핑몰 오류와 처리하지 못한 예외가 난 흐름도 같다 (covers D2, D3, D9)
   Verify: `.venv/Scripts/python -m pytest tests/integration/test_tracing.py -k content` → 통과
-- [ ] 가짜 Gemini가 캐시와 생각 토큰을 섞어 답하면 네 칸의 합이 `total_token_count`와 같다 (covers D5)
+- [x] 가짜 Gemini가 캐시와 생각 토큰을 섞어 답하면 네 칸의 합이 `total_token_count`와 같다 (covers D5)
   Verify: `.venv/Scripts/python -m pytest tests/unit/test_tracing.py -k tokens` → 통과
-- [ ] 가짜 Gemini가 주 모델에 429, 대체 모델에 200으로 답하면 모델 호출 하나 아래에 HTTP 단계 둘(429, 200)이 있고, 모델 이름은 대체 모델이다 (covers D6)
+- [x] 가짜 Gemini가 주 모델에 429, 대체 모델에 200으로 답하면 모델 호출 하나 아래에 HTTP 단계 둘(429, 200)이 있고, 모델 이름은 대체 모델이다 (covers D6)
   Verify: `.venv/Scripts/python -m pytest tests/integration/test_tracing.py -k fallback` → 통과
-- [ ] Langfuse 주소가 응답하지 않아도, 기록하는 코드가 예외를 내도 고객은 같은 답을 받고, 서버 종료는 5초 안에 끝난다(가짜 모델) (covers D7)
+- [x] Langfuse 주소가 응답하지 않아도, 기록하는 코드가 예외를 내도 고객은 같은 답을 받고, 서버 종료는 5초 안에 끝난다(가짜 모델) (covers D7)
   Verify: `.venv/Scripts/python -m pytest tests/integration/test_tracing.py -k unavailable` → 통과
-- [ ] 환경변수 셋 중 하나라도 없으면 Langfuse 클라이언트가 만들어지지 않고, 셋이 다 있어도 평가 실행기는 아무것도 보내지 않는다. 키 값은 `repr(Settings)`에 없다 (covers D8)
+- [x] 환경변수 셋 중 하나라도 없으면 Langfuse 클라이언트가 만들어지지 않고, 셋이 다 있어도 평가 실행기는 아무것도 보내지 않는다. 키 값은 `repr(Settings)`에 없다 (covers D8)
   Verify: `.venv/Scripts/python -m pytest tests/unit/test_tracing.py -k enabled` → 통과
 - [x] 기존 테스트와 가짜 평가가 그대로 통과한다 (covers D11)
   Verify: `.venv/Scripts/python -m pytest -m "not requires_shop and not gemini"`, `.venv/Scripts/python -m evals.run --llm fake` → 실패 0
-- [ ] 실제 Gemini, 로컬 쇼핑몰, 실제 Langfuse로 주문 상태 질문 하나를 보내면 화면에 단계별 시간, 토큰 수, 비용이 보이고, 내용은 보이지 않는다 (covers D5, D10)
+- [x] 실제 Gemini, 로컬 쇼핑몰, 실제 Langfuse로 주문 상태 질문 하나를 보내면 화면에 단계별 시간, 토큰 수, 비용이 보이고, 내용은 보이지 않는다 (covers D5, D10)
   Verify: `[직접: Langfuse 화면에서 trace 하나를 열어 단계, 시간, 토큰, 비용을 보고 Input과 Output이 빈 것을 확인]`
-- [ ] 같은 질문을 다른 시각에 두 번, 한 번에 5회씩 보내 단계별 시간의 중앙값과 범위를 모델 이름, 조건과 함께 README에 적는다 (covers D4, D6)
+- [x] 같은 질문을 다른 시각에 두 번, 한 번에 5회씩 보내 단계별 시간의 중앙값과 범위를 모델 이름, 조건과 함께 README에 적는다 (covers D4, D6)
   Verify: README의 표와 Langfuse의 trace 10개가 일치
 
 Not behavior: 없음
@@ -146,6 +148,11 @@ Not behavior: 없음
 - [보류] 그래프 밖의 시간(고객 확인을 위한 쇼핑몰 호출, 반품 신청 POST)
   빠진 결정: 질문의 trace에 넣을지 따로 둘지
   고치면 얻는 것 / 두면 생기는 일: 고객이 기다린 시간 전체와 맞음 / 화면의 합이 고객이 기다린 시간보다 조금 짧음
+- [닫힘] 읽은 코드로만 찾았고 관측한 적 없는 것
+  - 상담 중에 `docker stop`을 하면 uvicorn이 그 답을 기다리다가 10초(Docker 기본값) 뒤 강제로 끝나고, 그 상담의 기록이 사라진다. 지금 배포 구성은 Langfuse를 켜지 않는다. 배포본에서 켤 때 함께 본다.
+  - 한 응답에 느린 조회와 반품 제안이 같이 있고, 제안이 멈춘 뒤 조회가 끝나기 전에 서버를 내리면 그 조회의 기록이 사라질 수 있다.
+  - `aiohttp`가 설치되면 google-genai가 httpx를 쓰지 않아 HTTP 단계가 빠진다. 지금은 설치되지 않는다. 평가의 429 기록도 같은 훅을 쓴다.
+  - OpenTelemetry의 전역 설정을 켜면(예: FastAPI의 자동 계측) 질문의 trace가 그쪽 기록 아래로 들어가거나 빠질 수 있다. 지금은 켜지 않는다.
 
 ## 테스트 평가
 
@@ -173,7 +180,7 @@ Not behavior: 없음
 - `steps`: 순서, 부모, 시작과 끝 시각, 대화 번호와 서버 판. 쇼핑몰이 0.3초 걸리면 그 도구가 가장 긺. 한 답의 도구 둘은 나란히. 동시에 온 고객 둘은 섞이지 않음. 다시 시도와 확인은 따로 trace이고 대화 번호가 같음. 확인을 기다리는 것은 실패가 아님. 상담 도중에 서버를 내려도 그 기록이 닫혀서 감.
 - `content`: 모든 조회 도구와 반품 신청까지, 처리하지 못한 예외(도구, 모델 호출), 없는 도구 이름, 잘못된 도구 인자, 다른 라이브러리의 기록. 받은 바이트 전체와 속성 값에서 글, 상품 이름, 고객, 주문, 항목, 반품 번호, 계좌, 주소, 전화번호, 토큰을 찾고, 속성 이름과 단계 이름을 허용 목록과 비교한다. 이벤트는 0개이고 상태 설명은 `waiting`이나 클래스 이름 하나다. 번호는 시각이나 토큰 수와 겹치지 않게 8자리를 쓴다.
 - `content`의 쇼핑몰 오류(`/execute`에서 돌려 보지 않았던 것): 조회가 401, 404, 400, 500, 시간 초과, 연결 실패일 때와, 반품 신청을 쇼핑몰이 거절하거나 답하지 않을 때. 가짜 쇼핑몰의 오류 글에 상품 이름과 주문 번호를 넣었다. 쇼핑몰이 200으로 JSON이 아닌 것을 주면 처리하지 못한 예외가 된다(`JSONDecodeError`).
-- `fallback`: 429 → 대체 모델 200, 토큰과 모델 이름. Gemini가 답하지 않으면(시간 초과) 그 요청이 실제로 걸린 시간만큼만 기록되고 다음 요청과 겹치지 않음.
+- `fallback`: 429 → 대체 모델 200, 토큰과 모델 이름. Gemini가 답하지 않으면(시간 초과) 그 요청이 실제로 걸린 시간만큼만 기록되고 다음 요청과 겹치지 않음. 200을 보낸 뒤 본문에서 끊기면 끊긴 때까지가 그 요청의 시간이고 실패로 표시됨(`/verify`에서 더함).
 - `unavailable`: 받기만 하고 답하지 않는 서버(전송이 진행 중이고 뒤에 기록이 더 쌓인 채로 내림), 아무도 듣지 않는 주소. SDK의 만들기, trace 시작, 단계 시작, 갱신, 닫기, 종료가 각각 예외를 냄. 모두 Langfuse를 끈 상담과 답이 같고, 앞의 둘은 종료가 5초 안이다.
 - 윈도우에서만 돌렸다. push 전이라 GitHub Actions(리눅스)에서는 아직 돌지 않았다.
 - 테스트하지 않은 것: 실제 Langfuse가 받은 기록을 화면에 어떻게 보이는지와 비용 계산(구현 순서 5에서 확인).
@@ -193,6 +200,8 @@ Not behavior: 없음
 | 절대: 서버 환경의 설명은 나가지 않는다 | `Resource()` 대신 `Resource.create()` | `content` 14개 모두 | 예 |
 | 절대: 토큰을 두 번 세지 않는다 | `usage_details`에서 `- cached` 삭제 | `test_tokens_are_in_one_field_each_and_add_up_to_the_total`, `test_fallback_shows_both_requests_and_the_model_that_answered` | 예 |
 | 자동: 기다린 시간과 Gemini의 시간이 나뉜다 | `on_transport_event`에서 시각을 남기지 않음 | `test_fallback_after_timeouts_shows_only_the_time_each_request_took` | 예 |
+| 자동: 같은 약속, 답이 온 요청 | `on_transport_event`에서 본문을 다 받은 때를 받지 않음 | `test_fallback_shows_both_requests_and_the_model_that_answered` | 아니오. 앞 요청이 다음 요청 전에 끝나는지 보는 줄을 `/verify`에서 더한 뒤 잡음 |
+| 자동: 같은 약속, 본문에서 끊긴 요청 | `close`에서 답이 온 뒤의 실패를 표시하지 않음 | `test_fallback_after_an_answer_cut_off_shows_the_time_until_it_broke` | 아니오. `/verify`의 반례로 테스트를 더한 뒤 잡음 |
 | 자동: 기록이 실패해도 상담은 답한다 | `_never_raises`가 예외를 그대로 냄 | `test_unavailable_sdk_that_raises_changes_no_answer` 5개(종료는 다른 스레드라 답에 닿지 않음) | 예 |
 | 자동: 서버 종료가 Langfuse를 오래 기다리지 않는다 | `close`에서 `client.shutdown()`을 바로 부름 | `test_unavailable_langfuse_changes_no_answer_and_holds_the_stop_under_5_seconds` | 아니오. 기록이 전송 하나에 다 들어가면 3초로 끝났다. 전송이 멈춘 동안 상담을 하나 더 하게 고친 뒤 세 번 모두 잡음 |
 | 전달: 상담 도중에 서버를 내려도 그 기록이 간다 | `main.py`에서 상담을 멈추기 전에 `close`를 부름 | `test_steps_of_a_question_cut_off_by_the_servers_stop_are_still_sent` | 예 |
@@ -218,6 +227,16 @@ Not behavior: 없음
 - D4: 도구가 쇼핑몰 오류를 받아 글로 돌려준 것은 실패로 표시하지 않는다. 구별하려면 도구 결과를 읽어야 한다.
 - 꺼져 있으면 `langfuse`를 불러오지 않는다(불러오는 데 0.4초).
 - 가짜 Gemini가 실제처럼 `modelVersion`과 `usageMetadata`를 보낸다.
+
+## 확인 기록
+
+2026-12-26, `/verify`. 문서와 코드의 어긋남은 없었다. 반례 서브에이전트가 주장 11개 가운데 2개에 반례를 냈다.
+
+- 재현되어 고침(D6): Gemini가 200과 헤더를 보낸 뒤 본문에서 멈추면, 그 요청이 헤더를 받은 때에 성공으로 끝나고 나머지 기다린 시간이 Baldur가 기다린 것처럼 보였다. httpx의 응답 훅이 본문을 읽기 전에 불리기 때문이다. 이제 본문을 다 받거나 끊긴 때에 끝나고, 끊기면 실패로 표시한다(`app/tracing.py`의 `_HttpRequest`). 가짜 Gemini로 확인했고, 실제 Gemini에서 이런 응답을 본 적은 없다. README의 표는 모델 호출의 시간이라 바뀌지 않는다.
+- 반례 기각: "상담 중에 서버를 내리면 기록이 사라진다". 실제 uvicorn에서 고객이 연결된 채 답이 5초 남았을 때 내렸다. 서버는 답을 끝낸 뒤 5.1초에 멈췄고, 고객은 답을 받았고, 기록도 모두 도착했다. 강제로 끝내는 경우는 범위 밖에 적었다.
+- 종료 시간을 프로세스 끝까지 쟀다. 답하지 않는 Langfuse에 전송이 진행 중일 때 앱의 종료는 4.0초, 프로세스가 끝난 것은 4.3초다(SDK의 `atexit`가 더 기다리지 않음).
+- 가격표에 두 모델 모두 네 토큰 칸의 단가가 있다(생각 토큰도 출력과 같은 단가).
+- 마지막 기준은 새로 재지 않고 저장한 기록으로 확인했다. trace 10개로 다시 계산한 중앙값, 범위, 토큰, 비용이 README와 모두 맞는다.
 
 ## 벗어남
 

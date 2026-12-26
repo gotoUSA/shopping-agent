@@ -71,6 +71,8 @@ class FakeGemini:
         self.defaults: dict[str, tuple[int, dict[str, Any]]] = {}
         # Models that take the request and never answer, until the server closes.
         self.silent: set[str] = set()
+        # Models that answer 200 and then never send the body, until the server closes.
+        self.stalled: set[str] = set()
         self.closing = threading.Event()
         self.requests: list[tuple[str, dict[str, Any]]] = []
         self.lock = threading.Lock()
@@ -95,6 +97,13 @@ class FakeGemini:
                 with fake.lock:
                     fake.requests.append((model, body))
                 if model in fake.silent:
+                    fake.closing.wait()
+                    return
+                if model in fake.stalled:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", "100")
+                    self.end_headers()
                     fake.closing.wait()
                     return
                 status, payload = fake.next_response(model)

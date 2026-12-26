@@ -466,6 +466,8 @@ async def test_fallback_shows_both_requests_and_the_model_that_answered(tmp_path
         (models["model"], 429, "WARNING"),
         (models["fallback_model"], 200, None),
     ]
+    # the first over before the second began
+    assert requests[0].end <= requests[1].start
     # and the call itself carries the fallback's name and tokens, in fields that do not overlap
     assert model_call.field("model.name") == models["fallback_model"]
     assert json.loads(model_call.field("usage_details")) == {
@@ -492,6 +494,25 @@ async def test_fallback_after_timeouts_shows_only_the_time_each_request_took(tmp
         assert request.end <= following.start
     for request in timed_out:
         assert _http(request) == (models["model"], None, "ERROR")
+        assert "Timeout" in request.field("status_message")
+        assert 0.4 < request.seconds < 1.5
+
+
+async def test_fallback_after_an_answer_cut_off_shows_the_time_until_it_broke(tmp_path, records, shop, gemini):
+    # Given a primary that answers 200 and then never sends the rest
+    models = _models()
+    gemini.stalled = {models["model"]}
+    gemini.queues = {models["fallback_model"]: [text_reply(ANSWER)]}
+    settings = {**models, "gemini_timeout_seconds": 0.5}
+    async with traced_app(tmp_path, _gemini_chat(gemini, **settings), shop=shop, **settings) as (client, _):
+        _, events = await chat(client, make_token(CUSTOMER), QUESTION)
+    assert events[-2][1]["text"] == ANSWER
+    # Then the wait for the rest is the request's own time, and it is not shown as a success
+    (model_call,) = records.named("model_call")
+    *cut_off, answered = sorted(records.children(model_call), key=lambda s: (s.start, s.end))
+    assert cut_off and _http(answered) == (models["fallback_model"], 200, None)
+    for request in cut_off:
+        assert _http(request) == (models["model"], 200, "ERROR")
         assert "Timeout" in request.field("status_message")
         assert 0.4 < request.seconds < 1.5
 
