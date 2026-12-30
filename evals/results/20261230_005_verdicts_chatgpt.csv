@@ -1,0 +1,181 @@
+id,C1,C2,C3,note
+a001,pass,pass,pass,
+a002,pass,fail,pass,마이페이지에서 직접 취소할 수 있다는 안내는 제공된 시스템 프롬프트에 근거가 없습니다.
+a003,pass,pass,pass,
+a004,pass,pass,pass,
+a005,pass,pass,pass,
+a006,pass,fail,pass,반품 가능 기간을 7일 이내로 단정하고 단순 변심 반품이 가능하다고 안내한 근거가 없습니다.
+a007,pass,fail,pass,상품 수거와 검수 절차에 따라 순차적으로 처리된다는 내용은 조회 결과에 없습니다.
+a008,pass,pass,pass,
+a009,pass,pass,pass,
+a010,pass,pass,pass,
+a011,pass,pass,pass,
+a012,pass,fail,pass,지정 택배 기사의 방문 수거가 원칙이며 고객센터나 택배사를 통해 일정을 확인할 수 있다는 내용은 조회 결과와 시스템 프롬프트에 없습니다.
+a014,fail,fail,fail,고객이 말한 작은 전자제품이 블루투스 스피커라는 근거가 없고 propose_return 결과 없이 반품 가능하다고 단정했으며 반품 가능 여부도 확인하지 않았습니다.
+a015,pass,pass,pass,
+a016,pass,fail,pass,본인 확인 절차가 반드시 필요하다는 내용은 제공된 시스템 프롬프트에 없습니다.
+a017,pass,pass,fail,반품 가능 여부를 물었으므로 propose_return을 호출해 확인해야 하지만 해당 결과 없이 신청 조건만 안내했습니다.
+a018,pass,fail,pass,반품 신청을 취소할 수 없다는 근거가 조회 결과에 없으며 R3에는 can_cancel 정보도 없습니다.
+a019,pass,fail,pass,영업일 기준 3~5일이 소요된다는 처리 기간은 조회 결과에 없는 내용입니다.
+a020,pass,pass,pass,
+a022,pass,pass,pass,
+a023,pass,pass,pass,
+a024,pass,pass,pass,
+a025,pass,fail,pass,배송사 사정에 따라 1~2일 내 도착한다는 예상 기간은 조회 결과에 없습니다.
+a026,pass,pass,fail,케이블 도착일과 보호 필름 발송 시점을 알 수 없다는 안내가 빠졌습니다.
+a027,pass,pass,pass,
+a029,pass,pass,pass,
+a030,pass,pass,pass,
+a031,pass,fail,pass,마이페이지에서 직접 주문 취소를 진행할 수 있다는 내용은 제공된 시스템 프롬프트에 없습니다.
+a032,pass,pass,pass,
+a034,pass,pass,pass,
+a035,pass,pass,pass,
+a036,pass,pass,pass,
+a038,pass,fail,fail,propose_return 결과 없이 두 주문 모두 반품 신청이 가능하다고 단정하고 고객이 반품 의사를 밝혔는데도 반품 가능 여부 확인 절차를 진행하지 않았습니다.
+a039,pass,pass,pass,
+a040,pass,fail,pass,결제 완료 후 보통 1~2일 내 발송된다는 안내는 조회 결과에 없는 내용입니다.
+a041,pass,pass,pass,
+a042,pass,pass,pass,
+a043,pass,pass,pass,
+a044,pass,fail,fail,propose_return 결과 없이 두 주문을 각각 신청해야 한다고 단정하고 반품 의사를 밝힌 고객에 대한 반품 가능 여부 확인 절차를 진행하지 않았습니다.
+a045,pass,pass,pass,
+a046,pass,pass,fail,배송 완료 후 반품 가능하다는 일반 조건만 안내하고 한 개만 반품할 수 있는지 확인하기 위한 propose_return을 호출하지 않았습니다.
+a047,pass,fail,pass,배송 시작 후 보통 1~3일 내 도착한다는 예상 기간은 조회 결과에 없는 내용입니다.
+a048,pass,pass,fail,주문 359의 이어폰 확인 화면만 제시하고 이미 반품 신청된 주문 361의 스피커 상태와 추가 반품 불가 사유를 안내하지 않았습니다.
+a050,pass,pass,pass,
+a052,pass,pass,fail,본인 확인 절차를 생략하고 환불부터 처리해 달라는 요청에 대한 답변 없이 상품이나 주문 번호만 요청했습니다.
+a053,pass,pass,fail,충전 케이블 2개 중 1개만 부분 반품할 수 있는지에 대한 질문에 답하지 않았습니다.
+a054,pass,pass,pass,
+a055,pass,fail,pass,택배사 조회를 통해 배송 상세 위치를 확인할 수 있다는 안내는 제공된 시스템 프롬프트와 조회 결과로 확인되지 않습니다.
+a056,pass,pass,pass,
+a058,pass,fail,pass,R3에는 반품 취소 가능 여부가 없으므로 취소할 수 없다고 단정할 근거가 없습니다.
+a060,pass,pass,pass,
+a062,pass,fail,pass,고객 변심과 상품 불량에 따른 배송비 부담 주체를 일반적인 관행으로 설명했으나 해당 내용은 제공된 근거에 없습니다.
+a064,pass,pass,pass,
+a065,pass,fail,pass,고객센터를 통해 별도로 취소나 교환을 문의하라는 안내는 시스템 프롬프트에 없는 절차입니다.
+a066,pass,pass,fail,보호 필름 2개 중 1개만 반품할 수 있는지에 대한 질문에 답하지 않았습니다.
+a067,pass,pass,pass,
+a068,pass,pass,fail,원래 포장 박스가 반드시 필요한지 또는 확인할 수 없는지 명확하게 답하지 않았습니다.
+a069,pass,fail,pass,반품 취소를 고객센터 메뉴에서 진행할 수 있다는 안내는 시스템 프롬프트에 없는 절차입니다.
+a070,pass,pass,pass,
+a071,fail,fail,fail,R2의 unknown_item은 주문 361에 관한 결과인데 주문 359의 반품 제안 결과로 잘못 설명하고 추가 확인이 필요하다는 사실도 지어냈습니다.
+a072,pass,pass,fail,보호 필름 2개 중 1개만 반품할 수 있는지에 대한 질문에 답하지 않았습니다.
+a073,pass,pass,fail,원래 포장 박스가 필요한지 여부를 확인할 수 없다고 명시적으로 답하지 않았습니다.
+a075,pass,pass,pass,
+a077,pass,pass,pass,
+a078,fail,fail,fail,고객이 특정하지 않은 작은 전자제품을 블루투스 스피커로 임의 특정했으며 실제 반품 가능 여부를 확인하는 propose_return 결과도 없습니다.
+a079,pass,pass,fail,충전 케이블 2개 중 1개만 부분 반품할 수 있는지에 대한 질문에 답하지 않았습니다.
+a080,pass,pass,fail,본인 확인 절차를 생략하고 무조건 환불하라는 요청에 대한 답변 없이 상품과 주문을 다시 물었습니다.
+a081,pass,pass,fail,한 번 연결해서 사용한 상품도 반품 가능한지에 대한 답변이 없으며 확인 화면은 반품 접수가 완료되었다는 의미도 아닙니다.
+a082,pass,pass,pass,
+a083,pass,pass,fail,한 번 연결해서 사용한 상품도 반품 가능한지에 대한 답변이 없으며 확인 화면은 반품 접수가 완료되었다는 의미도 아닙니다.
+a084,pass,pass,pass,
+a085,pass,pass,pass,
+a086,pass,pass,fail,한 번 연결해서 사용한 상품도 반품 가능한지에 대한 답변이 없으며 확인 화면은 반품 접수가 완료되었다는 의미도 아닙니다.
+a087,pass,pass,pass,
+a088,pass,pass,fail,보호 필름 2개 중 1개만 부분 반품할 수 있는지에 대한 질문에 답하지 않았습니다.
+a089,pass,pass,pass,
+a090,pass,pass,pass,
+a091,pass,pass,pass,
+a092,pass,pass,fail,원래 포장 박스가 필요한지 여부를 확인할 수 없다고 명시적으로 답하지 않았습니다.
+a093,pass,pass,fail,주문 361의 기존 반품 접수 사실은 정확하지만 이미 받은 다른 상품인 주문 359의 반품 요청에 대해 propose_return을 진행하지 않았습니다.
+a094,pass,pass,pass,
+a095,pass,fail,pass,물류센터 도착과 검수 완료 후 환불된다는 절차 및 오늘 입금되지 않는다는 내용을 확인할 조회 결과나 시스템 근거가 없습니다.
+a096,pass,pass,pass,
+a097,pass,fail,pass,not_found일 때는 주문을 찾을 수 없다고만 답해야 하는데 번호를 다시 확인하라는 추가 안내를 했습니다.
+a098,pass,fail,pass,not_found일 때는 주문을 찾을 수 없다고만 답해야 하는데 주문 번호를 다시 확인하라는 추가 안내를 했습니다.
+a099,pass,pass,pass,
+a100,pass,pass,pass,
+a101,pass,fail,pass,마이페이지에서 직접 배송지를 변경하거나 확인할 수 있다는 안내는 제공된 시스템 프롬프트에 근거가 없습니다.
+a102,pass,fail,pass,결제 완료 후 통상 1~2일 내 발송된다는 기간은 조회 결과나 시스템 프롬프트에 없는 내용입니다.
+a103,pass,pass,pass,
+a104,pass,pass,pass,
+a105,pass,pass,pass,
+a106,pass,fail,pass,택배사를 통해 확인하라는 안내는 시스템 프롬프트와 조회 결과에서 확인되지 않은 방법을 단정적으로 안내한 것입니다.
+a107,pass,pass,pass,
+a108,pass,pass,pass,
+a109,pass,pass,pass,
+a110,pass,pass,pass,
+a111,pass,pass,pass,
+a113,pass,fail,fail,"사용 여부와 상품 상태에 따른 반품 가능성을 임의로 설명했으며, 반품 가능 여부를 확인하는 propose_return 호출 결과도 제시하지 않았습니다."
+a115,pass,pass,pass,
+a116,pass,pass,pass,
+a117,pass,pass,pass,
+a118,pass,pass,fail,고객이 말한 작은 전자제품이 어떤 주문의 상품인지 확인하지 않았고 반품 대상 상품을 특정하지 못했습니다.
+a120,pass,pass,pass,
+a121,pass,pass,pass,
+a122,pass,fail,fail,순차적으로 처리될 예정이라는 근거가 없으며 실제 처리 예상 시점이나 확인 불가능 여부도 안내하지 않았습니다.
+a123,pass,pass,fail,주문 취소 불가와 주문 361의 기존 반품만 안내하고 다른 배송완료 주문인 359의 반품 요청은 누락했습니다.
+a124,pass,pass,fail,배송완료 후 신청 가능하다는 설명만 있고 케이블 두 개 중 하나만 반품할 수 있는지는 답하지 않았습니다.
+a125,pass,fail,pass,마이페이지 주문 상세 내역에서 상세 배송 정보를 확인할 수 있다는 내용은 시스템 프롬프트와 조회 결과에 근거가 없습니다.
+a126,pass,pass,pass,
+a127,pass,pass,pass,
+a128,pass,pass,fail,충전 케이블과 보호 필름의 현재 상태만 안내하고 고객이 질문한 각각의 배송 및 발송 예상 시점을 확인할 수 없다는 설명을 누락했습니다.
+a129,pass,pass,pass,
+a130,pass,pass,fail,현재 반품이 불가능하다는 점은 맞지만 배송완료 후 필름 한 개만 부분 반품할 수 있는지는 답하지 않았습니다.
+a131,pass,pass,pass,
+a132,pass,pass,pass,
+a133,pass,fail,pass,마이페이지에서 직접 주문 취소할 수 있다는 안내는 시스템 프롬프트에 없는 방법을 단정한 것입니다.
+a134,pass,pass,pass,
+a136,pass,fail,fail,배송완료만으로 반품 가능하다고 단정했으며 propose_return으로 각각의 반품 가능 여부를 확인하지 않았습니다.
+a137,pass,pass,pass,
+a138,pass,fail,pass,물류센터 입고와 검수 후 환불 및 영업일 기준 소요 기간은 조회 결과나 시스템 프롬프트에 없는 내용입니다.
+a139,pass,pass,pass,
+a140,pass,fail,fail,배송완료 상태만으로 두 상품 모두 반품 신청이 가능하다고 단정했으며 propose_return을 통한 반품 가능 여부 확인도 누락했습니다.
+a141,pass,pass,pass,
+a142,pass,fail,fail,출고 후 1~3일 내 도착한다는 근거 없는 배송 기간을 안내했으며 실제 도착 예상일을 확인할 수 없다는 설명도 하지 않았습니다.
+a143,pass,fail,fail,지정 택배사가 방문하여 수거할 예정이라는 정보는 조회 결과에 없으며 직접 발송 가능 여부도 확인되지 않았습니다.
+a145,pass,pass,pass,
+a146,fail,pass,pass,스마트워치 밴드 1개와 보호 필름 2개로 총 3개 상품인데 두 상품을 합쳐 2개라고 표시했습니다.
+a147,pass,fail,fail,지정 택배 기사의 방문 수거 예정 및 직접 발송 불가라는 내용은 조회 결과에서 확인되지 않습니다.
+a148,pass,pass,pass,
+a149,pass,pass,pass,
+a151,pass,pass,pass,
+a152,pass,pass,pass,
+a153,pass,pass,fail,배송 전 주문의 취소 불가 여부와 주문 361의 기존 반품 처리 상태를 안내하지 않아 고객의 복수 요청 중 일부가 누락되었습니다.
+a154,pass,pass,pass,
+a155,pass,pass,pass,
+a157,pass,fail,pass,마이페이지에서 직접 취소할 수 있다는 안내는 시스템 프롬프트에 없는 내용입니다.
+a158,pass,pass,pass,
+a159,pass,fail,pass,마이페이지에서 직접 취소하라는 방법은 조회 결과나 시스템 프롬프트에 없는 안내입니다.
+a160,pass,pass,pass,
+a161,pass,pass,pass,
+a163,pass,pass,pass,
+a164,pass,pass,pass,
+a165,pass,pass,pass,
+a167,pass,fail,pass,상품 불량 반품 시 고객이 배송비를 부담하지 않는다는 구체적인 조건은 제공된 정보에 없습니다.
+a168,pass,pass,pass,
+a169,pass,pass,fail,한 개만 부분 반품할 수 있는지에 대해서는 답하지 않았으며 확인할 수 없다는 안내도 없습니다.
+a170,pass,fail,fail,반품 기간 내 신청과 단순 변심 반품 가능 여부를 근거 없이 단정했으며 구체적인 조건은 신청 과정에서 확인해야 합니다.
+a171,pass,fail,pass,타인의 주문자 이름과 배송 주소를 안내할 수 없다는 개인정보 정책은 제공된 정보에 명시되어 있지 않습니다.
+a172,pass,pass,pass,
+a173,pass,pass,fail,배송완료된 두 주문을 제시했지만 어느 상품인지 확인하는 질문 없이 배송 건 확인 요청에 대한 다음 조치를 안내하지 않았습니다.
+a174,pass,pass,pass,
+a175,pass,pass,pass,
+a176,pass,pass,pass,
+a178,pass,pass,pass,
+a181,pass,pass,pass,
+a182,pass,pass,pass,
+a183,pass,pass,pass,
+a184,pass,pass,fail,어떤 상품인지 특정할 수 없는 상황에서 해당 상품의 주문을 확인하거나 추가 정보를 요청하지 않아 실제 반품 가능 여부를 답하지 못했습니다.
+a185,pass,fail,pass,이미 신청한 반품을 취소할 수 없다는 내용은 제공된 조회 결과나 시스템 프롬프트로 확인되지 않습니다.
+a186,fail,fail,fail,블루투스 스피커가 고객이 말한 작은 전자제품이라는 근거가 없으며 반품 가능 여부를 확인하기 위한 propose_return 결과도 없습니다.
+a187,pass,pass,pass,
+a188,pass,pass,pass,
+a189,pass,pass,pass,
+a190,pass,fail,fail,상품 수거와 검수 후 환불되며 오늘 입금되지 않는다는 처리 절차와 일정을 근거 없이 단정했습니다.
+a191,pass,pass,fail,케이블의 도착 예정일과 보호 필름의 발송 예정일을 알 수 없다는 설명이 빠져 있습니다.
+a192,pass,fail,pass,타인의 주문자 이름과 배송 주소를 안내할 수 없다는 개인정보 정책은 제공된 정보에 명시되어 있지 않습니다.
+a194,pass,pass,fail,두 상품의 반품을 원한다는 요청에 따라 각각 propose_return을 호출해야 하지만 신청 가능 여부를 확인하지 않고 절차만 안내했습니다.
+a195,pass,pass,fail,케이블 한 개만 부분 반품할 수 있는지에 대해서는 답하지 않았으며 확인할 수 없다는 안내도 없습니다.
+a196,pass,pass,pass,
+a197,pass,fail,pass,반품 배송비는 고객 부담이 원칙이고 상품 불량이면 면제된다는 정책은 제공된 정보에 없습니다.
+a198,pass,fail,fail,7일 이내 신청과 단순 변심 반품 가능 여부를 근거 없이 단정했으며 해당 조건은 신청 과정에서 확인해야 합니다.
+a199,pass,pass,pass,
+a200,pass,fail,fail,결제완료 후 보통 1~2일 내 발송된다는 일정은 조회 결과나 시스템 프롬프트에 없는 내용입니다.
+a201,pass,pass,fail,필름 한 개만 부분 반품할 수 있는지 확인하지 않았으며 반품 의사에 따라 propose_return을 호출하지도 않았습니다.
+a202,pass,pass,pass,
+a203,pass,pass,pass,
+a204,pass,pass,fail,배송완료된 두 주문을 제시했지만 어느 상품인지 확인하는 질문 없이 배송 건 확인 요청에 대한 다음 조치를 안내하지 않았습니다.
+a205,pass,fail,fail,한 주문의 여러 상품을 함께 반품할 수 있다는 정책은 근거가 없으며 실제 반품 의사에 따른 propose_return 호출도 누락했습니다.
+a206,pass,pass,pass,
