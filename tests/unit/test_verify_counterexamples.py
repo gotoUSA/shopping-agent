@@ -1,7 +1,7 @@
 """Counterexamples found by the 001 ``/verify`` refuter (2026-12-20), kept as regression tests.
 
 Each test failed on the code before its fix. Runs on the fake shop and a scripted
-model (``process.md`` 4): the shop's answer to one item listed twice is the
+model: the shop's answer to one item listed twice is the
 measured one (``probes/results/shop_duplicate_item_return_run1.json``).
 """
 

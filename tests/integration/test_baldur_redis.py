@@ -2,7 +2,7 @@
 breaker, and the agent still answers without Redis.
 
 Real agent processes, the real google-genai client and a real Redis; Gemini and the
-shop are fakes, not run against the real ones (``process.md`` 4).
+shop are fakes, not run against the real ones.
 """
 
 from __future__ import annotations

@@ -7,7 +7,9 @@ htmlcov/
 .env
 *.sqlite3
 *.db
-.claude/settings.local.json
+.claude/
+CLAUDE.md
+docs/process.md
 data/
 logs/
 *.egg-info/

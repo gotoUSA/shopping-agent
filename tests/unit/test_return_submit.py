@@ -1,5 +1,5 @@
 """ReturnSubmitter: one shop submission per confirmation, reconcile before any resend
-(001 D2, D10, D11, D16). Runs on the fake shop only (``process.md`` 4)."""
+(001 D2, D10, D11, D16). Runs on the fake shop only."""
 
 from __future__ import annotations
 

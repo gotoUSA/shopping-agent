@@ -3,8 +3,7 @@
 The real google-genai client and Baldur's ``wrap`` talk to it through
 ``HttpOptions(base_url=...)``, so the outage path runs through the same SDK
 error classes and Baldur classification as production. It replays the response
-shapes only: tests on it are fake runs, not runs against the real Gemini
-(``process.md`` 4).
+shapes only: tests on it are fake runs, not runs against the real Gemini.
 """
 
 from __future__ import annotations

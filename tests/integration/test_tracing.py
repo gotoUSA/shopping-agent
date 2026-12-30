@@ -2,7 +2,7 @@
 
 The real Langfuse SDK sends to a local receiver, and the tests read the bytes it
 got. Gemini, the shop and Langfuse itself are fakes: not run against the real
-ones (``process.md`` 4).
+ones.
 """
 
 from __future__ import annotations

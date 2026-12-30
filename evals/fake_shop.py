@@ -6,7 +6,7 @@ order number, 404 for another customer's resource, the duplicate-return 400).
 What it does not reproduce: the shop's real eligibility rules beyond
 "delivered and no open return", its return-number race (shop-findings F3),
 pagination. A test that runs on it checks the agent's behavior against this
-fake only (``process.md`` 4).
+fake only.
 """
 
 from __future__ import annotations

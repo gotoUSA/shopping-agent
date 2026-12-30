@@ -1,7 +1,7 @@
 """The rate_limit run's record of Gemini responses (001 success criterion on 429).
 
 Runs the real google-genai client under Baldur's ``wrap`` against the local fake
-Gemini server: faked, not run against the real Gemini (``process.md`` 4).
+Gemini server: faked, not run against the real Gemini.
 """
 
 from __future__ import annotations

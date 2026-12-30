@@ -190,7 +190,7 @@ API: `POST /chat`(SSE), `GET /threads/{id}/messages`, `POST /threads/{id}/confir
 .venv/Scripts/python scripts/demo_web.py              # 위 데모 화면, http://127.0.0.1:8200
 ```
 
-테스트(`docs/process.md` 7절):
+테스트:
 
 ```bash
 .venv/Scripts/python -m pytest -m "not requires_shop and not gemini"   # 기본, CI와 같음
@@ -249,7 +249,7 @@ API: `POST /chat`(SSE), `GET /threads/{id}/messages`, `POST /threads/{id}/confir
 
 ## 개발 방식
 
-Python 라이브러리 [Baldur](https://github.com/baldurhq/baldur)를 만들 때 쓴 Claude 개발 워크플로를 줄여서 옮겼습니다. 단계는 설계 문서(`/draft`) → 구현(`/execute`) → 테스트(`/test`) → 문서, 코드, 테스트 대조와 반례 찾기(`/verify`)이고, 결정이 없는 작은 변경은 `/fix`로 갑니다. 규칙은 `docs/process.md` 한 파일에 있습니다.
+Python 라이브러리 [Baldur](https://github.com/baldurhq/baldur)를 만들 때 쓴 Claude 개발 워크플로를 줄여서 옮겼습니다. 단계는 설계 문서(`/draft`) → 구현(`/execute`) → 테스트(`/test`) → 문서, 코드, 테스트 대조와 반례 찾기(`/verify`)이고, 결정이 없는 작은 변경은 `/fix`로 갑니다. 규칙은 한 파일에 모았습니다. 명령과 규칙 파일은 이 저장소에 두지 않습니다.
 
 ### Baldur 워크플로에서 옮긴 것과 뺀 것
 
@@ -261,7 +261,7 @@ Python 라이브러리 [Baldur](https://github.com/baldurhq/baldur)를 만들 �
 | `/review` | 뺌 | `/verify`와 `refuter`로 시작하고, 필요해지면 더함 |
 | `/scenario`, `/scenario-verify` | 뺌 | 에이전트 평가셋으로 대신 |
 | `/guide`, `/guide-verify`, `/advisor` | 뺌 | 공개 문서 사이트가 없음 |
-| 규칙 문서 22개(약 1만 1천 줄) | `docs/process.md` 하나(200줄 상한) | Baldur에서는 사고마다 규칙이 늘어 다 읽을 수 없는 크기가 됨 |
+| 규칙 문서 22개(약 1만 1천 줄) | 한 파일(200줄 상한) | Baldur에서는 사고마다 규칙이 늘어 다 읽을 수 없는 크기가 됨 |
 | 아키텍처 검사 87개 | 0개로 시작 | AI가 같은 실수를 반복할 때만 테스트로 더함 |
 | 공개, 사설 두 저장소 규칙, 범위 밖 색인, 등급별 규모 기준 | 뺌 | Baldur에만 필요한 것 |
 

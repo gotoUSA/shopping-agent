@@ -2,7 +2,7 @@
 expires saves the answer, otherwise a failure notice is saved (001 D3, D7, D8).
 
 Runs the real google-genai client under Baldur's ``wrap`` against a local fake
-Gemini server: faked, not run against the real Gemini (``process.md`` 4).
+Gemini server: faked, not run against the real Gemini.
 """
 
 from __future__ import annotations

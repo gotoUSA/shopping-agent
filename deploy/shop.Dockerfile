@@ -1,5 +1,5 @@
 # The shop's production image (002 G1). The shop's own Dockerfile installs its
-# development dependencies too (2.03 GB) and is left alone (process.md section 8).
+# development dependencies too (2.03 GB) and is left alone.
 # deploy/build.sh builds this from the shop's `git archive`.
 FROM python:3.12-slim
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1

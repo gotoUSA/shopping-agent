@@ -4,7 +4,7 @@ Makes a test customer ``eval_customer`` with four orders, through the shop's own
 API where it has one (cart, order, points payment, return request), and moves
 order statuses in the local DB where it has none (the shop has no delivery API;
 the same method as the 2026-12-19 API run). Only data is added: the shop's code
-is not touched (``process.md`` 8).
+is not touched.
 
 | order | items | status |
 |---|---|---|

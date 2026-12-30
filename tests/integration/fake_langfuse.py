@@ -2,7 +2,7 @@
 
 The real SDK sends to it, so the tests see the bytes that would leave this
 server, not what the code meant to send. It only takes records: whether the real
-Langfuse shows them as expected is not checked here (``process.md`` 4).
+Langfuse shows them as expected is not checked here.
 """
 
 from __future__ import annotations
