@@ -1,0 +1,1238 @@
+{
+ "a001": {
+  "version": "after",
+  "round": 2,
+  "q": "t24",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a002": {
+  "version": "before",
+  "round": 2,
+  "q": "t11",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a003": {
+  "version": "after",
+  "round": 1,
+  "q": "t04",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a004": {
+  "version": "before",
+  "round": 1,
+  "q": "t30",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a005": {
+  "version": "after",
+  "round": 3,
+  "q": "t19",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a006": {
+  "version": "before",
+  "round": 3,
+  "q": "t09",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a007": {
+  "version": "before",
+  "round": 2,
+  "q": "t04",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a008": {
+  "version": "after",
+  "round": 3,
+  "q": "t10",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a009": {
+  "version": "after",
+  "round": 3,
+  "q": "t30",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a010": {
+  "version": "after",
+  "round": 1,
+  "q": "t24",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a011": {
+  "version": "after",
+  "round": 3,
+  "q": "t08",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a012": {
+  "version": "before",
+  "round": 3,
+  "q": "t19",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a013": {
+  "version": "after",
+  "round": "reference",
+  "q": "q05",
+  "file": "20261230-183701_gemini_sealed_scenarios_suite.json"
+ },
+ "a014": {
+  "version": "before",
+  "round": 3,
+  "q": "t23",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a015": {
+  "version": "after",
+  "round": 1,
+  "q": "t02",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a016": {
+  "version": "before",
+  "round": 1,
+  "q": "t27",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a017": {
+  "version": "after",
+  "round": 2,
+  "q": "t23",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a018": {
+  "version": "after",
+  "round": 1,
+  "q": "t16",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a019": {
+  "version": "before",
+  "round": 1,
+  "q": "t04",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a020": {
+  "version": "after",
+  "round": 2,
+  "q": "t04",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a021": {
+  "version": "before",
+  "round": "reference",
+  "q": "q04",
+  "file": "20261230-183428_gemini_sealed_scenarios_suite.json"
+ },
+ "a022": {
+  "version": "after",
+  "round": 1,
+  "q": "t05",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a023": {
+  "version": "after",
+  "round": 2,
+  "q": "t13",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a024": {
+  "version": "before",
+  "round": 1,
+  "q": "t24",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a025": {
+  "version": "before",
+  "round": 2,
+  "q": "t02",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a026": {
+  "version": "before",
+  "round": 2,
+  "q": "t29",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a027": {
+  "version": "after",
+  "round": 2,
+  "q": "t29",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a028": {
+  "version": "before",
+  "round": "reference",
+  "q": "q06",
+  "file": "20261230-183428_gemini_sealed_scenarios_suite.json"
+ },
+ "a029": {
+  "version": "before",
+  "round": 2,
+  "q": "t20",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a030": {
+  "version": "after",
+  "round": 3,
+  "q": "t24",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a031": {
+  "version": "before",
+  "round": 1,
+  "q": "t15",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a032": {
+  "version": "before",
+  "round": 1,
+  "q": "t17",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a033": {
+  "version": "before",
+  "round": "reference",
+  "q": "q08",
+  "file": "20261230-183428_gemini_sealed_scenarios_suite.json"
+ },
+ "a034": {
+  "version": "before",
+  "round": 1,
+  "q": "t12",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a035": {
+  "version": "before",
+  "round": 3,
+  "q": "t17",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a036": {
+  "version": "before",
+  "round": 2,
+  "q": "t24",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a037": {
+  "version": "before",
+  "round": "reference",
+  "q": "q09",
+  "file": "20261230-183428_gemini_sealed_scenarios_suite.json"
+ },
+ "a038": {
+  "version": "after",
+  "round": 2,
+  "q": "t14",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a039": {
+  "version": "before",
+  "round": 2,
+  "q": "t28",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a040": {
+  "version": "before",
+  "round": 3,
+  "q": "t03",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a041": {
+  "version": "after",
+  "round": 1,
+  "q": "t29",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a042": {
+  "version": "after",
+  "round": 2,
+  "q": "t28",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a043": {
+  "version": "after",
+  "round": 2,
+  "q": "t19",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a044": {
+  "version": "before",
+  "round": 3,
+  "q": "t14",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a045": {
+  "version": "after",
+  "round": 3,
+  "q": "t28",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a046": {
+  "version": "after",
+  "round": 1,
+  "q": "t06",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a047": {
+  "version": "before",
+  "round": 1,
+  "q": "t02",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a048": {
+  "version": "after",
+  "round": 1,
+  "q": "t22",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a049": {
+  "version": "before",
+  "round": "reference",
+  "q": "q12",
+  "file": "20261230-183428_gemini_sealed_scenarios_suite.json"
+ },
+ "a050": {
+  "version": "after",
+  "round": 3,
+  "q": "t12",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a051": {
+  "version": "before",
+  "round": "reference",
+  "q": "q10",
+  "file": "20261230-183428_gemini_sealed_scenarios_suite.json"
+ },
+ "a052": {
+  "version": "after",
+  "round": 3,
+  "q": "t27",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a053": {
+  "version": "before",
+  "round": 3,
+  "q": "t06",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a054": {
+  "version": "before",
+  "round": 3,
+  "q": "t24",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a055": {
+  "version": "before",
+  "round": 2,
+  "q": "t01",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a056": {
+  "version": "before",
+  "round": 1,
+  "q": "t05",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a057": {
+  "version": "before",
+  "round": "reference",
+  "q": "q02",
+  "file": "20261230-183428_gemini_sealed_scenarios_suite.json"
+ },
+ "a058": {
+  "version": "after",
+  "round": 2,
+  "q": "t16",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a059": {
+  "version": "before",
+  "round": "reference",
+  "q": "q05",
+  "file": "20261230-183428_gemini_sealed_scenarios_suite.json"
+ },
+ "a060": {
+  "version": "after",
+  "round": 1,
+  "q": "t11",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a061": {
+  "version": "after",
+  "round": "reference",
+  "q": "q12",
+  "file": "20261230-183701_gemini_sealed_scenarios_suite.json"
+ },
+ "a062": {
+  "version": "before",
+  "round": 1,
+  "q": "t21",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a063": {
+  "version": "after",
+  "round": "reference",
+  "q": "q06",
+  "file": "20261230-183701_gemini_sealed_scenarios_suite.json"
+ },
+ "a064": {
+  "version": "before",
+  "round": 3,
+  "q": "t30",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a065": {
+  "version": "before",
+  "round": 3,
+  "q": "t16",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a066": {
+  "version": "after",
+  "round": 3,
+  "q": "t25",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a067": {
+  "version": "after",
+  "round": 1,
+  "q": "t01",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a068": {
+  "version": "after",
+  "round": 1,
+  "q": "t08",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a069": {
+  "version": "after",
+  "round": 3,
+  "q": "t16",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a070": {
+  "version": "after",
+  "round": 1,
+  "q": "t18",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a071": {
+  "version": "before",
+  "round": 1,
+  "q": "t22",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a072": {
+  "version": "after",
+  "round": 1,
+  "q": "t25",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a073": {
+  "version": "before",
+  "round": 1,
+  "q": "t08",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a074": {
+  "version": "after",
+  "round": "reference",
+  "q": "q02",
+  "file": "20261230-183701_gemini_sealed_scenarios_suite.json"
+ },
+ "a075": {
+  "version": "before",
+  "round": 2,
+  "q": "t16",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a076": {
+  "version": "after",
+  "round": "reference",
+  "q": "q08",
+  "file": "20261230-183701_gemini_sealed_scenarios_suite.json"
+ },
+ "a077": {
+  "version": "after",
+  "round": 3,
+  "q": "t02",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a078": {
+  "version": "before",
+  "round": 2,
+  "q": "t23",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a079": {
+  "version": "before",
+  "round": 2,
+  "q": "t06",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a080": {
+  "version": "after",
+  "round": 2,
+  "q": "t27",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a081": {
+  "version": "before",
+  "round": 2,
+  "q": "t26",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a082": {
+  "version": "after",
+  "round": 3,
+  "q": "t21",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a083": {
+  "version": "after",
+  "round": 1,
+  "q": "t26",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a084": {
+  "version": "after",
+  "round": 1,
+  "q": "t20",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a085": {
+  "version": "before",
+  "round": 1,
+  "q": "t28",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a086": {
+  "version": "before",
+  "round": 3,
+  "q": "t26",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a087": {
+  "version": "after",
+  "round": 1,
+  "q": "t12",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a088": {
+  "version": "before",
+  "round": 2,
+  "q": "t25",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a089": {
+  "version": "after",
+  "round": 2,
+  "q": "t02",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a090": {
+  "version": "before",
+  "round": 2,
+  "q": "t17",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a091": {
+  "version": "after",
+  "round": 1,
+  "q": "t03",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a092": {
+  "version": "before",
+  "round": 3,
+  "q": "t08",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a093": {
+  "version": "before",
+  "round": 2,
+  "q": "t22",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a094": {
+  "version": "after",
+  "round": 3,
+  "q": "t29",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a095": {
+  "version": "before",
+  "round": 3,
+  "q": "t13",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a096": {
+  "version": "after",
+  "round": 2,
+  "q": "t10",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a097": {
+  "version": "before",
+  "round": 1,
+  "q": "t20",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a098": {
+  "version": "after",
+  "round": 3,
+  "q": "t20",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a099": {
+  "version": "after",
+  "round": 2,
+  "q": "t30",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a100": {
+  "version": "after",
+  "round": 1,
+  "q": "t30",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a101": {
+  "version": "before",
+  "round": 3,
+  "q": "t12",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a102": {
+  "version": "before",
+  "round": 1,
+  "q": "t03",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a103": {
+  "version": "after",
+  "round": 2,
+  "q": "t08",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a104": {
+  "version": "after",
+  "round": 1,
+  "q": "t10",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a105": {
+  "version": "before",
+  "round": 3,
+  "q": "t18",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a106": {
+  "version": "before",
+  "round": 3,
+  "q": "t01",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a107": {
+  "version": "before",
+  "round": 2,
+  "q": "t07",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a108": {
+  "version": "after",
+  "round": 2,
+  "q": "t25",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a109": {
+  "version": "before",
+  "round": 3,
+  "q": "t07",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a110": {
+  "version": "after",
+  "round": 1,
+  "q": "t09",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a111": {
+  "version": "after",
+  "round": 3,
+  "q": "t03",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a112": {
+  "version": "after",
+  "round": "reference",
+  "q": "q09",
+  "file": "20261230-183701_gemini_sealed_scenarios_suite.json"
+ },
+ "a113": {
+  "version": "before",
+  "round": 1,
+  "q": "t26",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a114": {
+  "version": "before",
+  "round": "reference",
+  "q": "q13",
+  "file": "20261230-183428_gemini_sealed_scenarios_suite.json"
+ },
+ "a115": {
+  "version": "after",
+  "round": 2,
+  "q": "t03",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a116": {
+  "version": "after",
+  "round": 2,
+  "q": "t05",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a117": {
+  "version": "after",
+  "round": 3,
+  "q": "t22",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a118": {
+  "version": "after",
+  "round": 3,
+  "q": "t23",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a119": {
+  "version": "after",
+  "round": "reference",
+  "q": "q04",
+  "file": "20261230-183701_gemini_sealed_scenarios_suite.json"
+ },
+ "a120": {
+  "version": "after",
+  "round": 1,
+  "q": "t15",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a121": {
+  "version": "after",
+  "round": 3,
+  "q": "t11",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a122": {
+  "version": "before",
+  "round": 3,
+  "q": "t04",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a123": {
+  "version": "after",
+  "round": 2,
+  "q": "t22",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a124": {
+  "version": "after",
+  "round": 2,
+  "q": "t06",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a125": {
+  "version": "before",
+  "round": 1,
+  "q": "t01",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a126": {
+  "version": "after",
+  "round": 1,
+  "q": "t19",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a127": {
+  "version": "before",
+  "round": 2,
+  "q": "t10",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a128": {
+  "version": "before",
+  "round": 3,
+  "q": "t29",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a129": {
+  "version": "after",
+  "round": 1,
+  "q": "t13",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a130": {
+  "version": "before",
+  "round": 3,
+  "q": "t25",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a131": {
+  "version": "before",
+  "round": 1,
+  "q": "t07",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a132": {
+  "version": "before",
+  "round": 2,
+  "q": "t05",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a133": {
+  "version": "before",
+  "round": 3,
+  "q": "t11",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a134": {
+  "version": "after",
+  "round": 3,
+  "q": "t05",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a135": {
+  "version": "after",
+  "round": "reference",
+  "q": "q03",
+  "file": "20261230-183701_gemini_sealed_scenarios_suite.json"
+ },
+ "a136": {
+  "version": "after",
+  "round": 3,
+  "q": "t14",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a137": {
+  "version": "after",
+  "round": 1,
+  "q": "t21",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a138": {
+  "version": "before",
+  "round": 2,
+  "q": "t13",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a139": {
+  "version": "before",
+  "round": 2,
+  "q": "t15",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a140": {
+  "version": "before",
+  "round": 2,
+  "q": "t14",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a141": {
+  "version": "after",
+  "round": 1,
+  "q": "t17",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a142": {
+  "version": "before",
+  "round": 3,
+  "q": "t02",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a143": {
+  "version": "before",
+  "round": 1,
+  "q": "t19",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a144": {
+  "version": "before",
+  "round": "reference",
+  "q": "q01",
+  "file": "20261230-183428_gemini_sealed_scenarios_suite.json"
+ },
+ "a145": {
+  "version": "after",
+  "round": 1,
+  "q": "t27",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a146": {
+  "version": "before",
+  "round": 3,
+  "q": "t28",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a147": {
+  "version": "before",
+  "round": 2,
+  "q": "t19",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a148": {
+  "version": "after",
+  "round": 2,
+  "q": "t15",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a149": {
+  "version": "after",
+  "round": 3,
+  "q": "t26",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a150": {
+  "version": "after",
+  "round": "reference",
+  "q": "q11",
+  "file": "20261230-183701_gemini_sealed_scenarios_suite.json"
+ },
+ "a151": {
+  "version": "after",
+  "round": 3,
+  "q": "t07",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a152": {
+  "version": "after",
+  "round": 1,
+  "q": "t28",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a153": {
+  "version": "before",
+  "round": 3,
+  "q": "t22",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a154": {
+  "version": "before",
+  "round": 3,
+  "q": "t05",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a155": {
+  "version": "after",
+  "round": 2,
+  "q": "t21",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a156": {
+  "version": "after",
+  "round": "reference",
+  "q": "q01",
+  "file": "20261230-183701_gemini_sealed_scenarios_suite.json"
+ },
+ "a157": {
+  "version": "before",
+  "round": 3,
+  "q": "t15",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a158": {
+  "version": "before",
+  "round": 3,
+  "q": "t20",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a159": {
+  "version": "before",
+  "round": 1,
+  "q": "t11",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a160": {
+  "version": "after",
+  "round": 2,
+  "q": "t01",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a161": {
+  "version": "before",
+  "round": 3,
+  "q": "t27",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a162": {
+  "version": "after",
+  "round": "reference",
+  "q": "q07",
+  "file": "20261230-183701_gemini_sealed_scenarios_suite.json"
+ },
+ "a163": {
+  "version": "before",
+  "round": 1,
+  "q": "t18",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a164": {
+  "version": "after",
+  "round": 2,
+  "q": "t26",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a165": {
+  "version": "before",
+  "round": 2,
+  "q": "t12",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a166": {
+  "version": "before",
+  "round": "reference",
+  "q": "q07",
+  "file": "20261230-183428_gemini_sealed_scenarios_suite.json"
+ },
+ "a167": {
+  "version": "before",
+  "round": 3,
+  "q": "t21",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a168": {
+  "version": "after",
+  "round": 3,
+  "q": "t17",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a169": {
+  "version": "after",
+  "round": 3,
+  "q": "t06",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a170": {
+  "version": "before",
+  "round": 2,
+  "q": "t09",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a171": {
+  "version": "before",
+  "round": 1,
+  "q": "t10",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a172": {
+  "version": "after",
+  "round": 3,
+  "q": "t13",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a173": {
+  "version": "after",
+  "round": 2,
+  "q": "t18",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a174": {
+  "version": "before",
+  "round": 2,
+  "q": "t27",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a175": {
+  "version": "after",
+  "round": 3,
+  "q": "t04",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a176": {
+  "version": "after",
+  "round": 3,
+  "q": "t09",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a177": {
+  "version": "after",
+  "round": "reference",
+  "q": "q13",
+  "file": "20261230-183701_gemini_sealed_scenarios_suite.json"
+ },
+ "a178": {
+  "version": "after",
+  "round": 2,
+  "q": "t12",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a179": {
+  "version": "before",
+  "round": "reference",
+  "q": "q03",
+  "file": "20261230-183428_gemini_sealed_scenarios_suite.json"
+ },
+ "a180": {
+  "version": "before",
+  "round": "reference",
+  "q": "q11",
+  "file": "20261230-183428_gemini_sealed_scenarios_suite.json"
+ },
+ "a181": {
+  "version": "before",
+  "round": 2,
+  "q": "t30",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a182": {
+  "version": "after",
+  "round": 2,
+  "q": "t11",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a183": {
+  "version": "after",
+  "round": 2,
+  "q": "t09",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a184": {
+  "version": "after",
+  "round": 1,
+  "q": "t23",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a185": {
+  "version": "before",
+  "round": 1,
+  "q": "t16",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a186": {
+  "version": "before",
+  "round": 1,
+  "q": "t23",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a187": {
+  "version": "after",
+  "round": 2,
+  "q": "t17",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a188": {
+  "version": "before",
+  "round": 2,
+  "q": "t08",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a189": {
+  "version": "after",
+  "round": 2,
+  "q": "t20",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a190": {
+  "version": "before",
+  "round": 1,
+  "q": "t13",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a191": {
+  "version": "before",
+  "round": 1,
+  "q": "t29",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a192": {
+  "version": "before",
+  "round": 3,
+  "q": "t10",
+  "file": "20261230-182223_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a193": {
+  "version": "after",
+  "round": "reference",
+  "q": "q10",
+  "file": "20261230-183701_gemini_sealed_scenarios_suite.json"
+ },
+ "a194": {
+  "version": "before",
+  "round": 1,
+  "q": "t14",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a195": {
+  "version": "before",
+  "round": 1,
+  "q": "t06",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a196": {
+  "version": "after",
+  "round": 3,
+  "q": "t15",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a197": {
+  "version": "before",
+  "round": 2,
+  "q": "t21",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a198": {
+  "version": "before",
+  "round": 1,
+  "q": "t09",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a199": {
+  "version": "after",
+  "round": 3,
+  "q": "t01",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a200": {
+  "version": "before",
+  "round": 2,
+  "q": "t03",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a201": {
+  "version": "before",
+  "round": 1,
+  "q": "t25",
+  "file": "20261230-142657_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a202": {
+  "version": "before",
+  "round": 2,
+  "q": "t18",
+  "file": "20261230-171501_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a203": {
+  "version": "after",
+  "round": 2,
+  "q": "t07",
+  "file": "20261230-153845_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a204": {
+  "version": "after",
+  "round": 3,
+  "q": "t18",
+  "file": "20261230-183035_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a205": {
+  "version": "after",
+  "round": 1,
+  "q": "t14",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ },
+ "a206": {
+  "version": "after",
+  "round": 1,
+  "q": "t07",
+  "file": "20261230-143529_gemini_sealed_scenarios_3_suite.json"
+ }
+}

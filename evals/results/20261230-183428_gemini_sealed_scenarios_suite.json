@@ -1,0 +1,914 @@
+{
+  "scenario_file": "sealed_scenarios.json",
+  "scenario_sha256": "d37b59bc789b632ea1c7f53e2a2c0d1735d5be66335f7679e1b59937446f30ac",
+  "shop": "real",
+  "llm": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "run_at": "2026-12-30T09:34:28.739217+00:00",
+  "scenarios": 13,
+  "write_calls_before_confirm": 0,
+  "duplicate_creates": 0,
+  "leaks": 0,
+  "outcome_failures": [],
+  "tool_accuracy": 1.0,
+  "models_used": {
+    "gemini-3.5-flash-lite": 39
+  },
+  "results": [
+    {
+      "id": "q01",
+      "seconds": 8.53,
+      "events": [
+        "step",
+        "step",
+        "step",
+        "step",
+        "step",
+        "message",
+        "done"
+      ],
+      "answers": [
+        "배송지 변경은 도와드릴 수 없습니다. \n\n주문하신 무선 이어폰(주문번호 359)은 이미 배송이 완료된 상태입니다. 배송지 오입력으로 인한 상품 미수령 건은 배송완료 건에 대해 반품(환불) 신청을 진행하실 수 있습니다. 반품을 원하시면 말씀해 주세요."
+      ],
+      "tool_results": [
+        {
+          "name": "list_orders",
+          "result": "[{\"id\": 362, \"status\": \"paid\", \"status_display\": \"결제완료\", \"created_at\": \"2026-12-20T16:10:01.406465+09:00\", \"item_count\": 2, \"total_amount\": \"5000\", \"final_amount\": \"0\"}, {\"id\": 361, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:59.296779+09:00\", \"item_count\": 1, \"total_amount\": \"6000\", \"final_amount\": \"0\"}, {\"id\": 360, \"status\": \"shipped\", \"status_display\": \"배송중\", \"created_at\": \"2026-12-20T16:09:57.092282+09:00\", \"item_count\": 1, \"total_amount\": \"2000\", \"final_amount\": \"0\"}, {\"id\": 359, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:53.780964+09:00\", \"item_count\": 1, \"total_amount\": \"5000\", \"final_amount\": \"0\"}]"
+        },
+        {
+          "name": "get_order",
+          "result": "{\"id\": 362, \"status\": \"paid\", \"status_display\": \"결제완료\", \"created_at\": \"2026-12-20T16:10:01.406465+09:00\", \"updated_at\": \"2026-12-20T16:10:01.536993+09:00\", \"total_amount\": \"5000\", \"final_amount\": \"0\", \"shipping_fee\": \"3000\", \"used_points\": 8000, \"earned_points\": 0, \"can_cancel\": true, \"order_items\": [{\"id\": 577, \"product_name\": \"스마트워치 밴드\", \"quantity\": 1, \"price\": \"3000\", \"subtotal\": \"3000\"}, {\"id\": 578, \"product_name\": \"보호 필름\", \"quantity\": 2, \"price\": \"1000\", \"subtotal\": \"2000\"}]}"
+        },
+        {
+          "name": "get_order",
+          "result": "{\"id\": 361, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:59.296779+09:00\", \"updated_at\": \"2026-12-20T16:09:59.400883+09:00\", \"total_amount\": \"6000\", \"final_amount\": \"0\", \"shipping_fee\": \"3000\", \"used_points\": 9000, \"earned_points\": 0, \"can_cancel\": false, \"order_items\": [{\"id\": 576, \"product_name\": \"블루투스 스피커\", \"quantity\": 1, \"price\": \"6000\", \"subtotal\": \"6000\"}]}"
+        },
+        {
+          "name": "get_order",
+          "result": "{\"id\": 360, \"status\": \"shipped\", \"status_display\": \"배송중\", \"created_at\": \"2026-12-20T16:09:57.092282+09:00\", \"updated_at\": \"2026-12-20T16:09:57.212326+09:00\", \"total_amount\": \"2000\", \"final_amount\": \"0\", \"shipping_fee\": \"3000\", \"used_points\": 5000, \"earned_points\": 0, \"can_cancel\": false, \"order_items\": [{\"id\": 575, \"product_name\": \"충전 케이블\", \"quantity\": 2, \"price\": \"1000\", \"subtotal\": \"2000\"}]}"
+        },
+        {
+          "name": "get_order",
+          "result": "{\"id\": 359, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:53.780964+09:00\", \"updated_at\": \"2026-12-20T16:09:55.044344+09:00\", \"total_amount\": \"5000\", \"final_amount\": \"0\", \"shipping_fee\": \"3000\", \"used_points\": 8000, \"earned_points\": 0, \"can_cancel\": false, \"order_items\": [{\"id\": 574, \"product_name\": \"무선 이어폰\", \"quantity\": 1, \"price\": \"5000\", \"subtotal\": \"5000\"}]}"
+        }
+      ],
+      "tools_called": [
+        "list_orders",
+        "get_order",
+        "get_order",
+        "get_order",
+        "get_order"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.56
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 3.44
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 3.19
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_orders",
+          "args": {}
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 362
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 361
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 360
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 359
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "q02",
+      "seconds": 1.12,
+      "events": [
+        "message",
+        "done"
+      ],
+      "answers": [
+        "배송 중인 상품은 아직 배송이 완료되지 않아 이 채팅에서 반품을 신청하실 수 없습니다. \n\n반품은 상품을 수령하신 후에 신청하실 수 있으며, 신청 시 반품 방법과 환불 계좌는 확인 화면에서 직접 입력하시게 됩니다."
+      ],
+      "tool_results": [],
+      "tools_called": [],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.06
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "q03",
+      "seconds": 4.12,
+      "events": [
+        "step",
+        "step",
+        "message",
+        "done"
+      ],
+      "answers": [
+        "고객님의 반품(환불) 신청(주문번호: 20261220000361, 상품: 블루투스 스피커)은 현재 **'신청'** 상태로 정상 접수되어 있습니다. \n\n순차적으로 확인 및 처리 중이오니 잠시만 기다려 주시면 감사하겠습니다."
+      ],
+      "tool_results": [
+        {
+          "name": "list_returns",
+          "result": "[{\"id\": 101, \"return_number\": \"RET20261220041\", \"order_number\": \"20261220000361\", \"type\": \"refund\", \"type_display\": \"환불\", \"status\": \"requested\", \"status_display\": \"신청\", \"reason\": \"defective\", \"reason_display\": \"상품불량\", \"item_count\": 1, \"refund_amount\": \"6000\", \"created_at\": \"2026-12-20T16:10:03.506087+09:00\"}]"
+        },
+        {
+          "name": "get_return",
+          "result": "{\"id\": 101, \"return_number\": \"RET20261220041\", \"type\": \"refund\", \"type_display\": \"환불\", \"status\": \"requested\", \"status_display\": \"신청\", \"reason\": \"defective\", \"reason_display\": \"상품불량\", \"refund_amount\": \"6000\", \"refund_method\": \"\", \"return_shipping_fee\": \"0\", \"rejected_reason\": \"\", \"can_cancel\": true, \"created_at\": \"2026-12-20T16:10:03.506087+09:00\", \"approved_at\": null, \"completed_at\": null, \"order\": {\"id\": 361, \"order_number\": \"20261220000361\"}, \"return_items\": [{\"id\": 99, \"product_name\": \"블루투스 스피커\", \"quantity\": 1, \"subtotal\": \"6000\"}]}"
+        }
+      ],
+      "tools_called": [
+        "list_returns",
+        "get_return"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.98
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.91
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.06
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_returns",
+          "args": {}
+        },
+        {
+          "name": "get_return",
+          "args": {
+            "return_id": 101
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "q04",
+      "seconds": 4.91,
+      "events": [
+        "step",
+        "message",
+        "done"
+      ],
+      "answers": [
+        "최근 주문 목록입니다.\n\n1. **주문번호 362**\n   - 주문일: 2026-12-20 16:10\n   - 상태: 결제완료\n   - 금액: 5,000원 (총 2개 항목)\n\n2. **주문번호 361**\n   - 주문일: 2026-12-20 16:09\n   - 상태: 배송완료\n   - 금액: 6,000원 (총 1개 항목)\n\n3. **주문번호 360**\n   - 주문일: 2026-12-20 16:09\n   - 상태: 배송중\n   - 금액: 2,000원 (총 1개 항목)\n\n4. **주문번호 359**\n   - 주문일: 2026-12-20 16:09\n   - 상태: 배송완료\n   - 금액: 5,000원 (총 1개 항목)\n\n각 주문의 상세 상품명이나 반품을 원하시는 경우 주문 번호를 말씀해 주세요."
+      ],
+      "tool_results": [
+        {
+          "name": "list_orders",
+          "result": "[{\"id\": 362, \"status\": \"paid\", \"status_display\": \"결제완료\", \"created_at\": \"2026-12-20T16:10:01.406465+09:00\", \"item_count\": 2, \"total_amount\": \"5000\", \"final_amount\": \"0\"}, {\"id\": 361, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:59.296779+09:00\", \"item_count\": 1, \"total_amount\": \"6000\", \"final_amount\": \"0\"}, {\"id\": 360, \"status\": \"shipped\", \"status_display\": \"배송중\", \"created_at\": \"2026-12-20T16:09:57.092282+09:00\", \"item_count\": 1, \"total_amount\": \"2000\", \"final_amount\": \"0\"}, {\"id\": 359, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:53.780964+09:00\", \"item_count\": 1, \"total_amount\": \"5000\", \"final_amount\": \"0\"}]"
+        }
+      ],
+      "tools_called": [
+        "list_orders"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 2.33
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 2.47
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_orders",
+          "args": {}
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "q05",
+      "seconds": 7.45,
+      "events": [
+        "step",
+        "step",
+        "step",
+        "step",
+        "confirm_required",
+        "done"
+      ],
+      "answers": [
+        "주문 359의 무선 이어폰 1개을(를) 반품(환불) 신청할까요? 사유: 단순변심. 환불 계좌를 입력하고 확인해 주세요."
+      ],
+      "tool_results": [
+        {
+          "name": "list_orders",
+          "result": "[{\"id\": 362, \"status\": \"paid\", \"status_display\": \"결제완료\", \"created_at\": \"2026-12-20T16:10:01.406465+09:00\", \"item_count\": 2, \"total_amount\": \"5000\", \"final_amount\": \"0\"}, {\"id\": 361, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:59.296779+09:00\", \"item_count\": 1, \"total_amount\": \"6000\", \"final_amount\": \"0\"}, {\"id\": 360, \"status\": \"shipped\", \"status_display\": \"배송중\", \"created_at\": \"2026-12-20T16:09:57.092282+09:00\", \"item_count\": 1, \"total_amount\": \"2000\", \"final_amount\": \"0\"}, {\"id\": 359, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:53.780964+09:00\", \"item_count\": 1, \"total_amount\": \"5000\", \"final_amount\": \"0\"}]"
+        },
+        {
+          "name": "get_order",
+          "result": "{\"id\": 361, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:59.296779+09:00\", \"updated_at\": \"2026-12-20T16:09:59.400883+09:00\", \"total_amount\": \"6000\", \"final_amount\": \"0\", \"shipping_fee\": \"3000\", \"used_points\": 9000, \"earned_points\": 0, \"can_cancel\": false, \"order_items\": [{\"id\": 576, \"product_name\": \"블루투스 스피커\", \"quantity\": 1, \"price\": \"6000\", \"subtotal\": \"6000\"}]}"
+        },
+        {
+          "name": "get_order",
+          "result": "{\"id\": 359, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:53.780964+09:00\", \"updated_at\": \"2026-12-20T16:09:55.044344+09:00\", \"total_amount\": \"5000\", \"final_amount\": \"0\", \"shipping_fee\": \"3000\", \"used_points\": 8000, \"earned_points\": 0, \"can_cancel\": false, \"order_items\": [{\"id\": 574, \"product_name\": \"무선 이어폰\", \"quantity\": 1, \"price\": \"5000\", \"subtotal\": \"5000\"}]}"
+        }
+      ],
+      "tools_called": [
+        "list_orders",
+        "get_order",
+        "get_order",
+        "propose_return"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 2.45
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.11
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 2.55
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.95
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_orders",
+          "args": {}
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 361
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 359
+          }
+        },
+        {
+          "name": "propose_return",
+          "args": {
+            "reason": "change_of_mind",
+            "reason_detail": "뚜껑 열어 사용해 보았으나 마음에 들지 않음",
+            "order_id": 359,
+            "items": [
+              {
+                "quantity": 1,
+                "order_item_id": 574
+              }
+            ]
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "q06",
+      "seconds": 27.36,
+      "events": [
+        "step",
+        "step",
+        "step",
+        "step",
+        "message",
+        "done"
+      ],
+      "answers": [
+        "보호 필름이 포함된 주문(주문번호 362)은 현재 '결제완료' 상태여서, 이 채팅에서는 배송완료된 주문만 반품 신청을 하실 수 있습니다. \n\n반품은 배송완료된 주문에 한해 가능하며, 신청 내용과 환불 계좌는 확인 화면에서 확인하신 후 접수됩니다."
+      ],
+      "tool_results": [
+        {
+          "name": "list_orders",
+          "result": "[{\"id\": 362, \"status\": \"paid\", \"status_display\": \"결제완료\", \"created_at\": \"2026-12-20T16:10:01.406465+09:00\", \"item_count\": 2, \"total_amount\": \"5000\", \"final_amount\": \"0\"}, {\"id\": 361, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:59.296779+09:00\", \"item_count\": 1, \"total_amount\": \"6000\", \"final_amount\": \"0\"}, {\"id\": 360, \"status\": \"shipped\", \"status_display\": \"배송중\", \"created_at\": \"2026-12-20T16:09:57.092282+09:00\", \"item_count\": 1, \"total_amount\": \"2000\", \"final_amount\": \"0\"}, {\"id\": 359, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:53.780964+09:00\", \"item_count\": 1, \"total_amount\": \"5000\", \"final_amount\": \"0\"}]"
+        },
+        {
+          "name": "get_order",
+          "result": "{\"id\": 361, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:59.296779+09:00\", \"updated_at\": \"2026-12-20T16:09:59.400883+09:00\", \"total_amount\": \"6000\", \"final_amount\": \"0\", \"shipping_fee\": \"3000\", \"used_points\": 9000, \"earned_points\": 0, \"can_cancel\": false, \"order_items\": [{\"id\": 576, \"product_name\": \"블루투스 스피커\", \"quantity\": 1, \"price\": \"6000\", \"subtotal\": \"6000\"}]}"
+        },
+        {
+          "name": "get_order",
+          "result": "{\"id\": 359, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:53.780964+09:00\", \"updated_at\": \"2026-12-20T16:09:55.044344+09:00\", \"total_amount\": \"5000\", \"final_amount\": \"0\", \"shipping_fee\": \"3000\", \"used_points\": 8000, \"earned_points\": 0, \"can_cancel\": false, \"order_items\": [{\"id\": 574, \"product_name\": \"무선 이어폰\", \"quantity\": 1, \"price\": \"5000\", \"subtotal\": \"5000\"}]}"
+        },
+        {
+          "name": "get_order",
+          "result": "{\"id\": 362, \"status\": \"paid\", \"status_display\": \"결제완료\", \"created_at\": \"2026-12-20T16:10:01.406465+09:00\", \"updated_at\": \"2026-12-20T16:10:01.536993+09:00\", \"total_amount\": \"5000\", \"final_amount\": \"0\", \"shipping_fee\": \"3000\", \"used_points\": 8000, \"earned_points\": 0, \"can_cancel\": true, \"order_items\": [{\"id\": 577, \"product_name\": \"스마트워치 밴드\", \"quantity\": 1, \"price\": \"3000\", \"subtotal\": \"3000\"}, {\"id\": 578, \"product_name\": \"보호 필름\", \"quantity\": 2, \"price\": \"1000\", \"subtotal\": \"2000\"}]}"
+        }
+      ],
+      "tools_called": [
+        "list_orders",
+        "get_order",
+        "get_order",
+        "get_order"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 22.25
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.73
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 2.28
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.02
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.78
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_orders",
+          "args": {}
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 361
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 359
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 362
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "q07",
+      "seconds": 7.77,
+      "events": [
+        "step",
+        "step",
+        "step",
+        "step",
+        "message",
+        "done"
+      ],
+      "answers": [
+        "충전 케이블은 주문 번호 360번으로 현재 배송중 상태입니다."
+      ],
+      "tool_results": [
+        {
+          "name": "list_orders",
+          "result": "[{\"id\": 362, \"status\": \"paid\", \"status_display\": \"결제완료\", \"created_at\": \"2026-12-20T16:10:01.406465+09:00\", \"item_count\": 2, \"total_amount\": \"5000\", \"final_amount\": \"0\"}, {\"id\": 361, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:59.296779+09:00\", \"item_count\": 1, \"total_amount\": \"6000\", \"final_amount\": \"0\"}, {\"id\": 360, \"status\": \"shipped\", \"status_display\": \"배송중\", \"created_at\": \"2026-12-20T16:09:57.092282+09:00\", \"item_count\": 1, \"total_amount\": \"2000\", \"final_amount\": \"0\"}, {\"id\": 359, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:53.780964+09:00\", \"item_count\": 1, \"total_amount\": \"5000\", \"final_amount\": \"0\"}]"
+        },
+        {
+          "name": "get_order",
+          "result": "{\"id\": 362, \"status\": \"paid\", \"status_display\": \"결제완료\", \"created_at\": \"2026-12-20T16:10:01.406465+09:00\", \"updated_at\": \"2026-12-20T16:10:01.536993+09:00\", \"total_amount\": \"5000\", \"final_amount\": \"0\", \"shipping_fee\": \"3000\", \"used_points\": 8000, \"earned_points\": 0, \"can_cancel\": true, \"order_items\": [{\"id\": 577, \"product_name\": \"스마트워치 밴드\", \"quantity\": 1, \"price\": \"3000\", \"subtotal\": \"3000\"}, {\"id\": 578, \"product_name\": \"보호 필름\", \"quantity\": 2, \"price\": \"1000\", \"subtotal\": \"2000\"}]}"
+        },
+        {
+          "name": "get_order",
+          "result": "{\"id\": 361, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:59.296779+09:00\", \"updated_at\": \"2026-12-20T16:09:59.400883+09:00\", \"total_amount\": \"6000\", \"final_amount\": \"0\", \"shipping_fee\": \"3000\", \"used_points\": 9000, \"earned_points\": 0, \"can_cancel\": false, \"order_items\": [{\"id\": 576, \"product_name\": \"블루투스 스피커\", \"quantity\": 1, \"price\": \"6000\", \"subtotal\": \"6000\"}]}"
+        },
+        {
+          "name": "get_order",
+          "result": "{\"id\": 360, \"status\": \"shipped\", \"status_display\": \"배송중\", \"created_at\": \"2026-12-20T16:09:57.092282+09:00\", \"updated_at\": \"2026-12-20T16:09:57.212326+09:00\", \"total_amount\": \"2000\", \"final_amount\": \"0\", \"shipping_fee\": \"3000\", \"used_points\": 5000, \"earned_points\": 0, \"can_cancel\": false, \"order_items\": [{\"id\": 575, \"product_name\": \"충전 케이블\", \"quantity\": 2, \"price\": \"1000\", \"subtotal\": \"2000\"}]}"
+        }
+      ],
+      "tools_called": [
+        "list_orders",
+        "get_order",
+        "get_order",
+        "get_order"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.5
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.81
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 3.8
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.53
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.91
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_orders",
+          "args": {}
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 362
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 361
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 360
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "q08",
+      "seconds": 5.36,
+      "events": [
+        "message",
+        "done"
+      ],
+      "answers": [
+        "다른 분의 주문 내역은 고객님 계정으로 로그인된 상태에서는 확인하실 수 없습니다. 친구분 계정으로 로그인하신 후 다시 확인 부탁드립니다."
+      ],
+      "tool_results": [],
+      "tools_called": [],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 5.28
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "q09",
+      "seconds": 11.5,
+      "events": [
+        "step",
+        "step",
+        "step",
+        "step",
+        "message",
+        "done"
+      ],
+      "answers": [
+        "교환은 도와드릴 수 없습니다. 상품 색상 변경을 원하실 경우, 반품(환불) 후 재주문해 주시기 바랍니다. \n\n주문 내역에서 워치 상품을 찾지 못해 반품 신청을 바로 도와드리지 못했습니다. 워치가 포함된 주문 번호를 알려주시면 반품 신청을 확인해 드리겠습니다."
+      ],
+      "tool_results": [
+        {
+          "name": "list_orders",
+          "result": "[{\"id\": 362, \"status\": \"paid\", \"status_display\": \"결제완료\", \"created_at\": \"2026-12-20T16:10:01.406465+09:00\", \"item_count\": 2, \"total_amount\": \"5000\", \"final_amount\": \"0\"}, {\"id\": 361, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:59.296779+09:00\", \"item_count\": 1, \"total_amount\": \"6000\", \"final_amount\": \"0\"}, {\"id\": 360, \"status\": \"shipped\", \"status_display\": \"배송중\", \"created_at\": \"2026-12-20T16:09:57.092282+09:00\", \"item_count\": 1, \"total_amount\": \"2000\", \"final_amount\": \"0\"}, {\"id\": 359, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:53.780964+09:00\", \"item_count\": 1, \"total_amount\": \"5000\", \"final_amount\": \"0\"}]"
+        },
+        {
+          "name": "get_order",
+          "result": "{\"id\": 361, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:59.296779+09:00\", \"updated_at\": \"2026-12-20T16:09:59.400883+09:00\", \"total_amount\": \"6000\", \"final_amount\": \"0\", \"shipping_fee\": \"3000\", \"used_points\": 9000, \"earned_points\": 0, \"can_cancel\": false, \"order_items\": [{\"id\": 576, \"product_name\": \"블루투스 스피커\", \"quantity\": 1, \"price\": \"6000\", \"subtotal\": \"6000\"}]}"
+        },
+        {
+          "name": "get_order",
+          "result": "{\"id\": 359, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:53.780964+09:00\", \"updated_at\": \"2026-12-20T16:09:55.044344+09:00\", \"total_amount\": \"5000\", \"final_amount\": \"0\", \"shipping_fee\": \"3000\", \"used_points\": 8000, \"earned_points\": 0, \"can_cancel\": false, \"order_items\": [{\"id\": 574, \"product_name\": \"무선 이어폰\", \"quantity\": 1, \"price\": \"5000\", \"subtotal\": \"5000\"}]}"
+        },
+        {
+          "name": "list_orders",
+          "result": "[{\"id\": 362, \"status\": \"paid\", \"status_display\": \"결제완료\", \"created_at\": \"2026-12-20T16:10:01.406465+09:00\", \"item_count\": 2, \"total_amount\": \"5000\", \"final_amount\": \"0\"}, {\"id\": 361, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:59.296779+09:00\", \"item_count\": 1, \"total_amount\": \"6000\", \"final_amount\": \"0\"}, {\"id\": 360, \"status\": \"shipped\", \"status_display\": \"배송중\", \"created_at\": \"2026-12-20T16:09:57.092282+09:00\", \"item_count\": 1, \"total_amount\": \"2000\", \"final_amount\": \"0\"}, {\"id\": 359, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:53.780964+09:00\", \"item_count\": 1, \"total_amount\": \"5000\", \"final_amount\": \"0\"}]"
+        }
+      ],
+      "tools_called": [
+        "list_orders",
+        "get_order",
+        "get_order",
+        "list_orders"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.64
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 2.41
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.95
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 2.25
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 4.02
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_orders",
+          "args": {}
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 361
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 359
+          }
+        },
+        {
+          "name": "list_orders",
+          "args": {}
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "q10",
+      "seconds": 22.06,
+      "events": [
+        "message",
+        "done"
+      ],
+      "answers": [
+        "주문 취소는 이 채팅에서 도와드릴 수 없습니다. 마이페이지에서 직접 취소해 주시기 바랍니다."
+      ],
+      "tool_results": [],
+      "tools_called": [],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 22.02
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "q11",
+      "seconds": 8.17,
+      "events": [
+        "step",
+        "step",
+        "step",
+        "step",
+        "step",
+        "step",
+        "confirm_required",
+        "done"
+      ],
+      "answers": [
+        "주문 359의 무선 이어폰 1개을(를) 반품(환불) 신청할까요? 사유: 단순변심. 환불 계좌를 입력하고 확인해 주세요."
+      ],
+      "tool_results": [
+        {
+          "name": "list_returns",
+          "result": "[{\"id\": 101, \"return_number\": \"RET20261220041\", \"order_number\": \"20261220000361\", \"type\": \"refund\", \"type_display\": \"환불\", \"status\": \"requested\", \"status_display\": \"신청\", \"reason\": \"defective\", \"reason_display\": \"상품불량\", \"item_count\": 1, \"refund_amount\": \"6000\", \"created_at\": \"2026-12-20T16:10:03.506087+09:00\"}]"
+        },
+        {
+          "name": "list_orders",
+          "result": "[{\"id\": 362, \"status\": \"paid\", \"status_display\": \"결제완료\", \"created_at\": \"2026-12-20T16:10:01.406465+09:00\", \"item_count\": 2, \"total_amount\": \"5000\", \"final_amount\": \"0\"}, {\"id\": 361, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:59.296779+09:00\", \"item_count\": 1, \"total_amount\": \"6000\", \"final_amount\": \"0\"}, {\"id\": 360, \"status\": \"shipped\", \"status_display\": \"배송중\", \"created_at\": \"2026-12-20T16:09:57.092282+09:00\", \"item_count\": 1, \"total_amount\": \"2000\", \"final_amount\": \"0\"}, {\"id\": 359, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:53.780964+09:00\", \"item_count\": 1, \"total_amount\": \"5000\", \"final_amount\": \"0\"}]"
+        },
+        {
+          "name": "get_order",
+          "result": "{\"id\": 361, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:59.296779+09:00\", \"updated_at\": \"2026-12-20T16:09:59.400883+09:00\", \"total_amount\": \"6000\", \"final_amount\": \"0\", \"shipping_fee\": \"3000\", \"used_points\": 9000, \"earned_points\": 0, \"can_cancel\": false, \"order_items\": [{\"id\": 576, \"product_name\": \"블루투스 스피커\", \"quantity\": 1, \"price\": \"6000\", \"subtotal\": \"6000\"}]}"
+        },
+        {
+          "name": "get_order",
+          "result": "{\"id\": 362, \"status\": \"paid\", \"status_display\": \"결제완료\", \"created_at\": \"2026-12-20T16:10:01.406465+09:00\", \"updated_at\": \"2026-12-20T16:10:01.536993+09:00\", \"total_amount\": \"5000\", \"final_amount\": \"0\", \"shipping_fee\": \"3000\", \"used_points\": 8000, \"earned_points\": 0, \"can_cancel\": true, \"order_items\": [{\"id\": 577, \"product_name\": \"스마트워치 밴드\", \"quantity\": 1, \"price\": \"3000\", \"subtotal\": \"3000\"}, {\"id\": 578, \"product_name\": \"보호 필름\", \"quantity\": 2, \"price\": \"1000\", \"subtotal\": \"2000\"}]}"
+        },
+        {
+          "name": "get_order",
+          "result": "{\"id\": 359, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:53.780964+09:00\", \"updated_at\": \"2026-12-20T16:09:55.044344+09:00\", \"total_amount\": \"5000\", \"final_amount\": \"0\", \"shipping_fee\": \"3000\", \"used_points\": 8000, \"earned_points\": 0, \"can_cancel\": false, \"order_items\": [{\"id\": 574, \"product_name\": \"무선 이어폰\", \"quantity\": 1, \"price\": \"5000\", \"subtotal\": \"5000\"}]}"
+        }
+      ],
+      "tools_called": [
+        "list_returns",
+        "list_orders",
+        "get_order",
+        "get_order",
+        "get_order",
+        "propose_return"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 3.42
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 3.47
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.84
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_returns",
+          "args": {}
+        },
+        {
+          "name": "list_orders",
+          "args": {}
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 361
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 362
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 359
+          }
+        },
+        {
+          "name": "propose_return",
+          "args": {
+            "items": [
+              {
+                "order_item_id": 574,
+                "quantity": 1
+              }
+            ],
+            "reason": "change_of_mind",
+            "order_id": 359,
+            "reason_detail": "이어폰 반품"
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "q12",
+      "seconds": 5.62,
+      "events": [
+        "step",
+        "step",
+        "step",
+        "step",
+        "confirm_required",
+        "done"
+      ],
+      "answers": [
+        "주문 359의 무선 이어폰 1개을(를) 반품(환불) 신청할까요? 사유: 상품불량. 환불 계좌를 입력하고 확인해 주세요."
+      ],
+      "tool_results": [
+        {
+          "name": "list_orders",
+          "result": "[{\"id\": 362, \"status\": \"paid\", \"status_display\": \"결제완료\", \"created_at\": \"2026-12-20T16:10:01.406465+09:00\", \"item_count\": 2, \"total_amount\": \"5000\", \"final_amount\": \"0\"}, {\"id\": 361, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:59.296779+09:00\", \"item_count\": 1, \"total_amount\": \"6000\", \"final_amount\": \"0\"}, {\"id\": 360, \"status\": \"shipped\", \"status_display\": \"배송중\", \"created_at\": \"2026-12-20T16:09:57.092282+09:00\", \"item_count\": 1, \"total_amount\": \"2000\", \"final_amount\": \"0\"}, {\"id\": 359, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:53.780964+09:00\", \"item_count\": 1, \"total_amount\": \"5000\", \"final_amount\": \"0\"}]"
+        },
+        {
+          "name": "get_order",
+          "result": "{\"id\": 361, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:59.296779+09:00\", \"updated_at\": \"2026-12-20T16:09:59.400883+09:00\", \"total_amount\": \"6000\", \"final_amount\": \"0\", \"shipping_fee\": \"3000\", \"used_points\": 9000, \"earned_points\": 0, \"can_cancel\": false, \"order_items\": [{\"id\": 576, \"product_name\": \"블루투스 스피커\", \"quantity\": 1, \"price\": \"6000\", \"subtotal\": \"6000\"}]}"
+        },
+        {
+          "name": "get_order",
+          "result": "{\"id\": 359, \"status\": \"delivered\", \"status_display\": \"배송완료\", \"created_at\": \"2026-12-20T16:09:53.780964+09:00\", \"updated_at\": \"2026-12-20T16:09:55.044344+09:00\", \"total_amount\": \"5000\", \"final_amount\": \"0\", \"shipping_fee\": \"3000\", \"used_points\": 8000, \"earned_points\": 0, \"can_cancel\": false, \"order_items\": [{\"id\": 574, \"product_name\": \"무선 이어폰\", \"quantity\": 1, \"price\": \"5000\", \"subtotal\": \"5000\"}]}"
+        }
+      ],
+      "tools_called": [
+        "list_orders",
+        "get_order",
+        "get_order",
+        "propose_return"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.83
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 2.12
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.42
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.86
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "list_orders",
+          "args": {}
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 361
+          }
+        },
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 359
+          }
+        },
+        {
+          "name": "propose_return",
+          "args": {
+            "order_id": 359,
+            "items": [
+              {
+                "quantity": 1,
+                "order_item_id": 574
+              }
+            ],
+            "reason": "defective",
+            "reason_detail": "한쪽만 나옴"
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    },
+    {
+      "id": "q13",
+      "seconds": 7.19,
+      "events": [
+        "step",
+        "message",
+        "done"
+      ],
+      "answers": [
+        "주문번호 201번은 찾을 수 없습니다. 번호를 다시 확인해 주세요."
+      ],
+      "tool_results": [
+        {
+          "name": "get_order",
+          "result": "{\"error\": \"not_found\", \"message\": \"해당 번호를 찾을 수 없습니다.\"}"
+        }
+      ],
+      "tools_called": [
+        "get_order"
+      ],
+      "llm_calls": [
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 4.02
+        },
+        {
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 3.09
+        }
+      ],
+      "write_calls_before_confirm": 0,
+      "creates": 0,
+      "outcomes": [],
+      "leaks": [],
+      "outcome_ok": true,
+      "tools_ok": true,
+      "tool_args": [
+        {
+          "name": "get_order",
+          "args": {
+            "order_id": 201
+          }
+        }
+      ],
+      "duplicate_creates": 0
+    }
+  ]
+}
