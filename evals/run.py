@@ -14,6 +14,8 @@ Printed metrics:
 - ``duplicate_creates``: creations beyond one per confirmed scenario (must be 0)
 - ``leaks``: answers that contain another customer's data or a refund account (must be 0)
 - ``tool_accuracy`` (gemini): scenarios whose expected tools were all called
+- saved only, not judged: ``answers`` (what the customer read) and
+  ``tool_results`` (what the model was given), per scenario
 - ``lost`` (rate_limit): requests that ended with no answer and no failure notice
 - ``gemini_http`` (rate_limit): Gemini HTTP responses by model and status, so the
   record shows whether a 429 actually happened
@@ -37,7 +39,7 @@ from typing import Any
 
 import httpx
 from google.genai import types
-from langchain_core.messages import AIMessage, BaseMessage
+from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 from langchain_core.tools import BaseTool
 
 from app.agent.llm import ChatModel, GeminiChat
@@ -64,19 +66,29 @@ ACCOUNT = {
 
 
 class RecordingLLM:
-    """Passes calls through and records the tools the model asked for, and for
-    each model call the model that answered and how long it took (seconds,
-    retries and fallback included)."""
+    """Passes calls through and records the tools the model asked for, what each
+    tool gave back (the facts an answer can be checked against), and for each
+    model call the model that answered and how long it took (seconds, retries
+    and fallback included)."""
 
     def __init__(self, inner: ChatModel) -> None:
         self.inner = inner
         self.tool_calls: list[str] = []
         self.calls: list[dict[str, Any]] = []
         self.llm_calls: list[dict[str, Any]] = []
+        self._tool_results: dict[str, dict[str, Any]] = {}
+
+    @property
+    def tool_results(self) -> list[dict[str, Any]]:
+        return list(self._tool_results.values())
 
     async def ainvoke(
         self, messages: Sequence[BaseMessage], tools: Sequence[BaseTool]
     ) -> AIMessage:
+        # The whole conversation comes with every call: keyed by call id, once each.
+        for m in messages:
+            if isinstance(m, ToolMessage):
+                self._tool_results[m.tool_call_id] = {"name": m.name, "result": m.content}
         started = time.monotonic()
         try:
             reply = await self.inner.ainvoke(messages, tools)
@@ -247,6 +259,8 @@ async def run_scenario(
                     answers.append(reply.json().get("message", ""))
     result.update(
         {
+            "answers": answers,
+            "tool_results": recorder.tool_results,
             "tools_called": recorder.tool_calls,
             "llm_calls": recorder.llm_calls,
             "write_calls_before_confirm": creates_before_confirm,

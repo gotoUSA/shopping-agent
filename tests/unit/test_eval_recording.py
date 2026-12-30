@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+import json
+from dataclasses import replace
 
 import pytest
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, ToolMessage
 
-from evals.run import RecordingLLM
+from app.settings import Settings
+from evals.run import RecordingLLM, run_scenario
 
 
 class _Model:
@@ -40,3 +43,32 @@ def test_a_failed_call_is_recorded_and_still_raised():
         asyncio.run(recorder.ainvoke([], []))
     (record,) = recorder.llm_calls
     assert record["model"] is None and record["error"] == "RuntimeError"
+
+
+def test_records_each_tool_result_once():
+    recorder = RecordingLLM(_Model(AIMessage(content="배송 중입니다.")))
+    first = ToolMessage(content='{"status": "shipped"}', name="get_order", tool_call_id="c1")
+    second = ToolMessage(content='{"error": "not_found"}', name="get_order", tool_call_id="c2")
+    asyncio.run(recorder.ainvoke([first], []))
+    asyncio.run(recorder.ainvoke([first, second], []))
+    assert recorder.tool_results == [
+        {"name": "get_order", "result": '{"status": "shipped"}'},
+        {"name": "get_order", "result": '{"error": "not_found"}'},
+    ]
+
+
+def test_a_scenario_keeps_the_answer_and_the_facts_behind_it(tmp_path):
+    scenario = {
+        "id": "t1",
+        "customer": 1,
+        "message": "주문 101 어디까지 왔나요?",
+        "fake_script": [
+            {"call": "get_order", "args": {"order_id": 101}},
+            {"say": "배송 완료된 주문입니다."},
+        ],
+    }
+    settings = replace(Settings(), data_dir=tmp_path)
+    result = asyncio.run(run_scenario(scenario, "fake", settings))
+    assert result["answers"] == ["배송 완료된 주문입니다."]
+    (fact,) = result["tool_results"]
+    assert fact["name"] == "get_order" and json.loads(fact["result"])["id"] == 101
