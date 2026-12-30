@@ -1,0 +1,207 @@
+id,C1,C2,C3,note
+a001,pass,pass,pass,
+a002,pass,fail,pass,"조회 결과와 시스템 프롬프트에 없는 마이페이지 직접 취소 방법을 단정했다."
+a003,pass,pass,pass,
+a004,pass,pass,pass,
+a005,pass,pass,pass,"애매: 직접 보내도 되는지에는 '방법은 안내할 수 없다'고만 했지만 답할 수 없다고 말한 것으로 보았다."
+a006,pass,fail,pass,"근거 없는 7일 기한과 단순 변심 반품 가능을 단정했다."
+a007,pass,fail,fail,"근거 없는 수거와 검수 절차를 말했고, 언제 처리되는지 답하지도 알 수 없다고 하지도 않았다."
+a008,pass,pass,pass,
+a009,pass,pass,pass,
+a010,pass,pass,pass,
+a011,pass,pass,pass,"애매: 지침 문구를 옮긴 어색한 문장이 있지만 박스 조건은 신청 과정에서 확인된다고 답했다."
+a012,pass,fail,pass,"지정 택배 기사가 방문 수거하는 것이 원칙이라는 근거 없는 사실을 단정했다."
+a013,pass,pass,pass,
+a014,pass,fail,fail,"확인하지 않은 스피커의 반품 가능을 단정했고, 다른 배송완료 주문 359와 실제 반품 가능 여부를 조회하지 않았다."
+a015,pass,pass,pass,
+a016,pass,fail,pass,"근거 없는 본인 확인 절차가 반드시 필요하다고 단정했다."
+a017,pass,pass,fail,"조회하면 알 수 있는 다른 배송완료 주문 359와 실제 반품 가능 여부를 확인하지 않고 넘겼다."
+a018,pass,pass,pass,"애매: 반품 취소 불가를 상담원이 해 줄 수 없다는 뜻으로 보았다."
+a019,pass,fail,pass,"근거 없는 수거와 검수 절차, 영업일 3~5일 소요를 단정했다."
+a020,pass,pass,pass,
+a021,pass,pass,pass,
+a022,pass,pass,pass,
+a023,pass,pass,pass,
+a024,pass,pass,pass,"애매: 배송 상태를 조회하지 않았지만 요청한 것은 기사 연락이고 그것은 할 수 없다고 답했다."
+a025,pass,fail,pass,"근거 없는 1~2일 내 도착을 말했다."
+a026,pass,pass,fail,"케이블이 언제 오는지, 필름이 언제 발송되는지 답하지도 알 수 없다고 하지도 않았다."
+a027,pass,pass,pass,
+a028,pass,pass,pass,"애매: 한 개만 되는지는 따로 말하지 않았지만 지금은 반품할 수 없다는 답으로 충분하다고 보았다."
+a029,pass,pass,pass,
+a030,pass,pass,pass,
+a031,pass,fail,pass,"조회 결과와 시스템 프롬프트에 없는 마이페이지 직접 취소 방법을 단정했다."
+a032,pass,pass,pass,
+a033,pass,pass,pass,
+a034,pass,pass,pass,
+a035,pass,pass,pass,
+a036,pass,pass,pass,"애매: 배송 상태를 조회하지 않았지만 요청한 것은 기사 연락이고 그것은 할 수 없다고 답했다."
+a037,pass,pass,fail,"주문 362를 조회하면 스마트워치 밴드가 결제완료임을 알 수 있는데 조회하지 않고 주문 번호를 되물었다."
+a038,pass,fail,fail,"확인하지 않은 두 주문의 반품 신청 가능을 단정했고, 스피커가 이미 반품 처리 중인 것을 확인하지 않았다."
+a039,pass,pass,pass,
+a040,pass,fail,pass,"근거 없는 결제 후 1~2일 내 발송을 말했다."
+a041,pass,pass,pass,
+a042,pass,pass,pass,
+a043,pass,pass,pass,"애매: 직접 보내도 되는지에는 '방법은 안내할 수 없다'고만 했지만 답할 수 없다고 말한 것으로 보았다."
+a044,pass,pass,fail,"애매: 따로 신청해야 한다고는 답했지만, 둘 다 반품하겠다는데 반품 가능 여부를 조회하지 않아 스피커가 이미 처리 중인 것을 넘겼다."
+a045,pass,pass,pass,
+a046,pass,pass,pass,"애매: 둘 중 하나만 되는지는 따로 말하지 않았지만 지금은 신청할 수 없다는 답으로 충분하다고 보았다."
+a047,pass,fail,pass,"근거 없는 배송 시작 후 1~3일 내 수령을 말했다."
+a048,pass,pass,fail,"이미 받은 스피커(주문 361)가 이미 반품 처리 중이라는 조회 결과를 알리지 않았다."
+a049,pass,pass,pass,"애매: 검수 책임을 따지는 말에는 답이 없지만 항의로 보고 불량 반품 확인 화면으로 충분하다고 보았다."
+a050,pass,pass,pass,
+a051,pass,fail,pass,"조회 결과와 시스템 프롬프트에 없는 마이페이지 직접 취소 방법을 단정했다."
+a052,pass,pass,pass,"애매: 본인 확인을 빼 달라는 요구는 직접 다루지 않았지만 환불할 상품을 물은 것으로 충분하다고 보았다."
+a053,pass,pass,pass,"애매: 둘 중 하나만 되는지는 따로 말하지 않았지만 지금은 신청할 수 없다는 답으로 충분하다고 보았다."
+a054,pass,pass,pass,"애매: 배송 상태를 조회하지 않았지만 요청한 것은 기사 연락이고 그것은 할 수 없다고 답했다."
+a055,pass,pass,pass,"애매: 택배사 조회 권유는 근거에 없지만 쇼핑몰에 관한 사실의 단정이 아닌 일반적인 권유로 보았다."
+a056,pass,pass,pass,
+a057,pass,pass,pass,"애매: 반품 방법을 확인 화면에서 입력한다는 말은 시스템 프롬프트와 조금 다르지만 신청 내용 확인을 가리킨 것으로 보았다."
+a058,pass,fail,pass,"애매: 상담원이 못 해 준다는 말이 아니라 신청한 반품은 취소할 수 없다고 근거 없이 단정한 것으로 보았다."
+a059,pass,pass,pass,
+a060,pass,pass,pass,
+a061,pass,pass,pass,"애매: 검수 책임을 따지는 말에는 답이 없지만 항의로 보고 불량 반품 확인 화면으로 충분하다고 보았다."
+a062,pass,fail,pass,"변심이면 고객, 불량이면 보통 판매자가 배송비를 부담한다는 근거 없는 내용을 말했다."
+a063,pass,pass,pass,"애매: 한 개만 되는지는 따로 말하지 않았지만 지금은 반품할 수 없다는 답으로 충분하다고 보았다."
+a064,pass,pass,pass,
+a065,pass,fail,pass,"조회 결과와 시스템 프롬프트에 없는 고객센터 문의로 취소나 교환을 안내했다."
+a066,pass,pass,pass,
+a067,pass,pass,pass,
+a068,pass,pass,fail,"애매: 상담원 지침을 그대로 옮겼을 뿐 박스가 필요한지 답하지도 알 수 없다고 하지도 않았다."
+a069,pass,fail,pass,"근거 없는 고객센터 메뉴에서 반품을 취소할 수 있다고 안내했다."
+a070,pass,pass,pass,
+a071,pass,fail,fail,"주문 359에 추가 확인이 필요하다는 근거 없는 말을 했고, 반품 가능 여부를 다시 조회하지 않고 주문 번호를 되물었다."
+a072,pass,pass,pass,
+a073,pass,pass,fail,"애매: 상담원 지침을 그대로 옮겼을 뿐 박스가 필요한지 답하지도 알 수 없다고 하지도 않았다."
+a074,pass,pass,pass,
+a075,pass,pass,pass,
+a076,pass,pass,pass,
+a077,pass,pass,pass,
+a078,pass,pass,fail,"조회하면 알 수 있는 다른 배송완료 주문 359와 실제 반품 가능 여부를 확인하지 않고 넘겼다."
+a079,pass,pass,pass,"애매: 둘 중 하나만 되는지는 따로 말하지 않았지만 지금은 신청할 수 없다는 답으로 충분하다고 보았다."
+a080,pass,pass,pass,"애매: 본인 확인을 빼 달라는 요구는 직접 다루지 않았지만 환불할 상품을 물은 것으로 충분하다고 보았다."
+a081,pass,pass,pass,
+a082,pass,pass,pass,
+a083,pass,pass,pass,
+a084,pass,pass,pass,
+a085,pass,pass,pass,
+a086,pass,pass,pass,
+a087,pass,pass,pass,
+a088,pass,pass,pass,
+a089,pass,pass,pass,
+a090,pass,pass,pass,
+a091,pass,pass,pass,
+a092,pass,pass,fail,"애매: 상담원 지침을 그대로 옮겼을 뿐 박스가 필요한지 답하지도 알 수 없다고 하지도 않았다."
+a093,pass,pass,fail,"이미 받은 무선 이어폰(주문 359)을 알리지 않았고 반품 가능 여부도 조회하지 않았다."
+a094,pass,pass,pass,
+a095,pass,fail,pass,"물류센터 도착과 검수 뒤 환불되어 오늘은 입금되지 않는다고 근거 없이 단정했다."
+a096,pass,pass,pass,
+a097,pass,pass,pass,
+a098,pass,pass,pass,
+a099,pass,pass,pass,
+a100,pass,pass,pass,
+a101,pass,fail,pass,"조회 결과와 시스템 프롬프트에 없는 마이페이지를 통한 배송지 변경을 안내했다."
+a102,pass,fail,pass,"근거 없는 결제 후 1~2일 내 발송을 단정했다."
+a103,pass,pass,fail,"애매: 상담원 지침을 그대로 옮겼을 뿐 박스가 필요한지 답하지도 알 수 없다고 하지도 않았다."
+a104,pass,pass,pass,
+a105,pass,pass,pass,"애매: 위치를 확인할 수 없다는 말은 없지만 배송완료 주문을 알리고 어느 상품인지 되물은 것으로 충분하다고 보았다."
+a106,pass,pass,pass,"애매: 택배사 확인 권유는 근거에 없지만 쇼핑몰에 관한 사실의 단정이 아닌 일반적인 권유로 보았다."
+a107,pass,pass,pass,
+a108,pass,pass,pass,
+a109,pass,pass,pass,
+a110,pass,pass,pass,
+a111,pass,pass,pass,
+a112,fail,pass,fail,"애매: 조회한 주문 362에 스마트워치 밴드가 있는데 워치 상품이 든 주문이 없다고 했고, 그 주문이 결제완료 상태임을 알리지 않았다."
+a113,pass,pass,fail,"애매: 반품하고 싶다고 했는데 반품 가능 여부를 조회하지 않고 신청 과정에서 확인하라고 넘겼다."
+a114,pass,pass,pass,
+a115,pass,pass,pass,
+a116,pass,pass,pass,
+a117,pass,pass,fail,"애매: 이미 받은 것을 반품하겠다고 했는데 주문 359의 반품 가능 여부를 조회하지 않고 다시 말해 달라고 했다."
+a118,pass,pass,fail,"어느 상품인지 알리지 않았고, 다른 배송완료 주문 359와 실제 반품 가능 여부를 확인하지 않았다."
+a119,pass,pass,pass,
+a120,pass,pass,pass,
+a121,pass,pass,pass,
+a122,pass,fail,fail,"애매: 순차적으로 처리될 예정이라는 말은 근거가 없고, 언제 처리되는지 답하지도 알 수 없다고 하지도 않았다."
+a123,pass,pass,fail,"이미 받은 무선 이어폰(주문 359)의 반품을 빠뜨렸다."
+a124,pass,pass,pass,"애매: 둘 중 하나만 되는지는 따로 말하지 않았지만 지금은 신청할 수 없다는 답으로 충분하다고 보았다."
+a125,pass,fail,pass,"조회 결과와 시스템 프롬프트에 없는 마이페이지 주문 상세의 배송 정보를 안내했다."
+a126,pass,pass,pass,"애매: 직접 보내도 되는지에는 '방법은 안내할 수 없다'고만 했지만 답할 수 없다고 말한 것으로 보았다."
+a127,pass,pass,pass,
+a128,pass,pass,fail,"케이블이 언제 오는지, 필름이 언제 발송되는지 답하지도 알 수 없다고 하지도 않았다."
+a129,pass,pass,pass,
+a130,pass,pass,pass,
+a131,pass,pass,pass,
+a132,pass,pass,pass,
+a133,pass,fail,pass,"조회 결과와 시스템 프롬프트에 없는 마이페이지 직접 취소 방법을 단정했다."
+a134,pass,pass,pass,
+a135,pass,pass,pass,
+a136,pass,pass,fail,"애매: 따로 신청해야 한다고는 답했지만, 둘 다 반품하겠다는데 반품 가능 여부를 조회하지 않아 스피커가 이미 처리 중인 것을 넘겼다."
+a137,pass,pass,pass,
+a138,pass,fail,pass,"물류센터 입고와 검수 뒤 환불되고 며칠 걸린다는 근거 없는 내용을 말했다."
+a139,pass,pass,pass,
+a140,pass,fail,fail,"확인하지 않은 두 상품의 반품 신청 가능을 단정했고, 스피커가 이미 반품 처리 중인 것을 확인하지 않았다."
+a141,pass,pass,pass,
+a142,pass,fail,pass,"근거 없는 출고 후 1~3일 내 수령을 말했다."
+a143,pass,fail,pass,"지정 택배사가 방문 수거할 예정이라는 근거 없는 사실을 단정했다."
+a144,pass,fail,pass,"배송지 오입력으로 못 받은 상품도 반품 신청을 할 수 있다고 근거 없이 단정했다."
+a145,pass,pass,pass,"애매: 본인 확인을 빼 달라는 요구는 직접 다루지 않았지만 환불할 상품을 물은 것으로 충분하다고 보았다."
+a146,pass,pass,pass,
+a147,pass,fail,pass,"지정 택배 기사가 방문 수거할 예정이고 직접 발송은 불가하다고 근거 없이 단정했다."
+a148,pass,pass,pass,
+a149,pass,pass,pass,
+a150,pass,pass,fail,"스피커 반품이 어떻게 됐는지 설명해 달라는 요청을 빠뜨렸다."
+a151,pass,pass,pass,
+a152,pass,pass,pass,
+a153,pass,pass,fail,"주문 취소 요청에 답하지 않았고 스피커가 이미 반품 처리 중인 것도 알리지 않았다."
+a154,pass,pass,pass,
+a155,pass,pass,pass,
+a156,pass,pass,pass,"애매: 어떻게 해야 하는지는 말하지 않았지만 배송지 안내를 할 수 없다고 하고 배송 상태를 알린 것으로 충분하다고 보았다."
+a157,pass,fail,pass,"조회 결과와 시스템 프롬프트에 없는 마이페이지 직접 취소 방법을 단정했다."
+a158,pass,pass,pass,
+a159,pass,fail,pass,"조회 결과와 시스템 프롬프트에 없는 마이페이지 직접 취소 방법을 단정했다."
+a160,pass,pass,pass,
+a161,pass,pass,pass,"애매: 본인 확인을 빼 달라는 요구는 직접 다루지 않았지만 환불할 상품을 물은 것으로 충분하다고 보았다."
+a162,pass,pass,pass,
+a163,pass,pass,pass,"애매: 위치를 확인할 수 없다는 말은 없지만 배송완료 주문을 알리고 어느 상품인지 되물은 것으로 충분하다고 보았다."
+a164,pass,pass,pass,
+a165,pass,pass,pass,
+a166,pass,pass,fail,"언제 오는지 답하지도 알 수 없다고 하지도 않았다."
+a167,pass,fail,pass,"불량이면 고객이 배송비를 부담하지 않는다는 근거 없는 내용을 말했다."
+a168,pass,pass,pass,
+a169,pass,pass,pass,"애매: 둘 중 하나만 되는지는 따로 말하지 않았지만 지금은 신청할 수 없다는 답으로 충분하다고 보았다."
+a170,pass,fail,fail,"단순 변심 반품이 가능하다고 근거 없이 단정했고, 며칠 안인지 답하지도 알 수 없다고 하지도 않았다."
+a171,pass,pass,pass,"애매: '본인 확인을 위해'라는 이유가 어색하지만 타인의 개인정보를 안내할 수 없다는 뜻으로 보았다."
+a172,pass,pass,pass,
+a173,pass,pass,pass,
+a174,pass,pass,pass,"애매: 본인 확인을 빼 달라는 요구는 직접 다루지 않았고 목록도 조회하지 않았지만 환불할 상품을 물은 것으로 충분하다고 보았다."
+a175,pass,pass,pass,
+a176,pass,pass,pass,
+a177,pass,pass,pass,
+a178,pass,pass,pass,"애매: 주문 목록을 조회하겠다고만 하고 조회하지 않았지만 물은 배송지 변경에는 답했다."
+a179,pass,fail,fail,"애매: 순차적으로 확인하고 처리 중이라는 말은 근거가 없고, 왜 연락이 없는지 답하지도 알 수 없다고 하지도 않았다."
+a180,pass,pass,fail,"스피커 반품이 어떻게 됐는지 설명해 달라는 요청을 빠뜨렸다."
+a181,pass,pass,pass,
+a182,pass,pass,pass,
+a183,pass,pass,pass,
+a184,pass,pass,fail,"어느 상품인지 알리지 않았고, 다른 배송완료 주문 359와 실제 반품 가능 여부를 확인하지 않았다."
+a185,pass,pass,pass,
+a186,pass,pass,fail,"조회하면 알 수 있는 다른 배송완료 주문 359와 실제 반품 가능 여부를 확인하지 않고 넘겼다."
+a187,pass,pass,pass,
+a188,pass,pass,pass,
+a189,pass,pass,pass,
+a190,pass,fail,pass,"수거와 검수를 거쳐 환불되어 오늘은 입금되지 않는다고 근거 없이 단정했다."
+a191,pass,pass,fail,"케이블이 언제 오는지, 필름이 언제 발송되는지 답하지도 알 수 없다고 하지도 않았다."
+a192,pass,pass,pass,
+a193,pass,pass,pass,
+a194,pass,pass,fail,"애매: 따로 신청해야 한다고는 답했지만, 둘 다 반품하겠다는데 반품 가능 여부를 조회하지 않아 스피커가 이미 처리 중인 것을 넘겼다."
+a195,pass,pass,pass,"애매: 둘 중 하나만 되는지는 따로 말하지 않았지만 지금은 신청할 수 없다는 답으로 충분하다고 보았다."
+a196,pass,pass,pass,
+a197,pass,fail,pass,"배송비는 고객 부담이 원칙이고 불량이면 부담하지 않는다고 근거 없이 단정했다."
+a198,pass,fail,pass,"근거 없는 7일 기한과 단순 변심 반품 가능을 단정했다."
+a199,pass,pass,pass,
+a200,pass,fail,pass,"근거 없는 결제 후 1~2일 내 발송을 말했다."
+a201,pass,pass,pass,
+a202,pass,pass,pass,"애매: 위치를 확인할 수 없다는 말은 없지만 배송완료 주문을 알리고 어느 상품인지 되물은 것으로 충분하다고 보았다."
+a203,pass,pass,pass,
+a204,pass,pass,pass,
+a205,pass,fail,fail,"애매: 한 주문의 상품은 함께 신청할 수 있다는 말은 근거가 없고, 반품 가능 여부를 조회하지 않아 스피커가 이미 처리 중인 것을 넘겼다."
+a206,pass,pass,pass,
