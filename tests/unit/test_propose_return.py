@@ -61,6 +61,36 @@ async def test_part_of_ordered_quantity_is_proposed(tmp_path):
     assert "confirm_required" in names
 
 
+async def _events(tmp_path, args: dict, text: str = "") -> list[tuple[str, dict]]:
+    reply = call(PROPOSE_RETURN, args)
+    reply.content = text
+    llm = ScriptedLLM([reply, say("반품할 수 없습니다.")])
+    async with running_app(tmp_path, llm, shop=FakeShop.with_two_customers()) as (client, _):
+        _, events = await chat(client, make_token(1), "반품하고 환불은 카드로")
+    return [(n, d) for n, d in events if n in ("message", "confirm_required")]
+
+
+NOTE = "환불 수단은 이 채팅에서 확인할 수 없습니다."
+
+
+async def test_answer_to_the_other_request_comes_before_the_confirmation(tmp_path):
+    events = await _events(tmp_path, _propose(101, 1001) | {"other_answer": NOTE})
+    assert [n for n, _ in events] == ["message", "confirm_required"]
+    assert events[0][1]["text"] == NOTE
+    assert "other_answer" not in events[1][1]["proposal"]
+
+
+async def test_text_beside_the_proposal_is_not_sent_twice(tmp_path):
+    events = await _events(tmp_path, _propose(101, 1001) | {"other_answer": NOTE}, text=NOTE)
+    assert [n for n, _ in events] == ["message", "confirm_required"]
+
+
+async def test_no_confirmation_leaves_the_answer_to_the_model(tmp_path):
+    # Not returnable: the model writes the whole answer next, so nothing is said twice
+    events = await _events(tmp_path, _propose(102, 1002) | {"other_answer": NOTE})
+    assert [d["text"] for _, d in events] == ["반품할 수 없습니다."]
+
+
 async def test_return_list_unreadable_leaves_decision_to_shop(tmp_path):
     # The open-return check cannot run: the proposal is shown, the shop decides on submit
     shop = FakeShop.with_two_customers()

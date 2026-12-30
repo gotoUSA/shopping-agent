@@ -139,6 +139,12 @@ class ProposeReturnArgs(BaseModel):
     reason_detail: str = Field(
         default="", max_length=200, description="고객이 말한 사유 요약"
     )
+    other_answer: str = Field(
+        default="",
+        description="고객이 반품과 함께 말한 다른 요청이나 조건(환불 수단, 일정, 다른 주문 등)에 대한 답. "
+        "조회한 결과로만 쓰고, 환불 수단이나 일정처럼 알 수 없는 것은 확인할 수 없다고 쓴다. 고객이 말한 대로 "
+        "된다고 약속하지 않는다. 확인 화면 앞에 고객에게 그대로 보인다. 반품 말고 말한 것이 없으면 비운다.",
+    )
 
 
 @tool(PROPOSE_RETURN, args_schema=ProposeReturnArgs)
@@ -148,6 +154,7 @@ async def propose_return(
     reason: str,
     runtime: ToolRuntime[AgentContext],
     reason_detail: str = "",
+    other_answer: str = "",
 ) -> str:
     """고객이 반품(환불)하겠다고 하거나 자기 상품이 반품되는지 물을 때 부른다. 반품 방법이나
     조건만 묻는 질문에는 부르지 않는다. 반품할 수 있는 주문이면

@@ -16,7 +16,7 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command
 
 from app.agent.llm import LLMUnavailable
-from app.agent.tools import STEP_LABELS, AgentContext
+from app.agent.tools import PROPOSE_RETURN, STEP_LABELS, AgentContext
 from app.shop_client import ShopClient
 from app.store import Store
 from app.tracing import Tracer, TurnName
@@ -55,6 +55,16 @@ def confirm_text(payload: dict[str, Any]) -> str:
         f"주문 {proposal['order_id']}의 {items}을(를) 반품(환불) 신청할까요? "
         f"사유: {proposal['reason_display']}. 환불 계좌를 입력하고 확인해 주세요."
     )
+
+
+def other_answer(message: AIMessage) -> str:
+    """The answer to what the customer asked besides the return (005 D3). The
+    model leaves it in the proposal's arguments: it rarely writes text next to
+    a tool call."""
+    for call in message.tool_calls:
+        if call["name"] == PROPOSE_RETURN:
+            return str(call["args"].get("other_answer") or "").strip()
+    return ""
 
 
 class TurnRunner:
@@ -110,6 +120,7 @@ class TurnRunner:
         outcome = "answered"
         said = False
         llm_failed = False
+        beside_proposal = ""
         async for update in self.graph.astream(
             graph_input,
             self.config(thread_id),
@@ -120,6 +131,11 @@ class TurnRunner:
                 if node == "__interrupt__":
                     for interrupt in value:
                         payload = dict(interrupt.value)
+                        if beside_proposal:
+                            await self._store.add_message(
+                                thread_id, "assistant", "text", beside_proposal
+                            )
+                            await emit(Event("message", {"text": beside_proposal}))
                         text = confirm_text(payload)
                         await self._store.add_message(
                             thread_id, "assistant", "confirm_required", text, payload
@@ -144,6 +160,8 @@ class TurnRunner:
                             )
                             await emit(Event("message", {"text": text}))
                             said = True
+                        # Shown only if the proposal reaches the confirmation screen.
+                        beside_proposal = "" if message.content else other_answer(message)
                         for call in message.tool_calls:
                             label = STEP_LABELS.get(call["name"], call["name"])
                             await emit(
